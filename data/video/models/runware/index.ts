@@ -9,6 +9,8 @@ import klingaiVideo40 from "./klingai-video-4-0.json";
 import lightricksLtx23Fast from "./lightricks-ltx-2-3-fast.json";
 import lightricksLtx25Fast from "./lightricks-ltx-2-5-fast.json";
 import minimaxH3Fast from "./minimax-h3-fast.json";
+import minimaxH3Highspeed from "./minimax-h3-highspeed.json";
+import minimaxH3Lite from "./minimax-h3-lite.json";
 import minimaxH3MaxTurbo from "./minimax-h3-max-turbo.json";
 import minimaxH3Max from "./minimax-h3-max.json";
 import minimaxH3 from "./minimax-h3.json";
@@ -27,6 +29,8 @@ export const runwareModels = [
   lightricksLtx23Fast,
   lightricksLtx25Fast,
   minimaxH3Fast,
+  minimaxH3Highspeed,
+  minimaxH3Lite,
   minimaxH3MaxTurbo,
   minimaxH3Max,
   minimaxH3,
@@ -46,6 +50,8 @@ export {
   lightricksLtx23Fast,
   lightricksLtx25Fast,
   minimaxH3Fast,
+  minimaxH3Highspeed,
+  minimaxH3Lite,
   minimaxH3MaxTurbo,
   minimaxH3Max,
   minimaxH3,

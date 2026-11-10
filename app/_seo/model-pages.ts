@@ -51,6 +51,8 @@ const H3 = "minimax:h3@0";
 const H3_MAX = "minimax:h3@max";
 const H3_TURBO = "minimax:h3@max-turbo";
 const H3_FAST = "minimax:h3@fast";
+const H3_HIGHSPEED = "minimax:h3@highspeed";
+const H3_LITE = "minimax:h3@lite";
 const FLUX = "bfl:flux@3-video";
 const HAPPYHORSE = "alibaba:happyhorse@1.1";
 const GROK = "xai:grok-imagine@video-1.5";
@@ -67,6 +69,8 @@ const fluxDraft = usd(pricing(FLUX).draft!.perSecond);
 const fluxVideoInput = usd(pricing(FLUX).videoInput!["720p"]);
 const h3Images = pricing(H3).perInputImage!;
 const h3VideoInput = usd(pricing(H3).inputVideoPerSecond!);
+const h3HighspeedImages = pricing(H3_HIGHSPEED).perInputImage!;
+const h3LiteImages = pricing(H3_LITE).perInputImage!;
 const grokImage = usd(pricing(GROK).perInputImage!.price);
 const grokLiteImage = usd(pricing(GROK_LITE).perInputImage!.price);
 const klingVideoInput = usd(pricing(KLING).videoInput!["1080p"]);
@@ -618,6 +622,108 @@ export const modelPages: ModelPage[] = [
       { slug: "minimax-h3", why: "The full model: 1440p and native sound." },
       { slug: "minimax-h3-max-turbo", why: "Cheaper still, without references." },
       { slug: "wan-3-0", why: "Even more inputs, up to 1080p." },
+    ],
+    tools: ["/text-to-video", "/image-to-video"],
+  },
+  {
+    id: H3_HIGHSPEED,
+    slug: "minimax-h3-highspeed",
+    updated: "2026-11-10",
+    name: "MiniMax H3 Highspeed",
+    maker: "MiniMax",
+    title: "MiniMax H3 Highspeed – Fast 768p AI Video",
+    description:
+      "Use MiniMax H3 Highspeed online: quick 480p or 768p clips from text, frames, or image, video and audio references. Specs, prices and tips.",
+    h1: "MiniMax H3 Highspeed: Quick H3 Video at 480p or 768p",
+    summary: "A quick, mid-priced H3 at 480p or 768p, with frames and full reference support.",
+    intro: `H3 Highspeed sits between H3 Fast and the full H3. It turns clips around quickly, renders at 480p or 768p, and takes everything the H3 family accepts: a prompt on its own, a first frame or a first and last frame, or reference images, videos and audio. At ${rate(H3_HIGHSPEED, "480p")} a second at 480p and ${rate(H3_HIGHSPEED, "768p")} at 768p, it's a good everyday model for social clips and production drafts.`,
+    audio: false,
+    strengths: [
+      "768p output, a step up from H3 Fast's 480p.",
+      "Up to 9 reference images, 3 reference videos and 3 audio references.",
+      "First and last frames for image-to-video.",
+      "Clips of 4 to 15 seconds in six shapes, from 21:9 to 9:16.",
+    ],
+    bestFor: [
+      { title: "Social video", body: "Quick vertical or square clips at 768p." },
+      { title: "Reference-driven drafts", body: "Lock a character or product with references, then finish on [MiniMax H3](/models/minimax-h3) at 1440p." },
+      { title: "Production workflows", body: "Fast turnaround when you need many shots." },
+    ],
+    limits: [
+      "Up to 768p. Use [MiniMax H3](/models/minimax-h3) for 1440p.",
+      "Frame images can't be combined with references.",
+      "With frame images, pick a resolution preset; the shape follows the image.",
+      `The first ${h3HighspeedImages.free} reference images are included; each one after that adds ${usd(h3HighspeedImages.price)}.`,
+    ],
+    prompt: {
+      text: "Image 1's barista slides a latte across a sunlit counter, steam curling up, the camera pushing in slowly as she smiles.",
+      note: "Refer to reference images by number (Image 1, Image 2) so the model knows which one you mean.",
+    },
+    faqs: [
+      {
+        q: "How is MiniMax H3 Highspeed different from H3 Fast?",
+        a: "Both keep reference support. [H3 Fast](/models/minimax-h3-fast) is 480p only at one flat price; Highspeed adds 768p for a little more.",
+      },
+      {
+        q: "How much does MiniMax H3 Highspeed cost?",
+        a: `${rate(H3_HIGHSPEED, "480p")} a second at 480p and ${rate(H3_HIGHSPEED, "768p")} at 768p, so a 5-second 768p clip is about ${clip(H3_HIGHSPEED, "768p", 5)}.`,
+      },
+    ],
+    alternatives: [
+      { slug: "minimax-h3-fast", why: "Cheaper 480p drafts with references." },
+      { slug: "minimax-h3", why: "The full model: 1440p and more detail." },
+      { slug: "minimax-h3-max-turbo", why: "Lower cost when you don't need references." },
+    ],
+    tools: ["/text-to-video", "/image-to-video"],
+  },
+  {
+    id: H3_LITE,
+    slug: "minimax-h3-lite",
+    updated: "2026-11-10",
+    name: "MiniMax H3 Lite",
+    maker: "MiniMax",
+    title: "MiniMax H3 Lite – Low-Cost AI Video With References",
+    description:
+      "Use MiniMax H3 Lite online: low-cost 480p or 768p clips for previews and batch variations, with frames and image, video and audio references.",
+    h1: "MiniMax H3 Lite: Cheap Previews With Full Reference Control",
+    summary: "The lightest H3: low-cost 480p or 768p previews, with frames and references.",
+    intro: `H3 Lite is the lightweight member of the MiniMax H3 family, made for trying ideas quickly and cheaply. From ${rate(H3_LITE, "480p")} a second at 480p (${rate(H3_LITE, "768p")} at 768p), it still accepts everything the family does: a prompt alone, a first frame or a first and last frame, or reference images, videos and audio. Explore a direction here, then render the keeper on a bigger H3.`,
+    audio: false,
+    strengths: [
+      "The lowest per-second price among the H3 models that take references.",
+      "480p or 768p output.",
+      "Up to 9 reference images, 3 reference videos and 3 audio references.",
+      "First and last frames for image-to-video, and clips of 4 to 15 seconds.",
+    ],
+    bestFor: [
+      { title: "Concept previews", body: "Test a direction before paying for a final render." },
+      { title: "Batch variations", body: "Many takes of the same shot for little money." },
+      { title: "Creative drafts", body: "Rough out scenes with your references, then finish on [MiniMax H3](/models/minimax-h3)." },
+    ],
+    limits: [
+      "Up to 768p, with less detail than the larger H3 models.",
+      "Frame images can't be combined with references.",
+      "With frame images, pick a resolution preset; the shape follows the image.",
+      `The first ${h3LiteImages.free} reference images are included; each one after that adds ${usd(h3LiteImages.price)}.`,
+    ],
+    prompt: {
+      text: "Image 1's product spins slowly on a marble plinth, soft studio light sweeping across it, the camera orbiting a quarter turn.",
+      note: "Keep the prompt and references you'll use for the final render, so the preview tells you something useful.",
+    },
+    faqs: [
+      {
+        q: "How is MiniMax H3 Lite different from H3 Highspeed?",
+        a: "They take the same inputs and sizes. Lite is cheaper and lighter; [H3 Highspeed](/models/minimax-h3-highspeed) costs a little more for better quality.",
+      },
+      {
+        q: "How much does MiniMax H3 Lite cost?",
+        a: `${rate(H3_LITE, "480p")} a second at 480p and ${rate(H3_LITE, "768p")} at 768p, so a 5-second 768p clip is about ${clip(H3_LITE, "768p", 5)}.`,
+      },
+    ],
+    alternatives: [
+      { slug: "minimax-h3-highspeed", why: "Same inputs, a step up in quality." },
+      { slug: "minimax-h3-fast", why: "One flat 480p price." },
+      { slug: "minimax-h3", why: "The full model: 1440p and more detail." },
     ],
     tools: ["/text-to-video", "/image-to-video"],
   },

@@ -72,6 +72,15 @@ const PRICING = {
     inputVideoPerSecond: 0.13,
   },
   "minimax-h3-fast": { perSecond: { "*": 0.046 } },
+  // Uploaded (reference) video is billed at the same per-second rates, so no surcharge.
+  "minimax-h3-highspeed": {
+    perSecond: { "480p": 0.04, "768p": 0.06 },
+    perInputImage: { price: 0.03, free: 5, kinds: ["referenceImages"] },
+  },
+  "minimax-h3-lite": {
+    perSecond: { "480p": 0.025, "768p": 0.04 },
+    perInputImage: { price: 0.02, free: 5, kinds: ["referenceImages"] },
+  },
   "minimax-h3-max": {
     perSecond: { "480p": 0.05, "768p": 0.08 },
     promo: { factor: 0.5, until: "2026-09-30", label: "50% off until 30 Sep" },
@@ -196,6 +205,22 @@ const RULES = {
     "With frame images, choose Auto size (it follows the image).",
     "Reference audio needs a reference image or reference video.",
     PRESET,
+  ],
+  "minimax-h3-highspeed": [
+    PAIR,
+    "Frame images can't be combined with reference images, videos or audios.",
+    "With frame images, use a resolution preset instead of an exact size.",
+    "A resolution preset needs a frame image.",
+    PRESET,
+    "Reference audio needs a reference image or reference video.",
+  ],
+  "minimax-h3-lite": [
+    PAIR,
+    "Frame images can't be combined with reference images, videos or audios.",
+    "With frame images, use a resolution preset instead of an exact size.",
+    "A resolution preset needs a frame image.",
+    PRESET,
+    "Reference audio needs a reference image or reference video.",
   ],
   "minimax-h3-max": [
     PAIR,
