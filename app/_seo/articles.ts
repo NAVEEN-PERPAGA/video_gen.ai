@@ -26,7 +26,7 @@ export const howToMakeAiVideo: ArticleInfo = {
   description:
     "How to make an AI video from text, a photo or a song: write a prompt that works, pick the right model, keep costs down, and put the clips together.",
   published: "2026-09-28",
-  updated: "2026-10-08",
+  updated: "2026-11-27",
 };
 
 export const articles = [bestFreeGenerators, howToMakeAiVideo];

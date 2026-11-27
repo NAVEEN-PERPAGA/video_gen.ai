@@ -6,16 +6,16 @@ import { type AssetItem, autoAdjust, type ComposerValues, initialValues } from "
  * separate extend task; these models extend through `inputs.video`:
  *  - Seedance 2.5 and 2.5 Flash with `settings.operation: "extend"` (without
  *    it, the prompt decides between editing and extending).
- *  - Gemini Omni Flash 1.1 and 1.2 with a `duration` (3–10 s of new footage;
- *    1.1 goes up to 30 s in all, 1.2 takes source clips of 1–27 s); without
- *    one, the same request edits the clip instead.
+ *  - Gemini Omni Flash 1.2 with a `duration` (3–10 s of new footage; it
+ *    takes source clips of 1–27 s); without one, the same request edits the
+ *    clip instead.
  * The composer always says which one it wants, so an attached clip is
  * either edited or extended, never left to the model to guess.
  */
 /** The default extend model, used when the chosen model can't extend. */
 export const SEEDANCE_EXTEND = "bytedance:seedance@2.5";
 export const SEEDANCE_EXTEND_IDS = [SEEDANCE_EXTEND, "bytedance:seedance@2.5-flash"];
-export const GEMINI_EXTEND_IDS = ["google:gemini@omni-flash-1.1", "google:gemini@omni-flash-1.2"];
+export const GEMINI_EXTEND_IDS = ["google:gemini@omni-flash-1.2"];
 export const EXTEND_MODEL_IDS = [...SEEDANCE_EXTEND_IDS, ...GEMINI_EXTEND_IDS];
 
 /** Whether `modelId` is a Seedance model with an edit/extend `settings.operation`. */

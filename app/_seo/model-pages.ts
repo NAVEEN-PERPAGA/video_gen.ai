@@ -45,7 +45,7 @@ const SEEDANCE = "bytedance:seedance@2.5";
 const SEEDANCE_FLASH = "bytedance:seedance@2.5-flash";
 const WAN = "alibaba:wan@3.0";
 const WAN_PRIME = "alibaba:wan@3.0-prime";
-const GEMINI = "google:gemini@omni-flash-1.1";
+const GEMINI = "google:gemini@omni-flash-1.2";
 const LTX_25 = "lightricks:ltx@2.5-fast";
 const LTX_23 = "lightricks:ltx@2.3-fast";
 const H3 = "minimax:h3@0";
@@ -80,7 +80,7 @@ export const modelPages: ModelPage[] = [
   {
     id: SEEDANCE,
     slug: "seedance-2-5",
-    updated: "2026-10-08",
+    updated: "2026-11-27",
     name: "Seedance 2.5",
     maker: "ByteDance",
     title: "Seedance 2.5 AI Video Generator – Try It Online",
@@ -109,7 +109,7 @@ export const modelPages: ModelPage[] = [
       `It's one of the pricier models, especially at 1080p (${rate(SEEDANCE, "1080p")} a second), so draft at 480p first.`,
       "Seedance is billed per token, so the per-second prices are close approximations. The composer shows the estimate for your exact settings.",
       "Editing or extending a video costs a little more per second than generating from scratch.",
-      "It tops out at 1080p. For 4K, use [Gemini Omni Flash 1.1](/models/gemini-omni-flash-1-1) or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
+      "It tops out at 1080p. For 4K, use [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2) or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
     ],
     prompt: {
       text: "A barista in a green apron pours latte art into a white cup, close-up. The camera slowly pulls back to reveal a busy morning café, warm window light, the hiss of the steam wand and quiet chatter.",
@@ -131,7 +131,7 @@ export const modelPages: ModelPage[] = [
     ],
     alternatives: [
       { slug: "wan-3-0", why: "A similar reference-heavy workflow at a lower price per second." },
-      { slug: "gemini-omni-flash-1-1", why: "Cheap 360p drafts and 4K finals." },
+      { slug: "gemini-omni-flash-1-2", why: "Cheap 360p drafts and 4K finals." },
       { slug: "minimax-h3", why: "Cinematic motion and output up to 1440p." },
     ],
     tools: ["/ai-video-editor", "/ai-video-extender", "/ai-ugc-video-generator", "/text-to-video"],
@@ -139,7 +139,7 @@ export const modelPages: ModelPage[] = [
   {
     id: SEEDANCE_FLASH,
     slug: "seedance-2-5-flash",
-    updated: "2026-11-18",
+    updated: "2026-11-27",
     name: "Seedance 2.5 Flash",
     maker: "ByteDance",
     title: "Seedance 2.5 Flash AI Video Generator – Try It Online",
@@ -190,7 +190,7 @@ export const modelPages: ModelPage[] = [
     alternatives: [
       { slug: "seedance-2-5", why: "The full model, with 1080p and bigger reference sets." },
       { slug: "wan-3-0", why: "Another reference-heavy model with native audio, up to 1080p." },
-      { slug: "gemini-omni-flash-1-1", why: "Cheap 360p drafts, edits and extensions, and 4K finals." },
+      { slug: "gemini-omni-flash-1-2", why: "Cheap 360p drafts, edits and extensions, and 4K finals." },
     ],
     tools: ["/ai-video-extender", "/ai-video-editor", "/text-to-video", "/image-to-video"],
   },
@@ -308,37 +308,37 @@ export const modelPages: ModelPage[] = [
   },
   {
     id: GEMINI,
-    slug: "gemini-omni-flash-1-1",
-    updated: "2026-10-08",
-    name: "Gemini Omni Flash 1.1",
+    slug: "gemini-omni-flash-1-2",
+    updated: "2026-11-27",
+    name: "Gemini Omni Flash 1.2",
     maker: "Google",
-    title: "Gemini Omni Flash 1.1 AI Video – 360p to 4K Online",
-    description:
-      "Use Google's Gemini Omni Flash 1.1 online: cheap 360p drafts, 4K finals, native sound, start-to-end frames and scene extension. Specs and prices.",
-    h1: "Gemini Omni Flash 1.1: Google's AI Video Model, From 360p Drafts to 4K",
-    summary: "Native sound, 360p drafts to 4K finals, frame interpolation, editing and scene extension.",
+    title: "Gemini Omni Flash 1.2 AI Video – 360p to 4K Online",
+    description: `Use Google's Gemini Omni Flash 1.2 online: 360p drafts from ${rate(GEMINI, "360p")}/s, 4K finals, native sound, 15-second clips, edits and extensions. Specs and prices.`,
+    h1: "Gemini Omni Flash 1.2: Google's AI Video Model, From 360p Drafts to 4K",
+    summary: "Native sound, 360p drafts to 4K finals, clips up to 15 seconds, editing and scene extension.",
     intro:
-      "Gemini Omni Flash 1.1 is Google's video generation and editing model, and it's the default in our studio for a reason: it covers everything from a few-cent 360p test to a 4K final. It generates sound with the picture, can animate the transition between a start and an end frame, and can edit or extend clips you already have.",
+      "Gemini Omni Flash 1.2 is Google's video generation and editing model, and it's the default in our studio for a reason: one model takes you from a few-cent 360p test to a 4K final. It records sound along with the picture, can animate the move from a start frame to an end frame, and edits or extends clips you already have, all at one flat price per second.",
     audio: true,
     strengths: [
       `Four output tiers: 360p drafts from ${rate(GEMINI, "360p")} a second, then 720p, 1080p and 4K.`,
       "Native, synchronized audio from the prompt.",
+      "Clips of up to 15 seconds from a prompt or a single start image.",
       "Start-to-end frame interpolation for smooth transitions between two images.",
-      "Scene extension in steps of 3 to 10 seconds, up to 30 seconds in total.",
-      "Reference-to-video with up to 7 images and 3 short video clips.",
-      "Edits and extends videos you upload.",
+      "Reference-to-video with up to 10 images and 3 short video clips.",
+      "Edits videos you upload, optionally guided by reference images, and extends them by 3 to 10 seconds at a time.",
+      "Editing and extending cost the same per second as generating from scratch.",
     ],
     bestFor: [
       { title: "Testing prompts cheaply", body: `A 3-second 360p test costs about ${clip(GEMINI, "360p", 3)}, so you can try ideas freely.` },
       { title: "4K deliverables", body: "Render the final at 4K once the shot works." },
       { title: "Transitions", body: "Animate the move between two stills, like day to night or before and after." },
-      { title: "Extending scenes", body: "Grow a short shot in the [AI video extender](/ai-video-extender)." },
+      { title: "Extending and editing", body: "Grow a short shot in the [AI video extender](/ai-video-extender), or restyle it in the [AI video editor](/ai-video-editor)." },
     ],
     limits: [
-      "Clips are 3 to 10 seconds per generation.",
       "Only two shapes: 16:9 and 9:16.",
-      "It's billed per token, so per-second prices are close approximations, and input tokens add a little on top.",
-      "Editing or extending a video costs more per second than generating from scratch.",
+      "With two frame images, reference media or an input video, a clip is at most 10 seconds.",
+      "Frame images can't be combined with reference images, reference videos or an input video.",
+      "An input video can't be combined with reference videos, and extending a clip can't use reference images.",
       "With an input video, use a resolution preset rather than an exact size.",
     ],
     prompt: {
@@ -356,7 +356,15 @@ export const modelPages: ModelPage[] = [
       },
       {
         q: "How much does a Gemini Omni Flash video cost?",
-        a: `About ${clip(GEMINI, "360p", 3)} for a 3-second 360p test, ${clip(GEMINI, "1080p", 8)} for 8 seconds at 1080p and ${clip(GEMINI, "4K", 10)} for 10 seconds at 4K. The composer shows the estimate for your exact settings.`,
+        a: `About ${clip(GEMINI, "360p", 3)} for a 3-second 360p test, ${clip(GEMINI, "1080p", 8)} for 8 seconds at 1080p and ${clip(GEMINI, "4K", 10)} for 10 seconds at 4K. Editing or extending a clip costs the same per second. The composer shows the estimate for your exact settings.`,
+      },
+      {
+        q: "How long can a Gemini Omni Flash 1.2 video be?",
+        a: "Up to 15 seconds from a prompt or a single start image. With two frame images, reference media or a video to edit or extend, the limit is 10 seconds.",
+      },
+      {
+        q: "What changed from Gemini Omni Flash 1.1?",
+        a: "Version 1.2 replaces 1.1 in our studio. It costs less at every resolution, makes clips of up to 15 seconds instead of 10, takes up to 10 reference images instead of 7, and no longer charges extra per second for editing or extending a video.",
       },
     ],
     alternatives: [
@@ -369,7 +377,7 @@ export const modelPages: ModelPage[] = [
   {
     id: LTX_25,
     slug: "ltx-2-5-fast",
-    updated: "2026-10-08",
+    updated: "2026-11-27",
     name: "LTX-2.5 Fast",
     maker: "Lightricks",
     title: "LTX-2.5 Fast AI Video Generator – Fast Drafts to 4K",
@@ -406,7 +414,7 @@ export const modelPages: ModelPage[] = [
     faqs: [
       {
         q: "Is LTX-2.5 Fast good enough for final videos?",
-        a: "Often, yes, especially for social content. For hero shots with people, or anything that needs long-range consistency, it's worth re-rendering your best prompt on [Seedance 2.5](/models/seedance-2-5) or [Gemini Omni Flash 1.1](/models/gemini-omni-flash-1-1).",
+        a: "Often, yes, especially for social content. For hero shots with people, or anything that needs long-range consistency, it's worth re-rendering your best prompt on [Seedance 2.5](/models/seedance-2-5) or [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2).",
       },
       {
         q: "Can LTX-2.5 Fast generate 4K?",
@@ -415,7 +423,7 @@ export const modelPages: ModelPage[] = [
     ],
     alternatives: [
       { slug: "ltx-2-3-fast", why: "Cheaper still, and built for audio-driven video." },
-      { slug: "gemini-omni-flash-1-1", why: "Even cheaper 360p drafts, and 4K too." },
+      { slug: "gemini-omni-flash-1-2", why: "Even cheaper 360p drafts, and 4K too." },
       { slug: "minimax-h3-max-turbo", why: "Low-cost 480p and 768p variations." },
     ],
     tools: ["/text-to-video", "/image-to-video"],
@@ -789,7 +797,7 @@ export const modelPages: ModelPage[] = [
   {
     id: FLUX,
     slug: "flux-3-video",
-    updated: "2026-10-08",
+    updated: "2026-11-27",
     name: "FLUX 3 Video",
     maker: "Black Forest Labs",
     title: "FLUX 3 Video AI Generator – Text, Titles & Drafts",
@@ -835,7 +843,7 @@ export const modelPages: ModelPage[] = [
       },
     ],
     alternatives: [
-      { slug: "gemini-omni-flash-1-1", why: "Cheap 360p drafts and 4K finals." },
+      { slug: "gemini-omni-flash-1-2", why: "Cheap 360p drafts and 4K finals." },
       { slug: "seedance-2-5", why: "Longer clips and precise edits." },
       { slug: "happyhorse-1-1", why: "Cinematic shot logic and close-up performances." },
     ],
@@ -1004,7 +1012,7 @@ export const modelPages: ModelPage[] = [
   {
     id: KLING,
     slug: "kling-video-4-0",
-    updated: "2026-10-27",
+    updated: "2026-11-27",
     name: "Kling VIDEO 4.0",
     maker: "Kling AI",
     title: "Kling VIDEO 4.0 AI Video Generator – 30s Clips Online",
@@ -1032,7 +1040,7 @@ export const modelPages: ModelPage[] = [
     limits: [
       `It's a premium model: ${rate(KLING, "1080p")} a second at 1080p, so a 30-second 1080p clip is about ${clip(KLING, "1080p", 30)}. Draft at 720p (${rate(KLING, "720p")} a second).`,
       `An input video or reference videos raise the rate, to ${klingVideoInput} a second at 1080p.`,
-      "It tops out at 1080p. For 4K, use [Gemini Omni Flash 1.1](/models/gemini-omni-flash-1-1) or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
+      "It tops out at 1080p. For 4K, use [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2) or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
       "With reference images, reference videos or an input video, a prompt is required. Only a first frame can run without one.",
       "Without any frame images or reference media, pick an exact size.",
     ],

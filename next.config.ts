@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "50mb",
     },
   },
+  async redirects() {
+    return [
+      // Retired model pages go to their successor, so links and rankings carry over.
+      {
+        source: "/models/gemini-omni-flash-1-1",
+        destination: "/models/gemini-omni-flash-1-2",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -33,7 +33,7 @@ Env (`.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHA
   - `models.ts`: `videoModels`/`imageModels`, `getModel(airId)`, `defaultModelIds`, `organisationLogos`.
   - `request.ts`: builds a Runware `videoInference`/`imageInference` task from composer values and validates it with Ajv (JSON Schema 2020, plus cross-field `conditions`/`rules`). It runs in the browser for live hints and on the server for real.
   - `pricing.ts`: estimates cost from each model's `pricing` block. Runware only reports the real cost after a task runs.
-  - `extend.ts`: video extend via Seedance 2.5 or Gemini Omni Flash 1.1. `tags.ts`: per-model prompt tags for reference media.
+  - `extend.ts`: video extend via Seedance 2.5 (and 2.5 Flash) or Gemini Omni Flash 1.2. `tags.ts`: per-model prompt tags for reference media.
 - SEO: `app/_seo/` holds shared page builders and copy (`model-pages.ts`, `tools.ts`, `articles.ts`, `json-ld.tsx`). Tool landing pages (`/text-to-video`, `/image-to-video`, `/ai-video-editor`, ...), `/models/[slug]`, `/blog/*`, `sitemap.ts`, `robots.ts`, `opengraph-image.tsx`. Site identity lives in `lib/site.ts`.
 
 ## Model data (`data/`)

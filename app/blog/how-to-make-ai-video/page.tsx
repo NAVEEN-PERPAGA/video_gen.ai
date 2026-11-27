@@ -93,7 +93,7 @@ export default function HowToMakeAiVideo() {
             "Long, consistent scenes and ads: Seedance 2.5 (native clips of up to 30 seconds).",
             "Text, image, audio and video inputs with native sound: Wan 3.0.",
             "Cinematic motion from one frame: MiniMax H3 Max.",
-            "Cheap 360p tests, up to 4K, and extending scenes: Gemini Omni Flash 1.1.",
+            "Cheap 360p tests, up to 4K, and extending scenes: Gemini Omni Flash 1.2.",
           ]}
         />
         <Paragraphs

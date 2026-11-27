@@ -19,7 +19,7 @@ const LTX_23_FAST = "lightricks:ltx@2.3-fast";
 const SEEDANCE_25 = "bytedance:seedance@2.5";
 
 /** A 3-second 360p test on Gemini Omni Flash, the studio's default model and settings. */
-const QUICK_TEST = usd(3 * (modelSpecs.find((m) => m.name === "Gemini Omni Flash 1.1")?.fromPerSecond ?? cheapestPerSecond));
+const QUICK_TEST = usd(3 * (modelSpecs.find((m) => m.name === "Gemini Omni Flash 1.2")?.fromPerSecond ?? cheapestPerSecond));
 const LOWEST_PLAN = Math.min(...TIERS.map((t) => t.price.month));
 
 /** "[Seedance 2.5](/models/seedance-2-5), … and [X](/models/x)": every model that generates sound. */
@@ -133,7 +133,7 @@ export const home: ToolContent = {
     },
     {
       q: "Can I make 4K AI videos?",
-      a: "Yes. Gemini Omni Flash 1.1 and LTX-2.5 Fast go up to 4K, LTX-2.3 Fast up to 2K and MiniMax H3 up to 1440p. Most other models top out at 720p or 1080p. 4K costs more per second, so it's worth drafting at a lower resolution first.",
+      a: "Yes. Gemini Omni Flash 1.2 and LTX-2.5 Fast go up to 4K, LTX-2.3 Fast up to 2K and MiniMax H3 up to 1440p. Most other models top out at 720p or 1080p. 4K costs more per second, so it's worth drafting at a lower resolution first.",
     },
     {
       q: "Is VideoGenEditor an alternative to Sora or Veo?",
@@ -189,7 +189,7 @@ export const imageToVideo: ToolContent = {
         "Seedance 2.5 when faces, products and small details have to stay true to the photo, even in longer shots.",
         "MiniMax H3 Max for expressive, cinematic motion from a single first frame.",
         "Grok Imagine Video 1.5, which is built for image-to-video and gives lively movement from one picture.",
-        "Gemini Omni Flash 1.1 for start-to-end frame interpolation and output up to 4K.",
+        "Gemini Omni Flash 1.2 for start-to-end frame interpolation and output up to 4K.",
       ],
     },
     {
@@ -295,7 +295,7 @@ export const textToVideo: ToolContent = {
     {
       title: "Which model suits your text",
       paragraphs: [
-        "Test the idea cheaply first, with LTX-2.5 Fast or a 360p run on Gemini Omni Flash, then run the prompt that works on a higher-end model. Seedance 2.5 handles long, multi-part instructions well and holds a scene together. Wan 3.0 can also read a document or a web page as context, which helps when you're turning an article into an explainer. Gemini Omni Flash 1.1 goes up to 4K when you need every detail.",
+        "Test the idea cheaply first, with LTX-2.5 Fast or a 360p run on Gemini Omni Flash, then run the prompt that works on a higher-end model. Seedance 2.5 handles long, multi-part instructions well and holds a scene together. Wan 3.0 can also read a document or a web page as context, which helps when you're turning an article into an explainer. Gemini Omni Flash 1.2 goes up to 4K when you need every detail.",
         "Would you rather start from a picture? Use the [AI image to video](/image-to-video) generator. Need to change a clip afterwards? Open it in the [AI video editor](/ai-video-editor).",
       ],
     },
@@ -552,7 +552,7 @@ export const videoExtender: ToolContent = {
       title: "Two ways to extend a video",
       bullets: [
         "Seedance 2.5 in Extend mode continues the clip past its original ending and keeps subjects and style consistent. It's the default here.",
-        "Gemini Omni Flash 1.1 extends scenes in steps of 3 to 10 seconds, up to 30 seconds in total, with output up to 4K.",
+        "Gemini Omni Flash 1.2 extends a scene by 3 to 10 seconds at a time, with output up to 4K, at the same per-second price as a new clip.",
       ],
       paragraphs: [
         "Switch models from the model picker and your prompt and video come along. If you'd rather change what's in the clip than add to it, switch Seedance to Edit mode or open the [AI video editor](/ai-video-editor).",
@@ -592,7 +592,7 @@ export const videoExtender: ToolContent = {
     },
     {
       q: "How much longer can I make a video?",
-      a: "Each extension adds a few seconds. Gemini Omni Flash 1.1 extends in steps of 3 to 10 seconds, up to 30 seconds in total. With Seedance 2.5 you can keep extending the newest clip.",
+      a: "Each extension adds a few seconds. Gemini Omni Flash 1.2 adds 3 to 10 seconds per extension. With Seedance 2.5 you can keep extending the newest clip.",
     },
     {
       q: "Can I extend a real (non-AI) video?",
@@ -651,7 +651,7 @@ export const videoEditor: ToolContent = {
     {
       title: "Models for editing video",
       paragraphs: [
-        "Seedance 2.5 is built for precise edits that leave the rest of the shot alone, and switches between Edit and Extend with one setting. Gemini Omni Flash 1.1 edits and extends video with output up to 4K. Wan 3.0, MiniMax H3 and FLUX 3 Video take video as input for video-to-video restyling: your footage sets the motion and your prompt sets the new look.",
+        "Seedance 2.5 is built for precise edits that leave the rest of the shot alone, and switches between Edit and Extend with one setting. Gemini Omni Flash 1.2 edits and extends video with output up to 4K, and can take reference images while editing. Wan 3.0, MiniMax H3 and FLUX 3 Video take video as input for video-to-video restyling: your footage sets the motion and your prompt sets the new look.",
       ],
     },
     {

@@ -34,7 +34,7 @@ const byMaker = [...new Set(modelPages.map((m) => m.maker))].map((maker) => ({
 const FAQS: Faq[] = [
   {
     q: "Which AI video model is best?",
-    a: "There isn't one winner. [Seedance 2.5](/models/seedance-2-5) is the pick for long, consistent scenes, [Gemini Omni Flash 1.1](/models/gemini-omni-flash-1-1) for cheap tests and 4K finals, [MiniMax H3](/models/minimax-h3) for cinematic character work and [LTX-2.3 Fast](/models/ltx-2-3-fast) for audio-driven video. The practical answer is to run your prompt on two or three and keep the best take.",
+    a: "There isn't one winner. [Seedance 2.5](/models/seedance-2-5) is the pick for long, consistent scenes, [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2) for cheap tests and 4K finals, [MiniMax H3](/models/minimax-h3) for cinematic character work and [LTX-2.3 Fast](/models/ltx-2-3-fast) for audio-driven video. The practical answer is to run your prompt on two or three and keep the best take.",
   },
   {
     q: "Which AI video model is cheapest?",
@@ -122,11 +122,11 @@ export default function ModelsIndex() {
           <Section id="choose" title="How to choose an AI video model">
             <Bullets
               items={[
-                "Testing an idea? Start cheap: a 360p run on [Gemini Omni Flash 1.1](/models/gemini-omni-flash-1-1), or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
+                "Testing an idea? Start cheap: a 360p run on [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2), or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
                 "Need a long, consistent scene or an ad? [Seedance 2.5](/models/seedance-2-5) or [Wan 3.0](/models/wan-3-0).",
                 "Animating a photo? [MiniMax H3 Max](/models/minimax-h3-max) or [Grok Imagine Video 1.5](/models/grok-imagine-video-1-5). See [AI image to video](/image-to-video).",
                 "Making a music video? [LTX-2.3 Fast](/models/ltx-2-3-fast) builds the video around your track.",
-                "Need 4K? [Gemini Omni Flash 1.1](/models/gemini-omni-flash-1-1) or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
+                "Need 4K? [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2) or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
                 "Need text on screen? [FLUX 3 Video](/models/flux-3-video) renders titles cleanly.",
               ]}
             />

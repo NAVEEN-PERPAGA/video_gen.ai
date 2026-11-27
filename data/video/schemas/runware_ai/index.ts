@@ -8,7 +8,6 @@ import bytedanceSeedance25Schema from "./bytedance-seedance-2-5.json";
 import alibabaWan30Schema from "./alibaba-wan3-0.json";
 import alibabaWan30PrimeSchema from "./alibaba-wan3-0-prime.json";
 import bflFlux3VideoSchema from "./bfl-flux-3-video.json";
-import googleGeminiOmniFlash11Schema from "./google-gemini-omni-flash-1-1.json";
 import xaiGrokImagineVideo15Schema from "./xai-grok-imagine-video-1-5.json";
 
 // 1. Individual OpenAPI model schemas registry (only models with dedicated schema files)
@@ -22,7 +21,6 @@ export const individualModelSchemas: Record<string, any> = {
   "alibaba:wan@3.0": alibabaWan30Schema,
   "alibaba:wan@3.0-prime": alibabaWan30PrimeSchema,
   "bfl:flux@3-video": bflFlux3VideoSchema,
-  "google:gemini@omni-flash-1.1": googleGeminiOmniFlash11Schema,
   "xai:grok-imagine@video-1.5": xaiGrokImagineVideo15Schema,
 };
 
@@ -37,7 +35,6 @@ export const individualRunwareModels: NormalizedRunwareModel[] = [
   parseRunwareModelSchema(alibabaWan30Schema),
   parseRunwareModelSchema(alibabaWan30PrimeSchema),
   parseRunwareModelSchema(bflFlux3VideoSchema),
-  parseRunwareModelSchema(googleGeminiOmniFlash11Schema),
   parseRunwareModelSchema(xaiGrokImagineVideo15Schema),
 ];
 
@@ -80,7 +77,6 @@ export {
   alibabaWan30Schema,
   alibabaWan30PrimeSchema,
   bflFlux3VideoSchema,
-  googleGeminiOmniFlash11Schema,
   xaiGrokImagineVideo15Schema,
 };
 
