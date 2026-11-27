@@ -48,6 +48,11 @@ const PRICING = {
     approximate: true,
     note: "Billed per token; per-second rates are Runware's published equivalents.",
   },
+  // Published flat per-second rates (checked 2026-11-18); 480p and 720p only.
+  "bytedance-seedance-2-5-flash": {
+    perSecond: { "480p": 0.06781, "720p": 0.15246 },
+    videoInput: { "480p": 0.08331, "720p": 0.18731 },
+  },
   "google-gemini-omni-flash-1-1": {
     // Google's per-second equivalents (720p = 5,792 video tokens/s at $17.50 per 1M).
     perSecond: { "360p": 0.03, "720p": 0.1, "1080p": 0.15, "4K": 0.3 },
@@ -142,6 +147,16 @@ const RULES = {
     PRESET,
   ],
   "bytedance-seedance-2-5": [
+    PAIR,
+    "Frame images can't be combined with reference images, reference videos or an input video.",
+    RES_XOR,
+    "With frame images or an input video, use a resolution preset instead of an exact size.",
+    "Enter a prompt, or add frame images or reference media.",
+    "Edit/extend operations need an input video.",
+    "When editing a video, duration must be Auto.",
+    PRESET,
+  ],
+  "bytedance-seedance-2-5-flash": [
     PAIR,
     "Frame images can't be combined with reference images, reference videos or an input video.",
     RES_XOR,

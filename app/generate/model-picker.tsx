@@ -89,7 +89,7 @@ export function ModelPicker({
         <div
           role="listbox"
           aria-label={model.type === "image" ? "Image model" : "Video model"}
-          className={`scroll-inset absolute ${placement === "up" ? "bottom-full mb-2" : "top-full mt-2"} left-0 z-30 max-h-[min(28rem,70vh)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/10 bg-[#1b1f33]/95 p-1.5 text-slate-100 shadow-2xl backdrop-blur-xl`}
+          className={`scroll-inset absolute ${placement === "up" ? "bottom-full mb-2" : "top-full mt-2"} left-0 z-30 max-h-[min(28rem,70vh)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/10 bg-[#232842]/95 p-1.5 text-slate-100 shadow-2xl backdrop-blur-xl`}
         >
           {modelsByOrganisation(model.type).map(([organisation, models]) => (
             <div key={organisation} className="py-1">

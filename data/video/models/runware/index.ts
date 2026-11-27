@@ -2,6 +2,7 @@ import alibabaHappyhorse11 from "./alibaba-happyhorse-1-1.json";
 import alibabaWan30Prime from "./alibaba-wan3-0-prime.json";
 import alibabaWan30 from "./alibaba-wan3-0.json";
 import bflFlux3Video from "./bfl-flux-3-video.json";
+import bytedanceSeedance25Flash from "./bytedance-seedance-2-5-flash.json";
 import bytedanceSeedance25 from "./bytedance-seedance-2-5.json";
 import googleGeminiOmniFlash11 from "./google-gemini-omni-flash-1-1.json";
 import googleGeminiOmniFlash12 from "./google-gemini-omni-flash-1-2.json";
@@ -22,6 +23,7 @@ export const runwareModels = [
   alibabaWan30Prime,
   alibabaWan30,
   bflFlux3Video,
+  bytedanceSeedance25Flash,
   bytedanceSeedance25,
   googleGeminiOmniFlash11,
   googleGeminiOmniFlash12,
@@ -43,6 +45,7 @@ export {
   alibabaWan30Prime,
   alibabaWan30,
   bflFlux3Video,
+  bytedanceSeedance25Flash,
   bytedanceSeedance25,
   googleGeminiOmniFlash11,
   googleGeminiOmniFlash12,

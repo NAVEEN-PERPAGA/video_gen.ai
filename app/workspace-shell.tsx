@@ -5,7 +5,6 @@ import { getComposerSetup, listGenerations } from "@/app/generate/actions";
 import { Studio } from "@/app/generate/studio";
 import type { ComposerPreset } from "@/app/generate/video-composer";
 import { GoogleSignInButton } from "@/app/google-sign-in-button";
-import { SiteFooter } from "@/app/site-footer";
 import { SiteLogo } from "@/app/site-logo";
 import { UserMenu } from "@/app/user-menu";
 import { DeleteWorkspaceButton } from "@/app/workspaces/delete-workspace-button";
@@ -34,7 +33,7 @@ interface Workspace {
 
 /**
  * The studio (/generate): header with the workspace strip, the selected
- * workspace's generations with the composer, and the footer. `path` is the
+ * workspace's generations with the composer (no site footer). `path` is the
  * page's own URL and `query` the parameters to come back to after signing in
  * (e.g. the tool preset). Switching workspaces drops them, so the composer
  * opens with that workspace's own setup.
@@ -155,7 +154,8 @@ export async function WorkspaceShell({
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-12 pb-16">
+      {/* No site footer here. The composer is pinned to the bottom of the window, so pb-80 leaves room for it. */}
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-12 pb-80">
         <h1 className="sr-only">Studio</h1>
         {!signedIn ? null : apiError ? (
           <p className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300">
@@ -180,9 +180,6 @@ export async function WorkspaceShell({
           setup={composerSetup}
         />
       </main>
-
-      {/* The composer is pinned to the bottom of the window, so the footer leaves room for it. */}
-      <SiteFooter className="pb-80" />
     </>
   );
 }

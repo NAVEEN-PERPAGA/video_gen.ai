@@ -14,8 +14,10 @@ import {
 } from "@/app/generate/actions";
 import {
   AlertIcon,
+  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  CopyIcon,
   FilmIcon,
   ScissorsIcon,
   TrashIcon,
@@ -237,7 +239,7 @@ export function Studio({
               type="button"
               onClick={loadMore}
               disabled={loadingMore}
-              className="self-center rounded-md border border-black/10 bg-white px-4 py-2 text-sm font-medium shadow-sm transition hover:border-black/25 disabled:cursor-wait disabled:opacity-60 dark:border-white/15 dark:bg-zinc-900 dark:hover:border-white/30"
+              className="self-center rounded-md border border-black/10 bg-white px-4 py-2 text-sm font-medium shadow-sm transition hover:border-black/25 disabled:cursor-wait disabled:opacity-60 dark:border-white/15 dark:bg-zinc-800 dark:hover:border-white/30"
             >
               {loadingMore ? "Loading…" : "Load more"}
             </button>
@@ -289,6 +291,41 @@ function modelNameOf(g: Generation) {
   return g.model ? (getModel(g.model)?.name ?? g.model) : null;
 }
 
+/** Copies `text` to the clipboard, then shows "Copied" for a moment. */
+function CopyButton({ text, label }: { text: string; label: string }) {
+  // Which text was copied, so moving to another generation drops the old "Copied".
+  const [copiedText, setCopiedText] = useState<string | null>(null);
+  const copied = copiedText === text;
+
+  useEffect(() => {
+    if (copiedText === null) return;
+    const t = setTimeout(() => setCopiedText(null), 2000);
+    return () => clearTimeout(t);
+  }, [copiedText]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedText(text);
+    } catch {
+      // Clipboard blocked (insecure origin or denied permission): nothing to show.
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={copied ? "Copied" : label}
+      title={label}
+      className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-zinc-400 transition hover:bg-white/10 hover:text-white"
+    >
+      {copied ? <CheckIcon className="size-3.5 text-emerald-400" /> : <CopyIcon className="size-3.5" />}
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
 /** Formatted in the viewer's locale and time zone, which the server can't know. */
 function CreatedAt({ generation: g }: { generation: Generation }) {
   return (
@@ -319,7 +356,7 @@ function GenerationCard({ generation: g, onOpen }: { generation: Generation; onO
         video.currentTime = 0;
       }}
       aria-label={prompt ? `Open "${prompt}"` : "Open generation"}
-      className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl bg-white text-left shadow-sm transition duration-200 outline-none hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 focus-visible:ring-2 focus-visible:ring-indigo-500/50 active:translate-y-0 dark:bg-zinc-900"
+      className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl bg-white text-left shadow-sm transition duration-200 outline-none hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 focus-visible:ring-2 focus-visible:ring-indigo-500/50 active:translate-y-0 dark:bg-zinc-800"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-black">
         {firstUrl ? (
@@ -350,7 +387,7 @@ function GenerationCard({ generation: g, onOpen }: { generation: Generation; onO
             )}
           </>
         ) : g.status === "processing" ? (
-          <div className="flex size-full flex-col items-center justify-center gap-2 bg-zinc-100 text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+          <div className="flex size-full flex-col items-center justify-center gap-2 bg-zinc-100 text-xs text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400">
             <span className="size-5 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-500" />
             Generating…
           </div>
@@ -558,7 +595,10 @@ function GenerationViewer({
         <aside className="flex max-h-[40%] shrink-0 flex-col gap-4 overflow-y-auto border-t border-white/10 p-5 text-sm lg:max-h-none lg:w-80 lg:border-t-0 lg:border-l">
           {prompt && (
             <div>
-              <h2 className="mb-1 text-xs font-medium tracking-wide text-zinc-500 uppercase">Prompt</h2>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <h2 className="text-xs font-medium tracking-wide text-zinc-500 uppercase">Prompt</h2>
+                <CopyButton text={prompt} label="Copy prompt" />
+              </div>
               <p className="leading-relaxed whitespace-pre-wrap text-zinc-100">{prompt}</p>
             </div>
           )}

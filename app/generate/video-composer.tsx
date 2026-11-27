@@ -116,7 +116,7 @@ const pillBase =
 const pillIdle = "text-slate-200 hover:bg-white/[0.07] hover:text-white";
 const pillActive = "bg-indigo-500/20 text-indigo-200 ring-1 ring-inset ring-indigo-400/40 hover:bg-indigo-500/30";
 const fieldInput =
-  "w-full rounded-xl border border-white/10 bg-[#262b40] px-2.5 py-1.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 hover:border-white/20 focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/25";
+  "w-full rounded-xl border border-white/10 bg-[#2e344c] px-2.5 py-1.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 hover:border-white/20 focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/25";
 
 function newId() {
   return Math.random().toString(36).slice(2);
@@ -719,7 +719,7 @@ export function VideoComposer({
             setDragging(false);
             attachFiles([...e.dataTransfer.files]);
           }}
-          className={`pointer-events-auto relative mx-auto w-full max-w-3xl rounded-[28px] border bg-[#1b1f33] p-3 text-slate-100 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.75)] transition ${dragging ? "border-indigo-400/60 ring-4 ring-indigo-500/20" : "border-white/[0.06]"}`}
+          className={`pointer-events-auto relative mx-auto w-full max-w-3xl rounded-[28px] border bg-[#232842] p-3 text-slate-100 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.75)] transition ${dragging ? "border-indigo-400/60 ring-4 ring-indigo-500/20" : "border-white/[0.06]"}`}
         >
           {dragging && <DropOverlay kinds={kinds} />}
           <div className="flex flex-col gap-2.5">
@@ -805,6 +805,27 @@ export function VideoComposer({
                 {!agentMode && (
                   <>
                     <ModelPicker model={model} onChange={selectModel} placement={docked ? "up" : "down"} />
+
+                    <SizeControl model={model} values={values} update={update} />
+
+                    {input.duration && (
+                      <SelectPill
+                        icon={ClockIcon}
+                        label="Duration"
+                        value={values.duration === undefined ? "" : String(values.duration)}
+                        onChange={(v) => update({ duration: v === "" ? undefined : v === "auto" ? "auto" : Number(v) })}
+                        options={[
+                          ...(model.required.includes("duration")
+                            ? []
+                            : [{ value: "", label: defaultLabel(input.duration, (d) => (d === "auto" ? "Auto" : `${d}s`)) }]),
+                          ...numberOptions(input.duration).map((d) => ({
+                            value: String(d),
+                            label: d === "auto" ? "Auto" : `${d}s`,
+                          })),
+                        ]}
+                      />
+                    )}
+
                     <ModeSwitch
                       type={model.type}
                       onChange={(type) => type !== model.type && selectModel(lastModelIds.current[type])}
@@ -833,26 +854,6 @@ export function VideoComposer({
                     )}
 
                     <span className="mx-0.5 h-5 w-px bg-white/10" aria-hidden="true" />
-
-                    <SizeControl model={model} values={values} update={update} />
-
-                    {input.duration && (
-                      <SelectPill
-                        icon={ClockIcon}
-                        label="Duration"
-                        value={values.duration === undefined ? "" : String(values.duration)}
-                        onChange={(v) => update({ duration: v === "" ? undefined : v === "auto" ? "auto" : Number(v) })}
-                        options={[
-                          ...(model.required.includes("duration")
-                            ? []
-                            : [{ value: "", label: defaultLabel(input.duration, (d) => (d === "auto" ? "Auto" : `${d}s`)) }]),
-                          ...numberOptions(input.duration).map((d) => ({
-                            value: String(d),
-                            label: d === "auto" ? "Auto" : `${d}s`,
-                          })),
-                        ]}
-                      />
-                    )}
 
                     {input.fps && (
                       <SelectPill
@@ -1118,7 +1119,7 @@ function PromptInput({
         aria-label="Prompt"
         aria-autocomplete="list"
         aria-controls={open ? "prompt-tags" : undefined}
-        className="max-h-56 min-h-11 resize-none rounded-2xl bg-[#262b40] px-4 py-2.5 text-[15px] leading-relaxed text-slate-100 ring-1 ring-transparent outline-none transition field-sizing-content placeholder:text-slate-400 hover:bg-[#2b3048] focus:ring-indigo-400/50"
+        className="max-h-56 min-h-11 resize-none rounded-2xl bg-[#2e344c] px-4 py-2.5 text-[15px] leading-relaxed text-slate-100 ring-1 ring-transparent outline-none transition field-sizing-content placeholder:text-slate-400 hover:bg-[#343a53] focus:ring-indigo-400/50"
       />
       {open && (
         <Popover className="w-72">
@@ -1301,7 +1302,7 @@ function SizeControl({
         options={options}
       />
       {values.size === "custom" && width && (
-        <span className="flex h-9 items-center gap-1 rounded-xl bg-[#262b40] px-2 text-[13px] text-slate-100">
+        <span className="flex h-9 items-center gap-1 rounded-xl bg-[#2e344c] px-2 text-[13px] text-slate-100">
           {(["customWidth", "customHeight"] as const).map((key, i) => (
             <span key={key} className="flex items-center gap-1">
               {i === 1 && <span className="text-slate-500">×</span>}
@@ -1334,7 +1335,7 @@ function usePopover() {
 function Popover({ children, className = "w-72" }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`absolute bottom-full left-0 z-30 mb-2 flex max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border border-white/10 bg-[#1b1f33]/95 p-3 text-slate-100 shadow-2xl backdrop-blur-xl ${className}`}
+      className={`absolute bottom-full left-0 z-30 mb-2 flex max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border border-white/10 bg-[#232842]/95 p-3 text-slate-100 shadow-2xl backdrop-blur-xl ${className}`}
     >
       {children}
     </div>
@@ -1590,7 +1591,7 @@ function AttachMenu({
 function DropOverlay({ kinds }: { kinds: AssetKind[] }) {
   const uploadable = kinds.filter((k) => k.accept);
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5 rounded-[28px] bg-[#1b1f33]/90 text-center backdrop-blur-sm">
+    <div className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5 rounded-[28px] bg-[#232842]/90 text-center backdrop-blur-sm">
       <UploadIcon className="size-6 text-indigo-300" />
       <p className="text-sm font-semibold">
         {uploadable.length > 0 ? "Drop to attach" : "This model takes media by link only"}
@@ -2188,7 +2189,7 @@ function CostBadge({ cost, model, invalid }: { cost: CostEstimate; model: Runwar
       <div
         id="cost-details"
         role="tooltip"
-        className="pointer-events-none invisible absolute right-0 bottom-full z-30 mb-2 w-64 translate-y-1 rounded-2xl border border-white/10 bg-[#1b1f33]/95 p-3 text-xs text-slate-200 opacity-0 shadow-2xl backdrop-blur-xl transition group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"
+        className="pointer-events-none invisible absolute right-0 bottom-full z-30 mb-2 w-64 translate-y-1 rounded-2xl border border-white/10 bg-[#232842]/95 p-3 text-xs text-slate-200 opacity-0 shadow-2xl backdrop-blur-xl transition group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"
       >
         <p className="flex items-baseline justify-between gap-2 font-medium">
           <span>Estimated cost</span>

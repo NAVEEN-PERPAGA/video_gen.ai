@@ -284,7 +284,7 @@ function TranscriptEntry({ item, imageUrls }: { item: AgentTranscriptItem; image
       <div className={`flex max-w-[85%] flex-col gap-0.5 ${mine ? "self-end items-end" : "self-start items-start"}`}>
         <p
           className={`rounded-2xl px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap ${
-            mine ? "bg-indigo-600/80 text-white" : "bg-[#262b40] text-slate-100"
+            mine ? "bg-indigo-600/80 text-white" : "bg-[#2e344c] text-slate-100"
           } ${queued ? "opacity-60" : ""}`}
         >
           {text}

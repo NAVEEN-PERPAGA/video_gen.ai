@@ -42,6 +42,7 @@ export interface ModelPage {
 }
 
 const SEEDANCE = "bytedance:seedance@2.5";
+const SEEDANCE_FLASH = "bytedance:seedance@2.5-flash";
 const WAN = "alibaba:wan@3.0";
 const WAN_PRIME = "alibaba:wan@3.0-prime";
 const GEMINI = "google:gemini@omni-flash-1.1";
@@ -134,6 +135,64 @@ export const modelPages: ModelPage[] = [
       { slug: "minimax-h3", why: "Cinematic motion and output up to 1440p." },
     ],
     tools: ["/ai-video-editor", "/ai-video-extender", "/ai-ugc-video-generator", "/text-to-video"],
+  },
+  {
+    id: SEEDANCE_FLASH,
+    slug: "seedance-2-5-flash",
+    updated: "2026-11-18",
+    name: "Seedance 2.5 Flash",
+    maker: "ByteDance",
+    title: "Seedance 2.5 Flash AI Video Generator – Try It Online",
+    description:
+      "Use ByteDance's Seedance 2.5 Flash online: 30-second clips with sound, image, video and audio references, edit and extend modes, at a lower price.",
+    h1: "Seedance 2.5 Flash: Long Seedance Clips for Less",
+    summary: "The Seedance 2.5 workflow at 480p and 720p for a lower price: 30-second clips, references, edit and extend.",
+    intro:
+      "Seedance 2.5 Flash is the budget version of ByteDance's Seedance 2.5. You still get clips of up to 30 seconds, reference images, videos and audio, and the edit and extend modes, but output stops at 720p and every second costs less. It's the Seedance to use while you're still working out a shot, or when 720p is all the platform needs.",
+    audio: true,
+    strengths: [
+      "Clips of 4 to 30 seconds in a single generation.",
+      `Cheaper than Seedance 2.5 at every shared resolution: ${rate(SEEDANCE_FLASH, "720p")} a second at 720p against ${rate(SEEDANCE, "720p")}.`,
+      "References to steer the result: up to 10 images, 5 videos and 5 audio clips.",
+      "Edit mode changes part of a clip and keeps the rest. Extend mode carries a clip past its last frame.",
+      "First and last frame control for image-to-video.",
+      "Synchronized sound when audio is on, and a seed for repeatable results.",
+    ],
+    bestFor: [
+      { title: "Drafting Seedance shots", body: "Work out the prompt and timing cheaply, then rerun the keeper on [Seedance 2.5](/models/seedance-2-5) at 1080p if you need it." },
+      { title: "Social video", body: "Vertical 720p clips for Reels, Shorts and TikTok, long enough to tell a whole story." },
+      { title: "Cheap edits and extensions", body: "Change or lengthen a clip in the [AI video editor](/ai-video-editor) or the [AI video extender](/ai-video-extender)." },
+    ],
+    limits: [
+      "It goes up to 720p only. For 1080p, use [Seedance 2.5](/models/seedance-2-5).",
+      "Smaller reference sets than Seedance 2.5: 10 images, 5 videos and 5 audio clips instead of 30, 10 and 10.",
+      `Editing or extending a video costs more per second (${rate(SEEDANCE_FLASH, "720p")} becomes ${usd(pricing(SEEDANCE_FLASH).videoInput!["720p"])} at 720p).`,
+      "Frame images can't be mixed with reference media or an input video in the same request.",
+    ],
+    prompt: {
+      text: "A street food vendor in Bangkok flips noodles in a smoking wok at night, neon signs behind her. The camera circles slowly around the stall as she plates the dish and hands it to a customer, with the sizzle of the wok and street noise.",
+      note: `A 10-second take like this costs about ${clip(SEEDANCE_FLASH, "720p", 10)} at 720p, so it's cheap to try a few versions of the camera move before settling on one.`,
+    },
+    faqs: [
+      {
+        q: "What's the difference between Seedance 2.5 and Seedance 2.5 Flash?",
+        a: "Flash is the lower-cost version. It keeps the 30-second clips, sound, references and edit/extend modes, but tops out at 720p and takes fewer reference files. Seedance 2.5 adds 1080p and bigger reference sets.",
+      },
+      {
+        q: "How long can a Seedance 2.5 Flash video be?",
+        a: "Between 4 and 30 seconds per generation. Extend mode can keep adding to a clip after that.",
+      },
+      {
+        q: "Can Seedance 2.5 Flash edit a video?",
+        a: "Yes. Attach a clip, pick Edit and describe the change. Pick Extend instead to continue the clip past its last frame.",
+      },
+    ],
+    alternatives: [
+      { slug: "seedance-2-5", why: "The full model, with 1080p and bigger reference sets." },
+      { slug: "wan-3-0", why: "Another reference-heavy model with native audio, up to 1080p." },
+      { slug: "gemini-omni-flash-1-1", why: "Cheap 360p drafts, edits and extensions, and 4K finals." },
+    ],
+    tools: ["/ai-video-extender", "/ai-video-editor", "/text-to-video", "/image-to-video"],
   },
   {
     id: WAN,
