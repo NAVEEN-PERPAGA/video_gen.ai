@@ -48,6 +48,13 @@ const PRICING = {
     approximate: true,
     note: "Billed per token; per-second rates are Runware's published equivalents.",
   },
+  // Published flat per-second rates (checked 2026-12-01); 480p and 720p only.
+  // No input video; "video to video" is the rate with reference videos.
+  "bytedance-seedance-2-0-mini": {
+    perSecond: { "480p": 0.03798, "720p": 0.08168 },
+    videoInput: { "480p": 0.043, "720p": 0.10637 },
+    videoInputKinds: ["referenceVideos"],
+  },
   // Published flat per-second rates (checked 2026-11-18); 480p and 720p only.
   "bytedance-seedance-2-5-flash": {
     perSecond: { "480p": 0.06781, "720p": 0.15246 },
@@ -137,6 +144,15 @@ const RULES = {
     "With 3 or more frame images, pick a duration in seconds.",
     "With frame images or a video, safety tolerance is at most 2.",
     PRESET,
+  ],
+  "bytedance-seedance-2-0-mini": [
+    PAIR,
+    "Without frame images, reference images or reference videos, pick an exact size.",
+    RES_XOR,
+    "Frame images can't be combined with reference images or reference videos.",
+    PRESET,
+    "Reference audio needs a frame image, reference image or reference video.",
+    "A resolution preset needs a frame image, reference image or reference video to match.",
   ],
   "bytedance-seedance-2-5": [
     PAIR,

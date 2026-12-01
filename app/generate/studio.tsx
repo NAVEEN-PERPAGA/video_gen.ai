@@ -19,6 +19,7 @@ import {
   ChevronRightIcon,
   CopyIcon,
   FilmIcon,
+  InfoIcon,
   ScissorsIcon,
   TrashIcon,
   XIcon,
@@ -198,27 +199,20 @@ export function Studio({
           </h2>
 
           {generations.length > 0 ? (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            // Justified rows: the cards in a row share one height (about --row-h) and each
+            // is as wide as its media's aspect ratio needs, so portrait cards stay short.
+            <ul className="flex flex-wrap gap-3 [--row-h:170px] sm:[--row-h:220px] lg:[--row-h:260px]">
               {generations.map((g) => (
-                <li key={g.id} className="group/card relative">
-                  <GenerationCard generation={g} onOpen={() => setOpenId(g.id)} />
-                  {/* A sibling of the card, since a button can't sit inside another button. */}
-                  <button
-                    type="button"
-                    onClick={() => remove(g)}
-                    disabled={deletingIds.includes(g.id)}
-                    aria-label="Delete generation"
-                    title="Delete"
-                    className="absolute top-2 left-2 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition duration-200 outline-none group-hover/card:-translate-y-1 group-hover/card:opacity-100 hover:bg-red-600 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-wait disabled:opacity-100"
-                  >
-                    {deletingIds.includes(g.id) ? (
-                      <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                    ) : (
-                      <TrashIcon className="size-4" />
-                    )}
-                  </button>
-                </li>
+                <GenerationTile
+                  key={g.id}
+                  generation={g}
+                  onOpen={() => setOpenId(g.id)}
+                  onDelete={() => remove(g)}
+                  deleting={deletingIds.includes(g.id)}
+                />
               ))}
+              {/* Soaks up the last row's spare width, so its few cards keep the row height. */}
+              <li aria-hidden="true" className="grow-[10]" />
             </ul>
           ) : (
             !error && (
@@ -335,11 +329,79 @@ function CreatedAt({ generation: g }: { generation: Generation }) {
   );
 }
 
-/** A gallery tile. Hovering previews a (muted) video; clicking opens the viewer. */
-function GenerationCard({ generation: g, onOpen }: { generation: Generation; onOpen: () => void }) {
+/** The requested output's width / height, when the task set an exact size. */
+function requestedRatioOf(g: Generation) {
+  const { width, height } = (g.videoMetadata?.request ?? {}) as { width?: unknown; height?: unknown };
+  return typeof width === "number" && typeof height === "number" && width > 0 && height > 0
+    ? width / height
+    : undefined;
+}
+
+/**
+ * One gallery item in a justified row: the card, its info icon and its delete button.
+ * Its flex basis and grow are proportional to the media's aspect ratio, so every card
+ * in a row ends up the same height (a little over --row-h) at its own width.
+ */
+function GenerationTile({
+  generation: g,
+  onOpen,
+  onDelete,
+  deleting,
+}: {
+  generation: Generation;
+  onOpen: () => void;
+  onDelete: () => void;
+  deleting: boolean;
+}) {
+  // The media's real width / height once it loads; until then the requested size, else 16:9.
+  const [loadedRatio, setLoadedRatio] = useState<number>();
+  const ratio = loadedRatio ?? requestedRatioOf(g) ?? 16 / 9;
+
+  return (
+    <li
+      className="group/card relative min-w-0 hover:z-10 focus-within:z-10"
+      style={{ flex: `${ratio} 1 calc(var(--row-h) * ${ratio})` }}
+    >
+      <GenerationCard generation={g} ratio={ratio} onRatio={setLoadedRatio} onOpen={onOpen} />
+      <GenerationInfo generation={g} />
+      {/* A sibling of the card, since a button can't sit inside another button. */}
+      <button
+        type="button"
+        onClick={onDelete}
+        disabled={deleting}
+        aria-label="Delete generation"
+        title="Delete"
+        className="absolute top-2 left-2 z-20 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition duration-200 outline-none group-hover/card:-translate-y-1 group-hover/card:opacity-100 hover:bg-red-600 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-wait disabled:opacity-100"
+      >
+        {deleting ? (
+          <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+        ) : (
+          <TrashIcon className="size-4" />
+        )}
+      </button>
+    </li>
+  );
+}
+
+/**
+ * A gallery card: just the media, at its own aspect ratio. Hovering previews a
+ * (muted) video; clicking opens the viewer. The details live in {@link GenerationInfo}.
+ */
+function GenerationCard({
+  generation: g,
+  ratio,
+  onRatio,
+  onOpen,
+}: {
+  generation: Generation;
+  /** Width / height of the media box. */
+  ratio: number;
+  /** Reports the media's real width / height once it loads. */
+  onRatio: (ratio: number) => void;
+  onOpen: () => void;
+}) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const prompt = promptOf(g);
-  const modelName = modelNameOf(g);
   const outputs = outputsOf(g);
   const [firstUrl] = outputs;
   const isImage = g.mediaType === "image";
@@ -356,9 +418,9 @@ function GenerationCard({ generation: g, onOpen }: { generation: Generation; onO
         video.currentTime = 0;
       }}
       aria-label={prompt ? `Open "${prompt}"` : "Open generation"}
-      className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl bg-white text-left shadow-sm transition duration-200 outline-none hover:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 focus-visible:ring-2 focus-visible:ring-indigo-500/50 active:translate-y-0 dark:bg-zinc-800"
+      className="group block w-full cursor-pointer overflow-hidden rounded-xl bg-white text-left shadow-sm transition duration-200 outline-none group-hover/card:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 focus-visible:ring-2 focus-visible:ring-indigo-500/50 active:translate-y-0 dark:bg-zinc-800"
     >
-      <div className="relative aspect-video w-full overflow-hidden bg-black">
+      <div className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: ratio }}>
         {firstUrl ? (
           <>
             {isImage ? (
@@ -367,7 +429,11 @@ function GenerationCard({ generation: g, onOpen }: { generation: Generation; onO
                 src={firstUrl}
                 alt=""
                 loading="lazy"
-                className="size-full object-contain transition duration-300 group-hover:scale-[1.03]"
+                onLoad={(e) => {
+                  const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                  if (w && h) onRatio(w / h);
+                }}
+                className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
               />
             ) : (
               <video
@@ -377,7 +443,11 @@ function GenerationCard({ generation: g, onOpen }: { generation: Generation; onO
                 loop
                 playsInline
                 preload="metadata"
-                className="size-full object-contain transition duration-300 group-hover:scale-[1.03]"
+                onLoadedMetadata={(e) => {
+                  const { videoWidth: w, videoHeight: h } = e.currentTarget;
+                  if (w && h) onRatio(w / h);
+                }}
+                className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
               />
             )}
             {outputs.length > 1 && (
@@ -398,15 +468,40 @@ function GenerationCard({ generation: g, onOpen }: { generation: Generation; onO
           </div>
         )}
       </div>
+    </button>
+  );
+}
 
-      <div className="flex w-full flex-1 flex-col gap-1.5 p-3 text-sm">
-        {prompt && <p className="line-clamp-2 text-zinc-800 dark:text-zinc-200">{prompt}</p>}
+/**
+ * An info icon over a gallery card; hovering (or focusing) it lays the prompt, model,
+ * creation time and cost over the card. Inside the card's bounds, so it fits narrow
+ * portrait cards at the screen's edge. A sibling of the card, since the card is a button.
+ */
+function GenerationInfo({ generation: g }: { generation: Generation }) {
+  const prompt = promptOf(g);
+  const modelName = modelNameOf(g);
+  const partialError = g.error && outputsOf(g).length > 0 ? g.error : null;
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Generation details"
+        aria-describedby={`generation-info-${g.id}`}
+        className="peer absolute right-2 bottom-2 z-20 flex size-8 cursor-default items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition duration-200 outline-none group-hover/card:-translate-y-1 group-hover/card:opacity-100 hover:bg-black/80 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60"
+      >
+        <InfoIcon className="size-4" />
+      </button>
+      <div
+        id={`generation-info-${g.id}`}
+        role="tooltip"
+        className="pointer-events-none invisible absolute inset-0 z-10 flex flex-col justify-end gap-1.5 overflow-hidden rounded-xl bg-zinc-950/85 p-3 pb-12 text-sm text-zinc-100 opacity-0 backdrop-blur-sm transition duration-200 group-hover/card:-translate-y-1 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
+      >
+        {prompt && <p className="line-clamp-5 text-xs leading-4 break-words">{prompt}</p>}
         {/* A partial failure: some of several results succeeded. */}
-        {g.error && outputs.length > 0 && (
-          <p className="line-clamp-2 text-xs text-amber-700 dark:text-amber-300">{g.error}</p>
-        )}
-        <p className="mt-auto flex flex-wrap items-center gap-x-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-          {modelName && <span className="truncate font-medium">{modelName}</span>}
+        {partialError && <p className="line-clamp-3 text-xs text-amber-300">{partialError}</p>}
+        <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-zinc-400">
+          {modelName && <span className="font-medium text-zinc-300">{modelName}</span>}
           {modelName && <span aria-hidden="true">·</span>}
           <CreatedAt generation={g} />
           {g.cost !== null && (
@@ -417,7 +512,7 @@ function GenerationCard({ generation: g, onOpen }: { generation: Generation; onO
           )}
         </p>
       </div>
-    </button>
+    </>
   );
 }
 

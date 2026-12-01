@@ -60,7 +60,17 @@ function constraintNotes(node) {
       notes.push(`Setting ${key} also requires ${needs.join(", ")}.`);
     }
   }
-  if (node.allOf) {
+  const safetyMode = node.allOf?.length === 1 && node.allOf[0];
+  if (
+    safetyMode &&
+    String(safetyMode.if?.required) === "checkContent" &&
+    safetyMode.if.properties?.checkContent?.const === true &&
+    safetyMode.then?.properties?.mode?.default === "fast" &&
+    safetyMode.else?.properties?.mode === false
+  ) {
+    // Safety settings: mode only goes with checkContent (lib/runware/request.ts sends it that way).
+    notes.push("Mode is only allowed with checkContent on, and defaults to fast.");
+  } else if (node.allOf) {
     // FLUX accelerator options: step vs percentage pairs, and one cache type at a time.
     const pairs = node.allOf.slice(0, 2).map((r) => String(r.not?.required));
     const caches = node.allOf[2]?.not?.anyOf?.every((b) => b.required?.every((k) => k.endsWith("Cache")));

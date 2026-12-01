@@ -40,6 +40,7 @@ import {
   MediaIcon,
   MicIcon,
   MusicIcon,
+  PaperclipIcon,
   PencilIcon,
   PlayIcon,
   PlusIcon,
@@ -1445,9 +1446,9 @@ function AttachMenu({
         aria-expanded={open}
         aria-label="Add media"
         title={`Add media · ${kinds.map(assetLimit).join(", ")}`}
-        className={`${pillBase} w-9 justify-center px-0 ${open ? pillActive : pillIdle}`}
+        className={`${pillBase} w-10 justify-center px-0 ${open ? pillActive : pillIdle}`}
       >
-        <PlusIcon className={`size-5 transition ${open ? "rotate-45" : ""}`} />
+        <PaperclipIcon className="size-[22px]" />
       </button>
 
       {open && (

@@ -20,6 +20,8 @@ const NOUNS: Record<TagMedia, string> = { image: "Image", video: "Video", audio:
 const MEDIA_OF_NOUN: Record<string, TagMedia> = { image: "image", video: "video", audio: "audio" };
 
 export function tagStyle(model: RunwareModel): TagStyle {
+  // Seedance 2.0 Mini's schema doesn't mention tags, but it's the same family.
+  if (model.value.startsWith("bytedance:seedance@")) return "at";
   return model.input.positivePrompt?.description?.includes("@Image1") ? "at" : "word";
 }
 

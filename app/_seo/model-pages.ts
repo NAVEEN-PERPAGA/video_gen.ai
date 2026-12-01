@@ -43,6 +43,7 @@ export interface ModelPage {
 
 const SEEDANCE = "bytedance:seedance@2.5";
 const SEEDANCE_FLASH = "bytedance:seedance@2.5-flash";
+const SEEDANCE_MINI = "bytedance:seedance@2.0-mini";
 const WAN = "alibaba:wan@3.0";
 const WAN_PRIME = "alibaba:wan@3.0-prime";
 const GEMINI = "google:gemini@omni-flash-1.2";
@@ -193,6 +194,64 @@ export const modelPages: ModelPage[] = [
       { slug: "gemini-omni-flash-1-2", why: "Cheap 360p drafts, edits and extensions, and 4K finals." },
     ],
     tools: ["/ai-video-extender", "/ai-video-editor", "/text-to-video", "/image-to-video"],
+  },
+  {
+    id: SEEDANCE_MINI,
+    slug: "seedance-2-0-mini",
+    updated: "2026-12-01",
+    name: "Seedance 2.0 Mini",
+    maker: "ByteDance",
+    title: "Seedance 2.0 Mini AI Video Generator – Try It Online",
+    description:
+      "Use ByteDance's Seedance 2.0 Mini online: low-cost 480p and 720p clips with sound, plus image, video and audio references. Specs, prices and tips.",
+    h1: "Seedance 2.0 Mini: The Cheapest Way to Run Seedance",
+    summary: "Seedance at its lowest price: 4 to 15 second clips with sound at 480p or 720p, with image, video and audio references.",
+    intro:
+      "Seedance 2.0 Mini is the smallest model in ByteDance's Seedance line. It takes the same kinds of input as its bigger siblings (a prompt, first and last frames, or reference images, videos and audio) and turns them into short clips with sound for a fraction of the price. It doesn't edit or extend footage, and clips stop at 15 seconds, but for quick ideas and high-volume social video that rarely matters.",
+    audio: true,
+    strengths: [
+      `The lowest Seedance price: ${rate(SEEDANCE_MINI, "480p")} a second at 480p and ${rate(SEEDANCE_MINI, "720p")} at 720p.`,
+      "Clips of 4 to 15 seconds in a single generation.",
+      "References to steer the result: up to 9 images, 3 videos and 3 audio clips.",
+      "First and last frame control for image-to-video.",
+      "Synchronized sound, on by default.",
+    ],
+    bestFor: [
+      { title: "Testing ideas", body: "Try a prompt several ways for pennies before spending more on [Seedance 2.5 Flash](/models/seedance-2-5-flash) or [Seedance 2.5](/models/seedance-2-5)." },
+      { title: "Social video", body: "Short vertical 720p clips with sound for Reels, Shorts and TikTok. Start from the [text to video](/text-to-video) page." },
+      { title: "Animating stills", body: "Bring a photo or product shot to life from a first frame, or a first and last frame, in [image to video](/image-to-video)." },
+    ],
+    limits: [
+      "Clips top out at 15 seconds. For up to 30, use [Seedance 2.5 Flash](/models/seedance-2-5-flash).",
+      "No edit or extend modes. To change or lengthen a clip, use Seedance 2.5 or 2.5 Flash.",
+      "It goes up to 720p only. For 1080p, use [Seedance 2.5](/models/seedance-2-5).",
+      `Reference videos raise the price per second (${rate(SEEDANCE_MINI, "720p")} becomes ${usd(pricing(SEEDANCE_MINI).videoInput!["720p"])} at 720p).`,
+      "Frame images can't be mixed with reference images or videos, and reference audio needs a frame image, reference image or reference video to go with it.",
+    ],
+    prompt: {
+      text: "A golden retriever puppy chases soap bubbles across a sunny backyard lawn, slow motion, low camera angle following it. Bubbles pop against its nose, with birdsong and soft giggles in the background.",
+      note: `An 8-second take like this costs about ${clip(SEEDANCE_MINI, "720p", 8)} at 720p, so try a few camera angles and keep the best one.`,
+    },
+    faqs: [
+      {
+        q: "How is Seedance 2.0 Mini different from Seedance 2.5 Flash?",
+        a: "Mini is cheaper and simpler. It makes 4 to 15 second clips and takes smaller reference sets (9 images, 3 videos, 3 audio clips). Seedance 2.5 Flash runs up to 30 seconds, takes more references, and can edit or extend an existing video.",
+      },
+      {
+        q: "How long can a Seedance 2.0 Mini video be?",
+        a: "Between 4 and 15 seconds per generation, at 480p or 720p.",
+      },
+      {
+        q: "Does Seedance 2.0 Mini make sound?",
+        a: "Yes. Audio is on by default and is generated along with the picture. You can also attach reference audio alongside an image or video.",
+      },
+    ],
+    alternatives: [
+      { slug: "seedance-2-5-flash", why: "Up to 30 seconds, bigger reference sets, plus edit and extend." },
+      { slug: "gemini-omni-flash-1-2", why: "Cheap 360p drafts and 4K finals." },
+      { slug: "minimax-h3-lite", why: "Another low-cost model for 480p and 768p clips." },
+    ],
+    tools: ["/text-to-video", "/image-to-video", "/ai-ugc-video-generator"],
   },
   {
     id: WAN,
