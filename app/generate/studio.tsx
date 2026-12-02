@@ -18,6 +18,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   CopyIcon,
+  DownloadIcon,
   FilmIcon,
   InfoIcon,
   ScissorsIcon,
@@ -364,6 +365,7 @@ function GenerationTile({
     >
       <GenerationCard generation={g} ratio={ratio} onRatio={setLoadedRatio} onOpen={onOpen} />
       <GenerationInfo generation={g} />
+      <GenerationDownload generation={g} />
       {/* A sibling of the card, since a button can't sit inside another button. */}
       <button
         type="button"
@@ -513,6 +515,130 @@ function GenerationInfo({ generation: g }: { generation: Generation }) {
         </p>
       </div>
     </>
+  );
+}
+
+/** Where a card's download is at: null when idle, else the share received (null while the size is unknown). */
+type DownloadState = null | { progress: number | null } | "failed";
+
+/** The file name the download route chose (Content-Disposition), else one from the id. */
+function downloadNameOf(res: Response, g: Generation) {
+  const fromHeader = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1];
+  return fromHeader ?? `videogeneditor-${g.id}.${g.mediaType === "image" ? "png" : "mp4"}`;
+}
+
+/**
+ * Fetches a generation's first output from our download route, reporting the share
+ * received as it streams in, then saves it. The route serves the file from our own
+ * origin as an attachment, since the files live where cross-origin reads are blocked.
+ */
+async function downloadOutput(g: Generation, signal: AbortSignal, onProgress: (progress: number | null) => void) {
+  const res = await fetch(`/api/workspaces/${g.workspaceId}/generations/${g.id}/download?index=0`, { signal });
+  if (!res.ok || !res.body) throw new Error(`Download failed with status ${res.status}`);
+  const total = Number(res.headers.get("content-length")) || 0;
+  const reader = res.body.getReader();
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    onProgress(total ? Math.min(received / total, 1) : null);
+  }
+  const blob = new Blob(chunks, { type: res.headers.get("content-type") ?? "" });
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = downloadNameOf(res, g);
+  a.click();
+  // Give the browser a moment to start the save before freeing the blob.
+  setTimeout(() => URL.revokeObjectURL(href), 10_000);
+}
+
+/**
+ * A download button over a gallery card, next to its info icon, for its first output.
+ * While the file streams in, a ring around it fills with the progress (a spinner when
+ * the size is unknown) and it stays visible; a failure shows briefly. A sibling of
+ * the card, since the card is a button.
+ */
+function GenerationDownload({ generation: g }: { generation: Generation }) {
+  const [state, setState] = useState<DownloadState>(null);
+  const abortRef = useRef<AbortController>(null);
+  // Stop a running download if the card goes away (deleted, workspace switched).
+  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => {
+    if (state !== "failed") return;
+    const timer = setTimeout(() => setState(null), 3000);
+    return () => clearTimeout(timer);
+  }, [state]);
+
+  if (outputsOf(g).length === 0) return null;
+  const busy = state !== null && state !== "failed";
+  const progress = busy ? state.progress : null;
+  const noun = g.mediaType === "image" ? "image" : "video";
+
+  async function start() {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setState({ progress: 0 });
+    try {
+      await downloadOutput(g, controller.signal, (p) => setState({ progress: p }));
+      setState(null);
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      console.error(`Download failed: generation ${g.id}`, err);
+      setState("failed");
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={start}
+      disabled={busy}
+      aria-label={
+        busy
+          ? `Downloading ${noun}${progress !== null ? `, ${Math.round(progress * 100)}%` : ""}`
+          : state === "failed"
+            ? `Download failed, try again`
+            : `Download ${noun}`
+      }
+      title={busy ? "Downloading…" : state === "failed" ? "Download failed. Try again." : "Download"}
+      className={`absolute right-12 bottom-2 z-20 flex size-8 cursor-pointer items-center justify-center rounded-full text-white backdrop-blur transition duration-200 outline-none group-hover/card:-translate-y-1 group-hover/card:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-wait ${
+        state === "failed" ? "bg-red-600 opacity-100" : busy ? "bg-black/70 opacity-100" : "bg-black/60 opacity-0 hover:bg-black/80"
+      }`}
+    >
+      {busy ? (
+        progress === null ? (
+          <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+        ) : (
+          <>
+            {/* The ring fills clockwise from the top as the file arrives. */}
+            <svg viewBox="0 0 32 32" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
+              <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
+              <circle
+                cx="16"
+                cy="16"
+                r="14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray={`${progress * 100} 100`}
+                className="transition-[stroke-dasharray] duration-200"
+              />
+            </svg>
+            <span className="text-[9px] font-semibold tabular-nums">{Math.round(progress * 100)}</span>
+          </>
+        )
+      ) : state === "failed" ? (
+        <AlertIcon className="size-4" />
+      ) : (
+        <DownloadIcon className="size-4" />
+      )}
+    </button>
   );
 }
 
