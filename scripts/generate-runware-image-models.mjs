@@ -18,7 +18,13 @@ const OUT = "data/image/models/runware";
  * perImage       tier -> price per image; tiers match the model's `resolution`
  *                values, "*" = same price at every size
  * perInputImage  surcharge per input image (after `free` images) of `kinds`
+ * bySetting      perImage tables picked by a setting's value (e.g. FLUX 3.1's
+ *                `mode: "fast"`); values not listed use perImage
+ * tierPixels     output pixels per tier, for tiers that don't match the
+ *                shared table in lib/runware/pricing.ts
+ * promo          temporary discount, applied until `until` (inclusive)
  * approximate    token- or step-billed models: prices from Runware's examples
+ * checked        date these prices were checked, when newer than CHECKED
  */
 const CHECKED = "2026-09-30";
 const PRICING = {
@@ -28,6 +34,18 @@ const PRICING = {
     note: "Priced at 1024×1024 with 4 steps; larger sizes, more steps and reference images cost more.",
   },
   "bfl-flux-3-image": { perImage: { "0.75K": 0.041, "1K": 0.048, "2K": 0.1, "4K": 0.607 } },
+  "bfl-flux-3-1-image": {
+    // Quality mode (the default). Fast mode is cheaper at every size.
+    perImage: { "1K": 0.03, "1.5K": 0.042, "2K": 0.06, "2.5K": 0.13, "3.5K": 0.203, "4K": 0.28 },
+    bySetting: {
+      setting: "mode",
+      rates: { fast: { "1K": 0.015, "1.5K": 0.024, "2K": 0.04, "2.5K": 0.066, "3.5K": 0.089, "4K": 0.11 } },
+    },
+    // Tiers are megapixel counts (1K ≈ 1 MP ... 4K ≈ 16 MP), not 16:9 frame sizes.
+    tierPixels: { "1K": 1 << 20, "1.5K": 2 << 20, "2K": 4 << 20, "2.5K": 8 << 20, "3.5K": 12 << 20, "4K": 16 << 20 },
+    promo: { factor: 0.5, until: "2026-12-17", label: "50% off until 17 Dec" },
+    checked: "2026-12-07",
+  },
   "google-nano-banana-2": {
     perImage: { "0.5K": 0.04657, "1K": 0.06895, "2K": 0.10255, "4K": 0.15295 },
     perInputImage: { price: 0.00028, free: 0, kinds: ["referenceImages"] },
@@ -104,6 +122,13 @@ const RULES = {
     PRESET,
     PRESET_NEEDS_REFERENCE,
     "Without reference images, bounding boxes can only set a target box.",
+  ],
+  "bfl-flux-3-1-image": [
+    PAIR,
+    RES_XOR,
+    "A mask image needs a reference image, and works with at most 9 of them.",
+    "Without reference images, bounding boxes can only set a target box.",
+    "With reference images, each bounding box either takes an element from a reference (index and source box) or adds a new one.",
   ],
   "google-nano-banana-2": [PAIR, RES_XOR, PRESET, PRESET_NEEDS_REFERENCE],
   "google-nano-banana-2-1": [PAIR, RES_XOR, PRESET, PRESET_NEEDS_REFERENCE],

@@ -84,6 +84,12 @@ export function VideoRow({ video, models }: { video: ExploreVideo; models: Model
               <input name="fileName" required maxLength={255} defaultValue={video.fileName} className={INPUT} />
             </Field>
           </div>
+          <Field label="Prompt" optional>
+            <textarea name="prompt" rows={4} maxLength={MAX.prompt} defaultValue={video.prompt ?? ""} className={INPUT} />
+          </Field>
+          <Field label="Model" optional>
+            <ModelSelect models={models} defaultValue={video.model ?? ""} />
+          </Field>
           <Field label="Description" optional>
             <textarea
               name="description"
@@ -92,12 +98,6 @@ export function VideoRow({ video, models }: { video: ExploreVideo; models: Model
               defaultValue={video.description ?? ""}
               className={INPUT}
             />
-          </Field>
-          <Field label="Model" optional>
-            <ModelSelect models={models} defaultValue={video.model ?? ""} />
-          </Field>
-          <Field label="Prompt" optional>
-            <textarea name="prompt" rows={4} maxLength={MAX.prompt} defaultValue={video.prompt ?? ""} className={INPUT} />
           </Field>
 
           {error && (

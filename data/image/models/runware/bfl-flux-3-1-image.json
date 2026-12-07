@@ -1,0 +1,580 @@
+{
+  "name": "FLUX 3.1 Image",
+  "organisation": "Black Forest Labs",
+  "provider": "runware",
+  "value": "bfl:flux@3.1-image",
+  "air_id": "bfl:flux@3.1-image",
+  "href": "/models/image/black-forest-labs/bfl-flux-3-1-image",
+  "paid": true,
+  "type": "image",
+  "capabilities": [
+    "text-to-image",
+    "image-to-image",
+    "edit"
+  ],
+  "description": "FLUX 3.1 Image is Black Forest Labs' image generation and editing model, built for speed at every size from 1 MP up to native 4K. It keeps people and objects consistent across multiple references, edits locally through masks and bounding boxes while leaving the rest of the image untouched, and changes or translates text in its original lettering. It suits high-volume work such as product catalogs, virtual try-on, storyboards and key art.",
+  "schema": "https://runware.ai/docs/models/bfl-flux-3-1-image",
+  "pricing": {
+    "perImage": {
+      "1K": 0.03,
+      "1.5K": 0.042,
+      "2K": 0.06,
+      "2.5K": 0.13,
+      "3.5K": 0.203,
+      "4K": 0.28
+    },
+    "bySetting": {
+      "setting": "mode",
+      "rates": {
+        "fast": {
+          "1K": 0.015,
+          "1.5K": 0.024,
+          "2K": 0.04,
+          "2.5K": 0.066,
+          "3.5K": 0.089,
+          "4K": 0.11
+        }
+      }
+    },
+    "tierPixels": {
+      "1K": 1048576,
+      "1.5K": 2097152,
+      "2K": 4194304,
+      "2.5K": 8388608,
+      "3.5K": 12582912,
+      "4K": 16777216
+    },
+    "promo": {
+      "factor": 0.5,
+      "until": "2026-12-17",
+      "label": "50% off until 17 Dec"
+    },
+    "checked": "2026-12-07",
+    "source": "https://runware.ai/docs/models/bfl-flux-3-1-image"
+  },
+  "required": [
+    "positivePrompt",
+    "taskType",
+    "taskUUID",
+    "model"
+  ],
+  "rules": [
+    "Width and height must be sent together.",
+    "Choose either a resolution preset or an exact size, not both.",
+    "A mask image needs a reference image, and works with at most 9 of them.",
+    "Without reference images, bounding boxes can only set a target box.",
+    "With reference images, each bounding box either takes an element from a reference (index and source box) or adds a new one."
+  ],
+  "conditions": [
+    {
+      "dependentRequired": {
+        "width": [
+          "height"
+        ],
+        "height": [
+          "width"
+        ]
+      }
+    },
+    {
+      "not": {
+        "allOf": [
+          {
+            "required": [
+              "resolution"
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "width"
+                ]
+              },
+              {
+                "required": [
+                  "height"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "inputs": {
+            "required": [
+              "maskImage"
+            ]
+          }
+        },
+        "required": [
+          "inputs"
+        ]
+      },
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "referenceImages": {
+                "maxItems": 9
+              }
+            },
+            "required": [
+              "referenceImages"
+            ]
+          }
+        },
+        "required": [
+          "inputs"
+        ]
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "properties": {
+            "inputs": {
+              "required": [
+                "referenceImages"
+              ]
+            }
+          },
+          "required": [
+            "inputs"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "settings": {
+            "properties": {
+              "boundingBoxes": {
+                "items": {
+                  "properties": {
+                    "referenceIndex": false,
+                    "sourceBox": false,
+                    "targetBox": {
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "targetBox"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "inputs": {
+            "required": [
+              "referenceImages"
+            ]
+          }
+        },
+        "required": [
+          "inputs"
+        ]
+      },
+      "then": {
+        "properties": {
+          "settings": {
+            "properties": {
+              "boundingBoxes": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "referenceIndex": {
+                          "type": "integer"
+                        },
+                        "sourceBox": {
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "referenceIndex",
+                        "sourceBox"
+                      ]
+                    },
+                    {
+                      "properties": {
+                        "referenceIndex": {
+                          "type": "null"
+                        },
+                        "sourceBox": {
+                          "type": "null"
+                        },
+                        "targetBox": {
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "targetBox"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "input": {
+    "model": {
+      "type": "string",
+      "const": "bfl:flux@3.1-image",
+      "description": "Send `auto` instead of an AIR identifier to have the model router choose the model for this task. The rest of the request is unchanged, every value you send is kept, and only the parameters you leave out are filled in. See [Model Router](https://runware.ai/docs/models-api/model-router)."
+    },
+    "taskType": {
+      "type": "string",
+      "const": "imageInference",
+      "description": "Identifier for the type of task being performed."
+    },
+    "taskUUID": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 identifier for tracking tasks and matching async responses. Must be unique per task."
+    },
+    "positivePrompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32768,
+      "description": "Text prompt describing elements to include in the generated output. At most 32,768 bytes in UTF-8, and must satisfy `E / 32768 + N / 10922 <= 1`, where `N` counts the non-ASCII characters and `E` the rest."
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 177,
+      "maximum": 11600,
+      "description": "Width of the generated media in pixels."
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 177,
+      "maximum": 11600,
+      "description": "Height of the generated media in pixels."
+    },
+    "resolution": {
+      "type": "string",
+      "default": "1K",
+      "oneOf": [
+        {
+          "const": "1K",
+          "description": "About 1 megapixel."
+        },
+        {
+          "const": "1.5K",
+          "description": "About 2 megapixels."
+        },
+        {
+          "const": "2K",
+          "description": "About 4 megapixels."
+        },
+        {
+          "const": "2.5K",
+          "description": "About 8 megapixels."
+        },
+        {
+          "const": "3.5K",
+          "description": "About 12 megapixels."
+        },
+        {
+          "const": "4K",
+          "description": "About 16 megapixels."
+        },
+        {
+          "const": "auto",
+          "description": "Size picked by the model from the prompt."
+        }
+      ],
+      "description": "Resolution preset for the output. When used with input media, automatically matches the aspect ratio from the input. With reference images, the first one sets it and must have an aspect ratio within 8:1. Without reference images, the model picks the aspect ratio from the prompt."
+    },
+    "numberResults": {
+      "type": "integer",
+      "default": 1,
+      "minimum": 1,
+      "maximum": 20,
+      "description": "Number of results to generate. Each result uses a different seed, producing variations of the same parameters."
+    },
+    "settings": {
+      "type": "object",
+      "description": "Global inference settings.",
+      "properties": {
+        "boundingBoxes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "description": "Regions that place, move, resize or remove elements.",
+          "items": {
+            "type": "object",
+            "description": "Setting sourceBox also requires referenceIndex.",
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "description": "What the region holds."
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "description": "Region identifier, unique within the request. Referenced from `positivePrompt` as `<id>`."
+              },
+              "referenceIndex": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 9,
+                "description": "Index into `inputs.referenceImages` the element is taken from. Must be less than the number of reference images. Null for a new element."
+              },
+              "sourceBox": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "minItems": 4,
+                "maxItems": 4,
+                "description": "Position of the element inside the reference as [top, left, bottom, right] on a 0 to 1000 scale. Matching `sourceBox` and `targetBox` keep the element in place, different values move or resize it. Null for a new element.",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                }
+              },
+              "targetBox": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "minItems": 4,
+                "maxItems": 4,
+                "description": "Position in the output as [top, left, bottom, right] on a 0 to 1000 scale, whatever the output size. Top must be lower than bottom and left lower than right. Null removes the element, which requires reference images.",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                }
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        "grounding": {
+          "type": "string",
+          "default": "off",
+          "oneOf": [
+            {
+              "const": "auto",
+              "description": "The model decides per request whether to search."
+            },
+            {
+              "const": "force",
+              "description": "Always searches."
+            },
+            {
+              "const": "off",
+              "description": "Never searches."
+            }
+          ],
+          "description": "Web and image search before generating."
+        },
+        "mode": {
+          "type": "string",
+          "default": "quality",
+          "oneOf": [
+            {
+              "const": "quality",
+              "description": "Better typography, consistency across many references and fine detail."
+            },
+            {
+              "const": "fast",
+              "description": "Lower cost per image, built for high volume."
+            }
+          ],
+          "description": "Speed and quality trade-off."
+        },
+        "safetyTolerance": {
+          "type": "integer",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Tolerance level for content moderation. Lower values are stricter, higher values more permissive."
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "description": "Input assets for the task.",
+      "properties": {
+        "maskImage": {
+          "type": "string",
+          "description": "Image used to specify which areas of the input image should be edited (UUID, URL, Data URI, or Base64). White marks the area to edit, black is preserved. Applies to the first reference image and must be within 3% of its aspect ratio. The output keeps that image's aspect ratio, so `width` and `height` must be within 3% of it too."
+        },
+        "referenceImages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "description": "List of reference images (UUID, URL, Data URI, or Base64).",
+          "items": {
+            "type": "string",
+            "description": "Image input (UUID, URL, Data URI, or Base64)."
+          }
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "description": "Content safety checking configuration for image generation.",
+      "properties": {
+        "checkContent": {
+          "type": "boolean",
+          "description": "Enable or disable content safety checking. Increases total generation time and adds a small charge on top of the generation cost."
+        },
+        "blockContent": {
+          "type": "boolean",
+          "description": "Content blocking before generation. Moderates the request's text and input images, and rejects the request when they are flagged, so nothing is generated or charged. Input videos, audio and documents are not moderated. Adds a short delay before generation starts."
+        }
+      }
+    },
+    "webhookURL": {
+      "type": "string",
+      "format": "uri",
+      "description": "Webhook URL that receives JSON responses via HTTP POST when generation tasks complete. For batch requests with multiple results, each completed item triggers a separate webhook call as it becomes available."
+    },
+    "includeCost": {
+      "type": "boolean",
+      "description": "Include task cost in the response."
+    },
+    "uploadEndpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "Specifies a URL where the generated content will be automatically uploaded using the HTTP PUT method. The raw binary data of the media file is sent directly as the request body. For secure uploads to cloud storage, use presigned URLs that include temporary authentication credentials."
+    },
+    "ttl": {
+      "type": "integer",
+      "minimum": 60,
+      "description": "Time-to-live (TTL) in seconds for generated content. Only applies when `outputType` is `URL`."
+    },
+    "outputType": {
+      "type": "string",
+      "enum": [
+        "URL",
+        "base64Data",
+        "dataURI"
+      ],
+      "default": "URL",
+      "description": "Image output type."
+    },
+    "outputFormat": {
+      "type": "string",
+      "enum": [
+        "JPG",
+        "PNG",
+        "WEBP"
+      ],
+      "default": "JPG",
+      "description": "Specifies the file format of the generated output. The available values depend on the task type and the specific model's capabilities."
+    },
+    "outputQuality": {
+      "type": "integer",
+      "default": 95,
+      "minimum": 20,
+      "maximum": 99,
+      "description": "Compression quality of the output. Higher values preserve quality but increase file size."
+    },
+    "deliveryMethod": {
+      "type": "string",
+      "default": "sync",
+      "oneOf": [
+        {
+          "const": "sync",
+          "description": "Returns results directly in the API response. Over HTTP, a task still running after 120 seconds continues as an async task and comes back with status 'processing'. Poll for its results using getResponse."
+        },
+        {
+          "const": "async",
+          "description": "Returns an immediate acknowledgment with the task UUID. Poll for results using getResponse."
+        }
+      ],
+      "description": "Determines how the API delivers task results."
+    },
+    "advancedFeatures": {
+      "type": "object",
+      "description": "Model-specific advanced configuration options.",
+      "properties": {
+        "watermark": {
+          "type": "object",
+          "oneOf": [
+            {
+              "required": [
+                "text"
+              ]
+            },
+            {
+              "required": [
+                "image"
+              ]
+            }
+          ],
+          "description": "Configuration object for adding watermarks to generated images. Watermarks can be applied using either text or image content with customizable positioning and appearance. You must provide either `text` or `image` content for the watermark, but not both.",
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 32,
+              "description": "Watermark text."
+            },
+            "image": {
+              "type": "string",
+              "description": "Watermark image (UUID, URL, Data URI, or Base64)."
+            },
+            "displayPosition": {
+              "type": "string",
+              "enum": [
+                "top-left",
+                "top-center",
+                "top-right",
+                "center-left",
+                "center-center",
+                "center-right",
+                "bottom-left",
+                "bottom-center",
+                "bottom-right",
+                "tiled"
+              ],
+              "description": "Watermark position."
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1,
+              "multipleOf": 0.01,
+              "description": "Watermark opacity."
+            },
+            "fontColor": {
+              "type": "string",
+              "description": "Text color in hex format."
+            },
+            "bgColor": {
+              "type": "string",
+              "description": "Background color in hex format."
+            }
+          }
+        }
+      }
+    }
+  }
+}

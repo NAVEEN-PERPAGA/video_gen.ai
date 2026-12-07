@@ -23,7 +23,7 @@ const PASSTHROUGH = [
 // Keys dropped on purpose (documentation or covered by `rules`/`conditions`).
 const DROPPED = new Set([
   "title", "$id", "additionalProperties", "contains", "dependentSchemas", "pattern", "examples",
-  "x-order", "dependentRequired",
+  "x-order", "dependentRequired", "x-max-length-non-ascii",
 ]);
 const unknownKeys = new Set();
 
@@ -228,7 +228,8 @@ export function generate({
       schema: `https://runware.ai/docs/models/${id}`,
       ...(extractResolutions(task.allOf) && { resolutions: extractResolutions(task.allOf) }),
       ...(pricing[id] && {
-        pricing: { ...pricing[id], source: `https://runware.ai/docs/models/${id}`, checked },
+        // A model's own `checked` date wins over the script-wide one.
+        pricing: { ...pricing[id], source: `https://runware.ai/docs/models/${id}`, checked: pricing[id].checked ?? checked },
       }),
       required: task.required ?? [],
       rules,

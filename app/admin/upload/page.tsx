@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { PlainHeader } from "@/app/_seo/article";
 import { ApiError, apiFetchPage } from "@/lib/api";
@@ -26,16 +25,7 @@ export default async function AdminUploadPage() {
     <>
       <PlainHeader />
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-4 pt-10 pb-20">
-        <header className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight">Upload videos</h1>
-          <p className="text-zinc-600 dark:text-zinc-400">
-            Videos uploaded here appear on{" "}
-            <Link href="/explore" className="text-indigo-600 hover:underline dark:text-indigo-400">
-              /explore
-            </Link>{" "}
-            for everyone, newest first.
-          </p>
-        </header>
+        <h1 className="text-3xl font-semibold tracking-tight">Upload videos</h1>
 
         <ExploreUploader models={models} />
 

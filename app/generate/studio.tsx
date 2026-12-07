@@ -12,13 +12,12 @@ import {
   getGeneration,
   listGenerations,
 } from "@/app/generate/actions";
+import { CopyButton } from "@/app/generate/copy-button";
+import { DownloadButton } from "@/app/generate/download-button";
 import {
   AlertIcon,
-  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  CopyIcon,
-  DownloadIcon,
   FilmIcon,
   InfoIcon,
   ScissorsIcon,
@@ -65,6 +64,8 @@ export function Studio({
   const [loadingMore, startLoadingMore] = useTransition();
   /** The generation open in the full-window viewer. An id, so polled updates show there too. */
   const [openId, setOpenId] = useState<number | null>(null);
+  /** Which of the open generation's outputs the viewer starts on (the image clicked in its card). */
+  const [openOutput, setOpenOutput] = useState(0);
   const openIndex = generations.findIndex((g) => g.id === openId);
   /** Generations with a delete request in flight. */
   const [deletingIds, setDeletingIds] = useState<number[]>([]);
@@ -202,12 +203,15 @@ export function Studio({
           {generations.length > 0 ? (
             // Justified rows: the cards in a row share one height (about --row-h) and each
             // is as wide as its media's aspect ratio needs, so portrait cards stay short.
-            <ul className="flex flex-wrap gap-3 [--row-h:170px] sm:[--row-h:220px] lg:[--row-h:260px]">
+            <ul className="flex flex-wrap gap-3 [--row-h:170px] sm:[--row-h:220px]">
               {generations.map((g) => (
                 <GenerationTile
                   key={g.id}
                   generation={g}
-                  onOpen={() => setOpenId(g.id)}
+                  onOpen={(index) => {
+                    setOpenOutput(index);
+                    setOpenId(g.id);
+                  }}
                   onDelete={() => remove(g)}
                   deleting={deletingIds.includes(g.id)}
                 />
@@ -245,6 +249,7 @@ export function Studio({
       {openIndex !== -1 && (
         <GenerationViewer
           generation={generations[openIndex]}
+          initialIndex={openOutput}
           position={`${openIndex + 1} / ${generations.length}`}
           onPrev={openIndex > 0 ? () => setOpenId(generations[openIndex - 1].id) : undefined}
           onNext={openIndex < generations.length - 1 ? () => setOpenId(generations[openIndex + 1].id) : undefined}
@@ -286,41 +291,6 @@ function modelNameOf(g: Generation) {
   return g.model ? (getModel(g.model)?.name ?? g.model) : null;
 }
 
-/** Copies `text` to the clipboard, then shows "Copied" for a moment. */
-function CopyButton({ text, label }: { text: string; label: string }) {
-  // Which text was copied, so moving to another generation drops the old "Copied".
-  const [copiedText, setCopiedText] = useState<string | null>(null);
-  const copied = copiedText === text;
-
-  useEffect(() => {
-    if (copiedText === null) return;
-    const t = setTimeout(() => setCopiedText(null), 2000);
-    return () => clearTimeout(t);
-  }, [copiedText]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedText(text);
-    } catch {
-      // Clipboard blocked (insecure origin or denied permission): nothing to show.
-    }
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={copy}
-      aria-label={copied ? "Copied" : label}
-      title={label}
-      className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-zinc-400 transition hover:bg-white/10 hover:text-white"
-    >
-      {copied ? <CheckIcon className="size-3.5 text-emerald-400" /> : <CopyIcon className="size-3.5" />}
-      {copied ? "Copied" : "Copy"}
-    </button>
-  );
-}
-
 /** Formatted in the viewer's locale and time zone, which the server can't know. */
 function CreatedAt({ generation: g }: { generation: Generation }) {
   return (
@@ -338,6 +308,36 @@ function requestedRatioOf(g: Generation) {
     : undefined;
 }
 
+/** Most images a card shows; the last cell says how many more there are. */
+const CARD_MAX_CELLS = 4;
+
+/**
+ * How many images a card holds: the results, or while it's still generating,
+ * as many as were asked for (they all arrive when the task finishes).
+ */
+function imageCountOf(g: Generation) {
+  const done = g.imageUrls.length;
+  if (g.status !== "processing") return done;
+  const asked = (g.videoMetadata?.request as { numberResults?: unknown } | undefined)?.numberResults;
+  return Math.max(done, typeof asked === "number" ? asked : 1);
+}
+
+/**
+ * How a card lays out `count` images: the columns × rows (each cell at the
+ * images' own ratio) whose overall shape is closest to 4:3, so two landscape
+ * images stack while two portrait ones sit side by side.
+ */
+function cardGrid(count: number, ratio: number) {
+  const cells = Math.min(count, CARD_MAX_CELLS);
+  if (cells <= 1) return { count, cells: 1, cols: 1, rows: 1 };
+  const layouts: [number, number][] = cells === 4 ? [[2, 2], [4, 1], [1, 4]] : [[cells, 1], [1, cells]];
+  const offShape = ([cols, rows]: [number, number]) => Math.abs(Math.log((ratio * cols) / rows / (4 / 3)));
+  const [cols, rows] = layouts.reduce((best, l) => (offShape(l) < offShape(best) ? l : best));
+  return { count, cells, cols, rows };
+}
+
+type CardGrid = ReturnType<typeof cardGrid>;
+
 /**
  * One gallery item in a justified row: the card, its info icon and its delete button.
  * Its flex basis and grow are proportional to the media's aspect ratio, so every card
@@ -350,20 +350,24 @@ function GenerationTile({
   deleting,
 }: {
   generation: Generation;
-  onOpen: () => void;
+  /** Opens the viewer on an output, by index. */
+  onOpen: (index: number) => void;
   onDelete: () => void;
   deleting: boolean;
 }) {
   // The media's real width / height once it loads; until then the requested size, else 16:9.
   const [loadedRatio, setLoadedRatio] = useState<number>();
   const ratio = loadedRatio ?? requestedRatioOf(g) ?? 16 / 9;
+  // Several images share the card; the card's shape is their grid's.
+  const grid = cardGrid(g.mediaType === "image" ? imageCountOf(g) : 1, ratio);
+  const cardRatio = (ratio * grid.cols) / grid.rows;
 
   return (
     <li
       className="group/card relative min-w-0 hover:z-10 focus-within:z-10"
-      style={{ flex: `${ratio} 1 calc(var(--row-h) * ${ratio})` }}
+      style={{ flex: `${cardRatio} 1 calc(var(--row-h) * ${cardRatio})` }}
     >
-      <GenerationCard generation={g} ratio={ratio} onRatio={setLoadedRatio} onOpen={onOpen} />
+      <GenerationCard generation={g} ratio={cardRatio} grid={grid} onRatio={setLoadedRatio} onOpen={onOpen} />
       <GenerationInfo generation={g} />
       <GenerationDownload generation={g} />
       {/* A sibling of the card, since a button can't sit inside another button. */}
@@ -386,32 +390,40 @@ function GenerationTile({
 }
 
 /**
- * A gallery card: just the media, at its own aspect ratio. Hovering previews a
- * (muted) video; clicking opens the viewer. The details live in {@link GenerationInfo}.
+ * A gallery card: just the media, at its own aspect ratio. Several images show
+ * together in a grid (see {@link cardGrid}). Hovering previews a (muted) video;
+ * clicking opens the viewer, on the image clicked. The details live in {@link GenerationInfo}.
  */
 function GenerationCard({
   generation: g,
   ratio,
+  grid,
   onRatio,
   onOpen,
 }: {
   generation: Generation;
   /** Width / height of the media box. */
   ratio: number;
-  /** Reports the media's real width / height once it loads. */
+  /** How several images are laid out. */
+  grid: CardGrid;
+  /** Reports the media's (first image's) real width / height once it loads. */
   onRatio: (ratio: number) => void;
-  onOpen: () => void;
+  /** Opens the viewer on an output, by index. */
+  onOpen: (index: number) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const prompt = promptOf(g);
   const outputs = outputsOf(g);
   const [firstUrl] = outputs;
   const isImage = g.mediaType === "image";
+  const processing = g.status === "processing";
+  // Images go in the grid, which also holds a loading cell per image still generating.
+  const showGrid = isImage && (outputs.length > 0 || (processing && grid.cells > 1));
 
   return (
     <button
       type="button"
-      onClick={onOpen}
+      onClick={() => onOpen(0)}
       onMouseEnter={() => videoRef.current?.play().catch(() => {})}
       onMouseLeave={() => {
         const video = videoRef.current;
@@ -423,42 +435,81 @@ function GenerationCard({
       className="group block w-full cursor-pointer overflow-hidden rounded-xl bg-white text-left shadow-sm transition duration-200 outline-none group-hover/card:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 focus-visible:ring-2 focus-visible:ring-indigo-500/50 active:translate-y-0 dark:bg-zinc-800"
     >
       <div className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: ratio }}>
-        {firstUrl ? (
+        {showGrid ? (
+          <div
+            className="grid size-full gap-0.5"
+            style={{
+              gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+              gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
+            }}
+          >
+            {Array.from({ length: grid.cells }, (_, i) => {
+              const url = outputs[i];
+              const more = i === grid.cells - 1 ? grid.count - grid.cells : 0;
+              return (
+                <div
+                  key={url ?? `pending-${i}`}
+                  className="relative min-h-0 overflow-hidden"
+                  // The card's button opens the first image; a click on another opens that one.
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpen(i);
+                  }}
+                >
+                  {url ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- generated image on Runware's CDN
+                    <img
+                      src={url}
+                      alt=""
+                      loading="lazy"
+                      onLoad={
+                        i === 0
+                          ? (e) => {
+                              const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                              if (w && h) onRatio(w / h);
+                            }
+                          : undefined
+                      }
+                      className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    // An image still generating.
+                    <div className="flex size-full items-center justify-center bg-zinc-100 dark:bg-zinc-700">
+                      <span className="size-5 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-500" />
+                    </div>
+                  )}
+                  {more > 0 && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-lg font-semibold text-white">
+                      +{more}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : firstUrl ? (
           <>
-            {isImage ? (
-              // eslint-disable-next-line @next/next/no-img-element -- generated image on Runware's CDN
-              <img
-                src={firstUrl}
-                alt=""
-                loading="lazy"
-                onLoad={(e) => {
-                  const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
-                  if (w && h) onRatio(w / h);
-                }}
-                className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
-              />
-            ) : (
-              <video
-                ref={videoRef}
-                src={firstUrl}
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                onLoadedMetadata={(e) => {
-                  const { videoWidth: w, videoHeight: h } = e.currentTarget;
-                  if (w && h) onRatio(w / h);
-                }}
-                className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
-              />
-            )}
+            <video
+              ref={videoRef}
+              src={firstUrl}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              onLoadedMetadata={(e) => {
+                const { videoWidth: w, videoHeight: h } = e.currentTarget;
+                if (w && h) onRatio(w / h);
+              }}
+              className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            />
+            {/* Images all show in the card (above); several videos are only counted. */}
             {outputs.length > 1 && (
               <span className="absolute top-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur">
-                {outputs.length} {isImage ? "images" : "videos"}
+                {outputs.length} videos
               </span>
             )}
           </>
-        ) : g.status === "processing" ? (
+        ) : processing ? (
           <div className="flex size-full flex-col items-center justify-center gap-2 bg-zinc-100 text-xs text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400">
             <span className="size-5 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-500" />
             Generating…
@@ -518,127 +569,20 @@ function GenerationInfo({ generation: g }: { generation: Generation }) {
   );
 }
 
-/** Where a card's download is at: null when idle, else the share received (null while the size is unknown). */
-type DownloadState = null | { progress: number | null } | "failed";
-
-/** The file name the download route chose (Content-Disposition), else one from the id. */
-function downloadNameOf(res: Response, g: Generation) {
-  const fromHeader = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1];
-  return fromHeader ?? `videogeneditor-${g.id}.${g.mediaType === "image" ? "png" : "mp4"}`;
-}
-
-/**
- * Fetches a generation's first output from our download route, reporting the share
- * received as it streams in, then saves it. The route serves the file from our own
- * origin as an attachment, since the files live where cross-origin reads are blocked.
- */
-async function downloadOutput(g: Generation, signal: AbortSignal, onProgress: (progress: number | null) => void) {
-  const res = await fetch(`/api/workspaces/${g.workspaceId}/generations/${g.id}/download?index=0`, { signal });
-  if (!res.ok || !res.body) throw new Error(`Download failed with status ${res.status}`);
-  const total = Number(res.headers.get("content-length")) || 0;
-  const reader = res.body.getReader();
-  const chunks: Uint8Array<ArrayBuffer>[] = [];
-  let received = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.length;
-    onProgress(total ? Math.min(received / total, 1) : null);
-  }
-  const blob = new Blob(chunks, { type: res.headers.get("content-type") ?? "" });
-  const href = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = href;
-  a.download = downloadNameOf(res, g);
-  a.click();
-  // Give the browser a moment to start the save before freeing the blob.
-  setTimeout(() => URL.revokeObjectURL(href), 10_000);
-}
-
 /**
  * A download button over a gallery card, next to its info icon, for its first output.
- * While the file streams in, a ring around it fills with the progress (a spinner when
- * the size is unknown) and it stays visible; a failure shows briefly. A sibling of
- * the card, since the card is a button.
+ * Our download route serves it, since the files live where cross-origin reads are blocked.
  */
 function GenerationDownload({ generation: g }: { generation: Generation }) {
-  const [state, setState] = useState<DownloadState>(null);
-  const abortRef = useRef<AbortController>(null);
-  // Stop a running download if the card goes away (deleted, workspace switched).
-  useEffect(() => () => abortRef.current?.abort(), []);
-  useEffect(() => {
-    if (state !== "failed") return;
-    const timer = setTimeout(() => setState(null), 3000);
-    return () => clearTimeout(timer);
-  }, [state]);
-
   if (outputsOf(g).length === 0) return null;
-  const busy = state !== null && state !== "failed";
-  const progress = busy ? state.progress : null;
-  const noun = g.mediaType === "image" ? "image" : "video";
-
-  async function start() {
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setState({ progress: 0 });
-    try {
-      await downloadOutput(g, controller.signal, (p) => setState({ progress: p }));
-      setState(null);
-    } catch (err) {
-      if (controller.signal.aborted) return;
-      console.error(`Download failed: generation ${g.id}`, err);
-      setState("failed");
-    }
-  }
-
+  const isImage = g.mediaType === "image";
   return (
-    <button
-      type="button"
-      onClick={start}
-      disabled={busy}
-      aria-label={
-        busy
-          ? `Downloading ${noun}${progress !== null ? `, ${Math.round(progress * 100)}%` : ""}`
-          : state === "failed"
-            ? `Download failed, try again`
-            : `Download ${noun}`
-      }
-      title={busy ? "Downloading…" : state === "failed" ? "Download failed. Try again." : "Download"}
-      className={`absolute right-12 bottom-2 z-20 flex size-8 cursor-pointer items-center justify-center rounded-full text-white backdrop-blur transition duration-200 outline-none group-hover/card:-translate-y-1 group-hover/card:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-wait ${
-        state === "failed" ? "bg-red-600 opacity-100" : busy ? "bg-black/70 opacity-100" : "bg-black/60 opacity-0 hover:bg-black/80"
-      }`}
-    >
-      {busy ? (
-        progress === null ? (
-          <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-        ) : (
-          <>
-            {/* The ring fills clockwise from the top as the file arrives. */}
-            <svg viewBox="0 0 32 32" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-              <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
-              <circle
-                cx="16"
-                cy="16"
-                r="14"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                pathLength={100}
-                strokeDasharray={`${progress * 100} 100`}
-                className="transition-[stroke-dasharray] duration-200"
-              />
-            </svg>
-            <span className="text-[9px] font-semibold tabular-nums">{Math.round(progress * 100)}</span>
-          </>
-        )
-      ) : state === "failed" ? (
-        <AlertIcon className="size-4" />
-      ) : (
-        <DownloadIcon className="size-4" />
-      )}
-    </button>
+    <DownloadButton
+      href={`/api/workspaces/${g.workspaceId}/generations/${g.id}/download?index=0`}
+      fallbackName={`videogeneditor-${g.id}.${isImage ? "png" : "mp4"}`}
+      noun={isImage ? "image" : "video"}
+      className="absolute right-12 bottom-2 z-20 group-hover/card:-translate-y-1"
+    />
   );
 }
 
@@ -652,6 +596,7 @@ const viewerButton =
  */
 function GenerationViewer({
   generation: g,
+  initialIndex,
   position,
   onPrev,
   onNext,
@@ -666,6 +611,8 @@ function GenerationViewer({
   hasSource,
 }: {
   generation: Generation;
+  /** The output shown first (the one clicked in the card). */
+  initialIndex: number;
   position: string;
   onPrev?: () => void;
   onNext?: () => void;
@@ -684,7 +631,7 @@ function GenerationViewer({
   hasSource: (generationId: number) => boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [videoIndex, setVideoIndex] = useState(0);
+  const [videoIndex, setVideoIndex] = useState(initialIndex);
   // Back to the first video when moving to another generation.
   const [shownId, setShownId] = useState(g.id);
   if (shownId !== g.id) {

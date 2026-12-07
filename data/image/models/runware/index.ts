@@ -1,4 +1,5 @@
 import bflFlux2Klein9b from "./bfl-flux-2-klein-9b.json";
+import bflFlux31Image from "./bfl-flux-3-1-image.json";
 import bflFlux3Image from "./bfl-flux-3-image.json";
 import googleNanoBanana21 from "./google-nano-banana-2-1.json";
 import googleNanoBanana2Lite from "./google-nano-banana-2-lite.json";
@@ -12,6 +13,7 @@ import xaiGrokImagineImage20 from "./xai-grok-imagine-image-2-0.json";
 
 export const runwareImageModels = [
   bflFlux2Klein9b,
+  bflFlux31Image,
   bflFlux3Image,
   googleNanoBanana21,
   googleNanoBanana2Lite,
@@ -26,6 +28,7 @@ export const runwareImageModels = [
 
 export {
   bflFlux2Klein9b,
+  bflFlux31Image,
   bflFlux3Image,
   googleNanoBanana21,
   googleNanoBanana2Lite,

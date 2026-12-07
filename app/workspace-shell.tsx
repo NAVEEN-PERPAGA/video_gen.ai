@@ -154,8 +154,11 @@ export async function WorkspaceShell({
         </div>
       </header>
 
-      {/* No site footer here. The composer is pinned to the bottom of the window, so pb-80 leaves room for it. */}
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-12 pb-80">
+      {/*
+        No site footer here. The composer is pinned to the bottom of the window, so pb-80 leaves room for it.
+        Nearly full width, so the gallery fits more cards in a row; capped only on very wide screens.
+      */}
+      <main className="mx-auto flex w-full max-w-[1920px] flex-1 flex-col gap-8 px-3 pt-12 pb-80 sm:px-4">
         <h1 className="sr-only">Studio</h1>
         {!signedIn ? null : apiError ? (
           <p className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300">

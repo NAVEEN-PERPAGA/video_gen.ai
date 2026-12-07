@@ -13,6 +13,13 @@ export interface ModelPricing {
   perSecond?: Record<string, number>;
   /** Image models: price per generated image. */
   perImage?: Record<string, number>;
+  /**
+   * perImage tables picked by a setting's value, e.g. FLUX 3.1's cheaper
+   * `mode: "fast"`. A value not listed (or the setting left unset) uses perImage.
+   */
+  bySetting?: { setting: string; rates: Record<string, Record<string, number>> };
+  /** Output pixels per tier, when the model's tiers differ from TIER_PIXELS (FLUX 3.1's 4K is ~16 MP). */
+  tierPixels?: Record<string, number>;
   videoInput?: Record<string, number>;
   /** Input kinds billed at the videoInput rate (default: just "video"). */
   videoInputKinds?: string[];
@@ -54,29 +61,42 @@ const TIER_PIXELS: Record<string, number> = {
   "4K": 3840 * 2160,
 };
 
-function tierForPixels(rates: Record<string, number>, pixels: number) {
-  const tiers = Object.keys(rates).sort((a, b) => TIER_PIXELS[a] - TIER_PIXELS[b]);
-  return tiers.find((t) => pixels <= TIER_PIXELS[t]) ?? tiers[tiers.length - 1];
+/** Pixels of a tier, using the model's own table first. */
+function tierPixels(model: RunwareModel, tier: string): number | undefined {
+  return model.pricing?.tierPixels?.[tier] ?? TIER_PIXELS[tier];
 }
 
-/** The tier the chosen size is billed at, or null when it follows the input. */
+function tierForPixels(model: RunwareModel, rates: Record<string, number>, pixels: number) {
+  const px = (t: string) => tierPixels(model, t) ?? 0;
+  const tiers = Object.keys(rates).sort((a, b) => px(a) - px(b));
+  return tiers.find((t) => pixels <= px(t)) ?? tiers[tiers.length - 1];
+}
+
+/** The tier the chosen size is billed at, or null when it follows the input (or the model picks it). */
 function billedTier(model: RunwareModel, v: ComposerValues, rates: Record<string, number>): string | null {
   if ("*" in rates) return "*";
   if (v.size.startsWith("res:")) {
     const res = v.size.slice(4);
-    return res in rates ? res : tierForPixels(rates, TIER_PIXELS[res] ?? 0);
+    if (res in rates) return res;
+    // e.g. FLUX 3.1's resolution "auto": the size isn't known until it runs.
+    const pixels = tierPixels(model, res);
+    return pixels === undefined ? null : tierForPixels(model, rates, pixels);
   }
   if (v.size.startsWith("preset:")) {
     const [w, h] = v.size.slice(7).split("x").map(Number);
     // Presets are billed at the tier they're labelled with: Seedance's "480p (~4:3)"
     // is 752×560, a few more pixels than 854×480, but still charged as 480p.
     const labelTier = model.resolutions?.find((r) => r.width === w && r.height === h)?.label.split(" ")[0];
-    return labelTier && labelTier in rates ? labelTier : tierForPixels(rates, w * h);
+    return labelTier && labelTier in rates ? labelTier : tierForPixels(model, rates, w * h);
   }
-  if (v.size === "custom") return tierForPixels(rates, v.customWidth * v.customHeight);
+  if (v.size === "custom") return tierForPixels(model, rates, v.customWidth * v.customHeight);
   // "Auto": the API falls back to the model's default resolution, if it has one.
   const fallback = model.input.resolution?.default;
-  return typeof fallback === "string" ? (fallback in rates ? fallback : tierForPixels(rates, TIER_PIXELS[fallback] ?? 0)) : null;
+  return typeof fallback === "string"
+    ? fallback in rates
+      ? fallback
+      : tierForPixels(model, rates, tierPixels(model, fallback) ?? 0)
+    : null;
 }
 
 // Sub-cent image prices (e.g. $0.00078) keep two significant digits instead of rounding to $0.001.
@@ -104,7 +124,7 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
   const breakdown: string[] = [];
   const count = (key: string) => (v.assets[key] ?? []).filter((a) => a.value.trim()).length;
 
-  if (pricing.perImage) return estimateImageCost(model, v, pricing, pricing.perImage, count, notes);
+  if (pricing.perImage) return estimateImageCost(model, v, pricing, count, notes, now);
   if (!pricing.perSecond) return null;
 
   if (count("draftCache") > 0) {
@@ -180,21 +200,40 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
   return estimate;
 }
 
-/** Image models: a price per image by size tier, plus any per-input-image surcharge. */
+/**
+ * Image models: a price per image by size tier (from the table the settings
+ * pick), plus any per-input-image surcharge, less any promo.
+ */
 function estimateImageCost(
   model: RunwareModel,
   v: ComposerValues,
   pricing: ModelPricing,
-  rates: Record<string, number>,
   count: (key: string) => number,
   notes: string[],
+  now: Date,
 ): CostEstimate {
   const breakdown: string[] = [];
+  const by = pricing.bySetting;
+  const settingValue = by
+    ? String(v.settings[by.setting] ?? model.input.settings?.properties?.[by.setting]?.default ?? "")
+    : "";
+  const picked = by?.rates[settingValue];
+  const rates = picked ?? pricing.perImage!;
+  if (picked) breakdown.push(`${settingValue[0].toUpperCase()}${settingValue.slice(1)} ${by!.setting}`);
+
   const tier = billedTier(model, v, rates);
+  const factor = promoActive(pricing.promo, now) ? pricing.promo!.factor : 1;
   const tierRates = tier ? [rates[tier]] : Object.values(rates);
-  const price: [number, number] = [Math.min(...tierRates), Math.max(...tierRates)];
+  const base: [number, number] = [Math.min(...tierRates), Math.max(...tierRates)];
+  const price: [number, number] = [base[0] * factor, base[1] * factor];
   if (tier && tier !== "*") breakdown.push(`${tier} tier`);
-  else if (!tier) notes.push("Size follows the input, so the price depends on its resolution.");
+  else if (!tier) {
+    notes.push(
+      v.size === "res:auto"
+        ? "The model picks the size, so the price depends on it."
+        : "Size follows the input, so the price depends on its resolution.",
+    );
+  }
 
   let extras = 0;
   if (pricing.perInputImage) {
@@ -209,7 +248,16 @@ function estimateImageCost(
   const results = v.numberResults || 1;
   breakdown.unshift(`${formatCost(price[0] === price[1] ? price[0] : price)}/image`);
   if (results > 1) breakdown.push(`${results} images`);
-  const low = (price[0] + extras) * results;
-  const high = (price[1] + extras) * results;
-  return { total: low === high ? low : [low, high], approximate: pricing.approximate ?? false, breakdown, notes };
+  const total = ([lo, hi]: [number, number]): number | [number, number] => {
+    const low = (lo + extras) * results;
+    const high = (hi + extras) * results;
+    return low === high ? low : [low, high];
+  };
+  return {
+    total: total(price),
+    ...(factor !== 1 && { original: total(base), promo: pricing.promo!.label }),
+    approximate: pricing.approximate ?? false,
+    breakdown,
+    notes,
+  };
 }

@@ -34,3 +34,13 @@ export const EXPLORE_VIDEO_TYPES = [
   "video/x-msvideo",
   "video/3gpp",
 ];
+
+/** How many of the newest videos /explore shows; the API caps a page at 100. */
+export const EXPLORE_LIMIT = 100;
+
+/**
+ * How long the gallery list is cached, in seconds. Kept well under the API's
+ * presigned link lifetime (R2_DOWNLOAD_URL_TTL_SECONDS, 1 hour by default) so
+ * cached video URLs never expire. Admin changes refresh it at once.
+ */
+export const EXPLORE_REVALIDATE_SECONDS = 600;

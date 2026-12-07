@@ -182,7 +182,13 @@ export function ExploreUploader({ models }: { models: ModelOption[] }) {
       <Field label="Title" count={[lengths.title, MAX.title]}>
         <input name="title" required maxLength={MAX.title} onChange={count("title")} className={INPUT} />
       </Field>
-      <Field label="Description" optional count={[lengths.description, MAX.description]} hint="Shown under the title on /explore.">
+      <Field label="Prompt" optional count={[lengths.prompt, MAX.prompt]} hint="The prompt that made the video.">
+        <textarea name="prompt" rows={4} maxLength={MAX.prompt} onChange={count("prompt")} className={INPUT} />
+      </Field>
+      <Field label="Model" optional hint="Shown on the card and in the viewer on /explore.">
+        <ModelSelect models={models} defaultValue={DEFAULT_MODEL} />
+      </Field>
+      <Field label="Description" optional count={[lengths.description, MAX.description]} hint="Shown in the video viewer on /explore.">
         <textarea
           name="description"
           rows={3}
@@ -191,15 +197,6 @@ export function ExploreUploader({ models }: { models: ModelOption[] }) {
           className={INPUT}
         />
       </Field>
-
-      <div className="grid gap-4">
-        <Field label="Model" optional hint='Shown as "Made with …" and used by the model filter.'>
-          <ModelSelect models={models} />
-        </Field>
-        <Field label="Prompt" optional count={[lengths.prompt, MAX.prompt]} hint="The prompt that made the video.">
-          <textarea name="prompt" rows={4} maxLength={MAX.prompt} onChange={count("prompt")} className={INPUT} />
-        </Field>
-      </div>
 
       {error && (
         <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-400">
@@ -356,6 +353,9 @@ function Dropzone({ file, disabled, onPick }: { file: File | null; disabled: boo
     </label>
   );
 }
+
+/** The model the upload form starts on (Gemini Omni Flash 1.2). */
+const DEFAULT_MODEL = "google:gemini@omni-flash-1.2";
 
 /** The model picker, grouped by organisation. Keeps an unknown saved value selectable. */
 export function ModelSelect({ models, defaultValue = "" }: { models: ModelOption[]; defaultValue?: string }) {
