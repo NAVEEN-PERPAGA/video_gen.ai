@@ -294,7 +294,14 @@ export function buildTask(model: RunwareModel, v: ComposerValues, taskUUID: stri
   set("CFGScale", v.cfgScale);
   set("scheduler", v.scheduler);
 
-  const settings = Object.fromEntries(Object.entries(v.settings).filter(([, value]) => value !== undefined));
+  // A switch that's off by default is left out when off: off is what not sending it means, and sending
+  // it at all can trigger a rule (Kling 4.0 Flash's preserveAudio needs an input video even when false).
+  const settingFields = input.settings?.properties ?? {};
+  const settings = Object.fromEntries(
+    Object.entries(v.settings).filter(
+      ([key, value]) => value !== undefined && !(value === false && settingFields[key]?.default === false),
+    ),
+  );
   if (Object.keys(settings).length > 0) set("settings", settings);
 
   const inputs: Record<string, unknown> = {};

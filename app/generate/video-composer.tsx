@@ -20,9 +20,23 @@ import {
   type GenerateState,
   type Generation,
   generate,
+  generateMany,
   getGeneration,
 } from "@/app/generate/actions";
 import { AgentPanel, providerLabel, useAgentSession } from "@/app/generate/agent-panel";
+import {
+  applyControl,
+  applyOverrides,
+  type ComposerControl,
+  type ControlOverrides,
+  FOLLOW_MAIN,
+  durationOptions,
+  frameRateOptions,
+  isToolbarSetting,
+  resultOptions,
+  settingOptions,
+} from "@/app/generate/composer-controls";
+import { type ComposerPreview, previewOf } from "@/app/generate/composer-preview";
 import { Dropdown, type DropdownOption } from "@/app/generate/dropdown";
 import {
   AlertIcon,
@@ -32,6 +46,7 @@ import {
   CheckIcon,
   ChevronDownIcon,
   ClockIcon,
+  CompareIcon,
   DiceIcon,
   FilmIcon,
   GaugeIcon,
@@ -49,13 +64,14 @@ import {
   UploadIcon,
   XIcon,
 } from "@/app/generate/icons";
-import { ModelPicker } from "@/app/generate/model-picker";
+import { ModelPicker, OrgLogo } from "@/app/generate/model-picker";
 import { deleteUpload, uploadFile } from "@/app/generate/upload-file";
 import {
   defaultModelIds,
   type FieldSchema,
   getModel,
   type MediaType,
+  modelsByOrganisation,
   type RunwareModel,
   videoModels,
 } from "@/lib/runware/models";
@@ -68,7 +84,6 @@ import {
   checkValues,
   choices,
   type ComposerValues,
-  fpsOptions,
   humanize,
   initialValues,
   isUploading,
@@ -223,6 +238,105 @@ function carryOver(model: RunwareModel, prev: ComposerValues, prevModel: Runware
   return autoAdjust(model, next);
 }
 
+/** Most models generated alongside the main one when comparing. */
+const MAX_COMPARE_MODELS = 3;
+
+/** The exact width and height `v` asks for, if any ("auto" and resolution tiers don't say). */
+function exactSize(v: ComposerValues) {
+  if (v.size === "custom") return { width: v.customWidth, height: v.customHeight };
+  const match = /^preset:(\d+)x(\d+)$/.exec(v.size);
+  return match ? { width: Number(match[1]), height: Number(match[2]) } : undefined;
+}
+
+/**
+ * `target`'s size closest to `v`'s exact size: the preset nearest in shape (then in
+ * pixels), or for a model that only takes a custom size, the same width and height
+ * (rounded to its step). Undefined when `v` has no exact size or nothing fits.
+ */
+function matchSize(target: RunwareModel, v: ComposerValues): Partial<ComposerValues> | undefined {
+  const size = exactSize(v);
+  if (!size) return undefined;
+  const ratio = size.width / size.height;
+  const presets = target.resolutions ?? [];
+  if (presets.length > 0) {
+    const off = (r: { width: number; height: number }) =>
+      Math.abs(Math.log(r.width / r.height / ratio)) * 10 +
+      Math.abs(Math.log((r.width * r.height) / (size.width * size.height)));
+    const best = presets.reduce((a, b) => (off(b) < off(a) ? b : a));
+    return { size: `preset:${best.width}x${best.height}` };
+  }
+  const width = target.input.width;
+  if (width?.minimum === undefined) return undefined;
+  const step = width.multipleOf ?? 1;
+  const fit = (n: number) => Math.min(width.maximum ?? n, Math.max(width.minimum!, Math.round(n / step) * step));
+  return { size: "custom", customWidth: fit(size.width), customHeight: fit(size.height) };
+}
+
+/** The target's duration nearest `v`'s (videos), when both have one: Auto stays Auto where the target allows it. */
+function matchDuration(target: RunwareModel, v: ComposerValues): Partial<ComposerValues> | undefined {
+  const field = target.input.duration;
+  const wanted = v.duration;
+  if (!field || wanted === undefined) return undefined;
+  const options = numberOptions(field);
+  if (wanted === "auto") return options.includes("auto") ? { duration: "auto" } : undefined;
+  const lengths = options.filter((o): o is number => typeof o === "number");
+  if (lengths.length === 0) return undefined;
+  return { duration: lengths.reduce((a, b) => (Math.abs(b - wanted) < Math.abs(a - wanted) ? b : a)) };
+}
+
+/**
+ * What a model compared alongside `primary` is sent: the prompt and the attachments
+ * it accepts (as {@link carryOver} keeps them), the size nearest in shape, and the
+ * number of images, negative prompt and seed. Its own settings stay at their defaults.
+ */
+function compareValues(target: RunwareModel, v: ComposerValues, primary: RunwareModel): ComposerValues {
+  const next = carryOver(target, v, primary);
+  const max = target.input.numberResults?.maximum ?? 1;
+  return autoAdjust(target, {
+    ...next,
+    ...matchSize(target, v),
+    ...matchDuration(target, v),
+    numberResults: Math.min(v.numberResults, max),
+    negativePrompt: v.negativePrompt,
+    seed: v.seed,
+  });
+}
+
+/** How many of `v`'s attachments `next` (the values for another model) leaves out. */
+function droppedAttachments(v: ComposerValues, next: ComposerValues) {
+  const count = (values: ComposerValues) =>
+    Object.values(values.assets).reduce((n, items) => n + items.filter((i) => i.value.trim()).length, 0);
+  return count(v) - count(next);
+}
+
+/** Adds numbers or [low, high] ranges. */
+function addCost(a: number | [number, number], b: number | [number, number]): number | [number, number] {
+  if (!Array.isArray(a) && !Array.isArray(b)) return a + b;
+  const [aLow, aHigh] = Array.isArray(a) ? a : [a, a];
+  const [bLow, bHigh] = Array.isArray(b) ? b : [b, b];
+  return [aLow + bLow, aHigh + bHigh];
+}
+
+/**
+ * The estimate for comparing several models: their totals added up, one line per
+ * model. Null when any model has no total estimate, since a sum would understate it.
+ */
+function combineCosts(runs: { model: RunwareModel; cost: CostEstimate | null }[]): CostEstimate | null {
+  let total: number | [number, number] = 0;
+  const notes: string[] = [];
+  for (const { model, cost } of runs) {
+    if (cost?.total === undefined) return null;
+    total = addCost(total, cost.total);
+    notes.push(`${model.name}: ${cost.approximate ? "~" : ""}${formatCost(cost.total)}`);
+  }
+  return {
+    total,
+    approximate: runs.some((r) => r.cost?.approximate),
+    breakdown: [`${runs.length} models`],
+    notes,
+  };
+}
+
 function modeLabel(model: RunwareModel, v: ComposerValues) {
   if (isExtending(model, v)) return "Extend video";
   const kinds = assetKinds(model).filter((k) => v.assets[k.key]?.length);
@@ -252,9 +366,37 @@ export interface ComposerPreset {
 }
 
 /** What the page around the composer can ask of it. */
+/**
+ * One model's run in a send, as `onBatch` reports it: still starting (neither
+ * set), started as `generationId`, or turned away with `error`.
+ */
+export interface BatchRun {
+  modelId: string;
+  generationId?: number;
+  error?: string;
+}
+
 export interface ComposerHandle {
   /** Loads an earlier generation's video as the clip to extend, on an extend-capable model. */
   extend(video: { generationId: number; index: number; url: string; name?: string }): void;
+  /** Sets one of the toolbar's controls, as picking that option there would (the preview card's menus). */
+  setControl(control: ComposerControl, value: string): void;
+  /** Switches the main model, as the toolbar's model picker does (the preview card's model menu). */
+  selectModel(id: string): void;
+  /** Switches between video and image, as the toolbar's mode switch does (the preview card's switch). */
+  setMediaType(type: MediaType): void;
+  /** Sets the models compared with the main one (the preview card's add, swap and remove). */
+  setCompareModels(ids: string[]): void;
+  /**
+   * Sets a control for one compared model only (its preview card); {@link FOLLOW_MAIN}
+   * drops that pick, so the control follows the main model again.
+   */
+  setCompareControl(id: string, control: ComposerControl, value: string): void;
+  /**
+   * Attaches files as the attach menu or a drop on the composer would: to the
+   * `slot` (an `inputs` key) when given, else wherever each fits (the preview card).
+   */
+  attachFiles(files: File[], slot?: string): void;
 }
 
 function presetValues(model: RunwareModel, preset?: ComposerPreset): ComposerValues {
@@ -350,8 +492,12 @@ function restoreSetup(setup: ComposerSetup) {
  * Signed-out visitors can try every control; generating saves their setup and sends
  * them to sign in, back to `next` (default: this page), where the composer restores it.
  * `onGeneration` hears about each generation this starts, and each status it polls.
- * `variant`: "docked" pins it to the bottom of the studio; "inline" sits in the page
+ * `variant`: "docked" pins it to the bottom of the studio, right of the workspaces
+ * sidebar (--sidebar-w); "inline" sits in the page
  * (the home page). `agent: false` hides the Agent toggle.
+ * `onPreview` hears what the composer is set to (model, settings, cost), whenever that changes.
+ * `onBatch` hears each send: once as it goes out (every run still starting), then
+ * once the API answers, with each run's generation or why it didn't start.
  */
 export function VideoComposer({
   workspaceId,
@@ -363,6 +509,8 @@ export function VideoComposer({
   variant = "docked",
   agent: agentAllowed = true,
   next,
+  onPreview,
+  onBatch,
 }: {
   workspaceId: number | null;
   signedIn: boolean;
@@ -373,6 +521,8 @@ export function VideoComposer({
   variant?: "docked" | "inline";
   agent?: boolean;
   next?: string;
+  onPreview?: (preview: ComposerPreview) => void;
+  onBatch?: (runs: BatchRun[]) => void;
 }) {
   /** The workspace's setup to open with. Read once: the composer's state takes over from here. */
   const [restored] = useState(() => {
@@ -395,6 +545,15 @@ export function VideoComposer({
   const [dragging, setDragging] = useState(false);
   /** Off: the prompt generates with the chosen model. On: it goes to the agent, which picks models itself. */
   const [agentMode, setAgentMode] = useState(restored?.agentMode ?? false);
+  /** Image models that also get the prompt, to compare with the main one. Not part of the saved setup. */
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  /** Each compared model's own picks (from its preview card), by model id. */
+  const [compareOverrides, setCompareOverrides] = useState<Record<string, ControlOverrides>>({});
+  /** Sets the compared models; one that's gone (removed, swapped, made the main model) loses its own picks. */
+  const updateCompareIds = useCallback((ids: string[]) => {
+    setCompareIds(ids);
+    setCompareOverrides((all) => Object.fromEntries(Object.entries(all).filter(([id]) => ids.includes(id))));
+  }, []);
   const agent = useAgentSession(workspaceId, onGeneration);
 
   // A setup saved before sign-in wins over the preset. Read after mount: the server can't see it.
@@ -452,10 +611,64 @@ export function VideoComposer({
   }, [saveSetup]);
 
   const modelErrors = useMemo(() => checkValues(model, values), [model, values]);
-  const errors = agentMode ? (values.prompt.trim() ? [] : ["Enter a message."]) : modelErrors;
+  /** The compared models (of the main model's type) and what each would be sent. */
+  const compareRuns = useMemo(
+    () =>
+      agentMode
+        ? []
+        : compareIds.flatMap((id) => {
+            const m = getModel(id);
+            return m?.type === model.type && m.value !== model.value
+              ? [{ model: m, values: applyOverrides(m, compareValues(m, values, model), compareOverrides[id]) }]
+              : [];
+          }),
+    [agentMode, model, compareIds, values, compareOverrides],
+  );
+  // A problem the main model shares (e.g. no prompt yet) is reported once, unprefixed.
+  const compareErrors = useMemo(
+    () =>
+      compareRuns.flatMap((r) =>
+        checkValues(r.model, r.values)
+          .filter((e) => !modelErrors.includes(e))
+          .map((e) => `${r.model.name}: ${e}`),
+      ),
+    [compareRuns, modelErrors],
+  );
+  const errors = agentMode ? (values.prompt.trim() ? [] : ["Enter a message."]) : [...modelErrors, ...compareErrors];
   // Not blocking: Runware accepts the prompt, the model just ignores the dangling tag.
   const tagWarnings = useMemo(() => tagProblems(model, values), [model, values]);
-  const cost = useMemo(() => estimateCost(model, values), [model, values]);
+  // Also not blocking: a compared model that takes fewer attachments generates without the rest.
+  const compareNotices = compareRuns.flatMap((r) => {
+    const dropped = droppedAttachments(values, r.values);
+    if (dropped <= 0) return [];
+    return [`${r.model.name} can't use ${dropped === 1 ? "one attachment" : `${dropped} attachments`} and generates without.`];
+  });
+  const cost = useMemo(() => {
+    const own = estimateCost(model, values);
+    if (compareRuns.length === 0) return own;
+    return combineCosts([
+      { model, cost: own },
+      ...compareRuns.map((r) => ({ model: r.model, cost: estimateCost(r.model, r.values) })),
+    ]);
+  }, [model, values, compareRuns]);
+  // Tell the page what's selected, only when that changes (typing the prompt doesn't).
+  const preview = previewOf({
+    agentMode,
+    maxModels: MAX_COMPARE_MODELS + 1,
+    runs: [{ model, values }, ...compareRuns].map((r, i) => ({
+      ...r,
+      mode: modeLabel(r.model, r.values),
+      cost: estimateCost(r.model, r.values),
+      compared: i > 0,
+      overridden: i > 0 ? (Object.keys(compareOverrides[r.model.value] ?? {}) as ComposerControl[]) : [],
+    })),
+  });
+  // Plain strings only, so the JSON is both the change check and the copy handed over.
+  const previewKey = JSON.stringify(preview);
+  useEffect(() => {
+    onPreview?.(JSON.parse(previewKey) as ComposerPreview);
+  }, [previewKey, onPreview]);
+
   const input = model.input;
   const kinds = assetKinds(model);
   const promptMax = input.positivePrompt?.maxLength;
@@ -628,11 +841,18 @@ export function VideoComposer({
     });
   }
 
+  /** Video or image: back to the last model used for that type. */
+  function switchMediaType(type: MediaType) {
+    if (type !== model.type) selectModel(lastModelIds.current[type]);
+  }
+
   function selectModel(id: string) {
     const next = getModel(id)!;
     lastModelIds.current[model.type] = model.value;
     setModelId(id);
     setValues((v) => carryOver(next, v, model));
+    // The new main model isn't also compared with itself.
+    updateCompareIds(compareIds.filter((i) => i !== id));
     // Errors were about the old model; a generation in progress stays visible.
     setResult((r) => (r?.generation ? r : undefined));
     setNotice([]);
@@ -652,6 +872,30 @@ export function VideoComposer({
       setResult((r) => (r?.generation ? r : undefined));
       setNotice([]);
       requestAnimationFrame(() => promptRef.current?.focus());
+    },
+    setControl(control, value) {
+      setValues((v) => applyControl(model, v, control, value));
+    },
+    // The composer's own selectModel (below); re-picking the current model changes nothing.
+    selectModel: (id) => {
+      if (id !== model.value && getModel(id)) selectModel(id);
+    },
+    setMediaType: (type) => switchMediaType(type),
+    setCompareModels: (ids) => {
+      const valid = ids.filter((id, i) => id !== model.value && getModel(id)?.type === model.type && ids.indexOf(id) === i);
+      updateCompareIds(valid.slice(0, MAX_COMPARE_MODELS));
+    },
+    setCompareControl: (id, control, value) => {
+      if (!compareIds.includes(id)) return;
+      setCompareOverrides((all) => {
+        const own = { ...all[id] };
+        if (value === FOLLOW_MAIN) delete own[control];
+        else own[control] = value;
+        return { ...all, [id]: own };
+      });
+    },
+    attachFiles: (files, slot) => {
+      void attachFiles(files, slot ? assetKinds(model).find((k) => k.key === slot) : undefined);
     },
   }));
 
@@ -679,25 +923,64 @@ export function VideoComposer({
     for (const items of Object.values(values.assets)) {
       for (const item of items) if (item.uploadId !== undefined) submittedUploads.current.add(item.uploadId);
     }
+    const runModels = [model, ...compareRuns.map((r) => r.model)];
+    onBatch?.(runModels.map((m) => ({ modelId: m.value })));
+    /** Tells `onBatch` how each run went; `states` are by position, or one for a call turned away whole. */
+    const reportBatch = (states: GenerateState[]) =>
+      onBatch?.(
+        runModels.map((m, i) => {
+          const state = states.length === runModels.length ? states[i] : states[0];
+          return state?.generation
+            ? { modelId: m.value, generationId: state.generation.id }
+            : { modelId: m.value, error: state?.errors?.[0] ?? "Could not start the generation." };
+        }),
+      );
+    if (compareRuns.length > 0) {
+      const runs = [{ model, values }, ...compareRuns];
+      startTransition(async () => {
+        const states = await generateMany(
+          workspaceId,
+          runs.map((r) => ({ modelId: r.model.value, values: r.values })),
+        );
+        for (const state of states) if (state?.generation) onGeneration?.(state.generation);
+        reportBatch(states);
+        // Each answer is one run's, by position (unless the whole call was turned away).
+        const named = states.length === runs.length;
+        const failed = states.flatMap((state, i) =>
+          state?.generation ? [] : [{ name: named ? runs[i].model.name : undefined, state }],
+        );
+        if (failed.length === 0) setResult(states[0]);
+        else {
+          // The ones that started are in the gallery; the banner lists the rest.
+          setResult({
+            errors: failed.flatMap(({ name, state }) =>
+              (state?.errors ?? ["Could not start the generation."]).map((e) => (name ? `${name}: ${e}` : e)),
+            ),
+            needsCredits: failed.some(({ state }) => state?.needsCredits),
+          });
+        }
+        if (failed.length === states.length) restorePrompt();
+      });
+      return;
+    }
     startTransition(async () => {
       const state = await generate(workspaceId, model.value, values);
       setResult(state);
       if (state?.generation) onGeneration?.(state.generation);
       else restorePrompt();
+      reportBatch([state]);
     });
   }
 
   const settingFields = Object.entries(input.settings?.properties ?? {});
-  const toolbarSettings = settingFields.filter(
-    // Seedance's operation is the Edit / Extend switch under the input video.
-    ([key, f]) => (f.type === "boolean" || choices(f).length > 0) && !(key === "operation" && canExtend(model)),
-  );
+  // Seedance's and HappyWan's operation is the Edit / Extend switch under the input video.
+  const toolbarSettings = settingFields.filter(([key, f]) => isToolbarSetting(model, key, f));
   const numericSettings = settingFields.filter(([, f]) => f.type === "number" || f.type === "integer");
 
   const docked = variant === "docked";
 
   return (
-    <div className={docked ? "pointer-events-none fixed inset-x-0 bottom-0 z-10" : "w-full"}>
+    <div className={docked ? "pointer-events-none fixed right-0 bottom-0 left-[var(--sidebar-w,0px)] z-10 transition-[left] duration-200" : "w-full"}>
       {docked && <div className="h-10 bg-gradient-to-t from-background to-transparent" aria-hidden="true" />}
       <div className={docked ? "bg-background px-3 pb-4 sm:px-4" : undefined}>
         <form
@@ -807,6 +1090,14 @@ export function VideoComposer({
                   <>
                     <ModelPicker model={model} onChange={selectModel} placement={docked ? "up" : "down"} />
 
+                    <ComparePicker
+                      model={model}
+                      values={values}
+                      ids={compareIds}
+                      onChange={updateCompareIds}
+                      placement={docked ? "up" : "down"}
+                    />
+
                     <SizeControl model={model} values={values} update={update} />
 
                     {input.duration && (
@@ -814,22 +1105,14 @@ export function VideoComposer({
                         icon={ClockIcon}
                         label="Duration"
                         value={values.duration === undefined ? "" : String(values.duration)}
-                        onChange={(v) => update({ duration: v === "" ? undefined : v === "auto" ? "auto" : Number(v) })}
-                        options={[
-                          ...(model.required.includes("duration")
-                            ? []
-                            : [{ value: "", label: defaultLabel(input.duration, (d) => (d === "auto" ? "Auto" : `${d}s`)) }]),
-                          ...numberOptions(input.duration).map((d) => ({
-                            value: String(d),
-                            label: d === "auto" ? "Auto" : `${d}s`,
-                          })),
-                        ]}
+                        onChange={(v) => setValues((current) => applyControl(model, current, "duration", v))}
+                        options={durationOptions(model)}
                       />
                     )}
 
                     <ModeSwitch
                       type={model.type}
-                      onChange={(type) => type !== model.type && selectModel(lastModelIds.current[type])}
+                      onChange={switchMediaType}
                     />
                   </>
                 )}
@@ -861,11 +1144,8 @@ export function VideoComposer({
                         icon={GaugeIcon}
                         label="Frame rate"
                         value={values.fps === undefined ? "" : String(values.fps)}
-                        onChange={(v) => update({ fps: v ? Number(v) : undefined })}
-                        options={[
-                          { value: "", label: defaultLabel(input.fps, (f) => `${f} fps`, "Auto fps") },
-                          ...fpsOptions(input.fps).map((f) => ({ value: String(f), label: `${f} fps` })),
-                        ]}
+                        onChange={(v) => setValues((current) => applyControl(model, current, "fps", v))}
+                        options={frameRateOptions(model)}
                       />
                     )}
 
@@ -885,11 +1165,11 @@ export function VideoComposer({
                           icon={SETTING_ICONS[key] ?? SparklesIcon}
                           label={humanize(key)}
                           value={String(values.settings[key] ?? "")}
-                          onChange={(v) => setSetting(key, v || undefined)}
-                          options={[
-                            { value: "", label: `${humanize(key)}: ${field.default ? humanize(String(field.default)) : "Auto"}` },
-                            ...choices(field).map((c) => ({ value: String(c), label: humanize(String(c)) })),
-                          ]}
+                          onChange={(v) => setValues((current) => applyControl(model, current, `setting:${key}`, v))}
+                          options={settingOptions(
+                            field,
+                            `${humanize(key)}: ${field.default ? humanize(String(field.default)) : "Auto"}`,
+                          )}
                         />
                       ),
                     )}
@@ -904,11 +1184,8 @@ export function VideoComposer({
                         label={`Number of ${noun}s`}
                         highlight={false}
                         value={String(values.numberResults)}
-                        onChange={(v) => update({ numberResults: Number(v) })}
-                        options={Array.from({ length: input.numberResults.maximum ?? 1 }, (_, i) => ({
-                          value: String(i + 1),
-                          label: `${i + 1}×`,
-                        }))}
+                        onChange={(v) => setValues((current) => applyControl(model, current, "numberResults", v))}
+                        options={resultOptions(model)}
                       />
                     )}
 
@@ -926,7 +1203,9 @@ export function VideoComposer({
                 )}
               </div>
 
-              {!agentMode && cost && <CostBadge cost={cost} model={model} invalid={errors.length > 0} />}
+              {!agentMode && cost && (
+                <CostBadge cost={cost} model={model} compared={compareRuns.length > 0} invalid={errors.length > 0} />
+              )}
 
               <button
                 type="submit"
@@ -948,12 +1227,12 @@ export function VideoComposer({
 
             <StatusLine
               errors={errors}
-              notice={agentMode ? notice : [...notice, ...tagWarnings]}
+              notice={agentMode ? notice : [...notice, ...tagWarnings, ...compareNotices]}
               mode={
                 agentMode
                   ? `Agent · ${providerLabel(agent.session?.provider ?? agent.provider)} · images`
                   : // The prompt stays one line, so the tagging tip lives here.
-                    `${modeLabel(model, values)}${tagOptions(model, values).length > 0 ? " · Type @ to reference an attachment" : ""}`
+                    `${modeLabel(model, values)}${compareRuns.length > 0 ? ` · ${compareRuns.length + 1} models` : ""}${tagOptions(model, values).length > 0 ? " · Type @ to reference an attachment" : ""}`
               }
               length={values.prompt.trim().length}
               max={agentMode ? undefined : promptMax}
@@ -986,10 +1265,6 @@ function ModeSwitch({ type, onChange }: { type: MediaType; onChange: (type: Medi
       ))}
     </div>
   );
-}
-
-function defaultLabel<T>(field: FieldSchema, format: (v: T) => string, fallback = "Default") {
-  return field.default !== undefined ? `Default · ${format(field.default as T)}` : fallback;
 }
 
 /* ───────────────────────── prompt ───────────────────────── */
@@ -1333,10 +1608,19 @@ function usePopover() {
   return { open, setOpen, ref };
 }
 
-function Popover({ children, className = "w-72" }: { children: ReactNode; className?: string }) {
+function Popover({
+  children,
+  className = "w-72",
+  placement = "up",
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Above the trigger (the docked composer) or below it. */
+  placement?: "up" | "down";
+}) {
   return (
     <div
-      className={`absolute bottom-full left-0 z-30 mb-2 flex max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border border-white/10 bg-[#232842]/95 p-3 text-slate-100 shadow-2xl backdrop-blur-xl ${className}`}
+      className={`absolute ${placement === "up" ? "bottom-full mb-2" : "top-full mt-2"} left-0 z-30 flex max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border border-white/10 bg-[#232842]/95 p-3 text-slate-100 shadow-2xl backdrop-blur-xl ${className}`}
     >
       {children}
     </div>
@@ -1396,6 +1680,118 @@ function VoicesPill({
               );
             })}
           </div>
+        </Popover>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Picks up to {@link MAX_COMPARE_MODELS} models of the main one's type that also generate the prompt,
+ * next to the main one, each as its own generation. Each row shows what that model
+ * would cost with the current setup.
+ */
+function ComparePicker({
+  model,
+  values,
+  ids,
+  onChange,
+  placement,
+}: {
+  model: RunwareModel;
+  values: ComposerValues;
+  ids: string[];
+  onChange: (ids: string[]) => void;
+  placement: "up" | "down";
+}) {
+  const { open, setOpen, ref } = usePopover();
+  const selected = ids.filter((id) => id !== model.value);
+  const full = selected.length >= MAX_COMPARE_MODELS;
+  // Only while open: it estimates every model of the type. The values can't change meanwhile
+  // (clicking back into the composer closes the list).
+  const costs = useMemo(
+    () =>
+      open
+        ? new Map(
+            modelsByOrganisation(model.type).flatMap(([, models]) =>
+              models.map((m) => [
+                m.value,
+                estimateCost(m, m.value === model.value ? values : compareValues(m, values, model)),
+              ]),
+            ),
+          )
+        : null,
+    [open, model, values],
+  );
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        title="Generate the same prompt with more models at once, to compare them"
+        className={`${pillBase} ${selected.length ? pillActive : pillIdle}`}
+      >
+        <CompareIcon className="size-4 text-indigo-300" />
+        {selected.length ? `+${selected.length} model${selected.length > 1 ? "s" : ""}` : "Compare"}
+      </button>
+      {open && (
+        <Popover className="w-80" placement={placement}>
+          <div className="text-xs">
+            <p className="font-medium">Compare models · up to {MAX_COMPARE_MODELS} more</p>
+            <p className="mt-0.5 text-slate-400">
+              Each model gets the prompt, the attachments it accepts and the nearest size, as its own generation.
+              Its other settings stay at their defaults.
+            </p>
+          </div>
+          <div className="scroll-inset -mx-1.5 flex max-h-72 flex-col overflow-y-auto" role="group" aria-label="Models to compare">
+            {modelsByOrganisation(model.type).flatMap(([organisation, models]) =>
+              models.map((m) => {
+                const main = m.value === model.value;
+                const on = main || selected.includes(m.value);
+                const total = costs?.get(m.value)?.total;
+                return (
+                  <button
+                    key={m.value}
+                    type="button"
+                    role="checkbox"
+                    aria-checked={on}
+                    disabled={main || (!on && full)}
+                    title={main ? "The main model" : !on && full ? `Up to ${MAX_COMPARE_MODELS} more models` : undefined}
+                    onClick={() => onChange(on ? selected.filter((id) => id !== m.value) : [...selected, m.value])}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-1.5 py-1.5 text-left transition hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:hover:bg-transparent [&:disabled:not([aria-checked=true])]:opacity-40"
+                  >
+                    <span
+                      className={`flex size-4 shrink-0 items-center justify-center rounded border transition ${
+                        on ? "border-indigo-400 bg-indigo-500" : "border-white/25"
+                      } ${main ? "opacity-50" : ""}`}
+                    >
+                      {on && <CheckIcon className="size-3 text-white" />}
+                    </span>
+                    <OrgLogo organisation={organisation} className="size-5 rounded" />
+                    <span className="min-w-0 flex-1 truncate text-sm">{m.name}</span>
+                    {main ? (
+                      <span className="shrink-0 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">Main</span>
+                    ) : (
+                      total !== undefined && (
+                        <span className="shrink-0 text-[11px] tabular-nums text-amber-300/80">{formatCost(total)}</span>
+                      )
+                    )}
+                  </button>
+                );
+              }),
+            )}
+          </div>
+          {selected.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onChange([])}
+              className="cursor-pointer self-start rounded-lg px-2 py-1 text-xs font-medium text-slate-300 transition hover:bg-white/[0.07] hover:text-white"
+            >
+              Clear
+            </button>
+          )}
         </Popover>
       )}
     </div>
@@ -2169,7 +2565,18 @@ function Field({
 }
 
 /** Live price next to Generate, with a hover/focus card explaining it. */
-function CostBadge({ cost, model, invalid }: { cost: CostEstimate; model: RunwareModel; invalid: boolean }) {
+function CostBadge({
+  cost,
+  model,
+  compared = false,
+  invalid,
+}: {
+  cost: CostEstimate;
+  model: RunwareModel;
+  /** The estimate adds up several models' (see {@link combineCosts}). */
+  compared?: boolean;
+  invalid: boolean;
+}) {
   const value = cost.total ?? cost.perSecond;
   const approx = cost.approximate || Array.isArray(value) ? "~" : "";
   const label = value === undefined ? "—" : `${approx}${formatCost(value)}${cost.total === undefined ? "/s" : ""}`;
@@ -2210,8 +2617,9 @@ function CostBadge({ cost, model, invalid }: { cost: CostEstimate; model: Runwar
           </ul>
         )}
         <p className="mt-2 border-t border-white/10 pt-2 text-[11px] text-slate-400">
-          Based on Runware&apos;s published rates for {model.name} (checked {model.pricing?.checked}). Runware
-          sets the final cost.
+          {compared
+            ? "Based on Runware's published rates for each model. Runware sets the final cost."
+            : `Based on Runware's published rates for ${model.name} (checked ${model.pricing?.checked}). Runware sets the final cost.`}
         </p>
       </div>
     </div>

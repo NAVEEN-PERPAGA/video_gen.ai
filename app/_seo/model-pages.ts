@@ -57,9 +57,12 @@ const H3_HIGHSPEED = "minimax:h3@highspeed";
 const H3_LITE = "minimax:h3@lite";
 const FLUX = "bfl:flux@3-video";
 const HAPPYHORSE = "alibaba:happyhorse@1.1";
+const HAPPYWAN = "alibaba:happywan@0";
+const HAPPYWAN_PRIME = "alibaba:happywan@prime";
 const GROK = "xai:grok-imagine@video-1.5";
 const GROK_LITE = "xai:grok-imagine@video-1.5-lite";
 const KLING = "klingai:kling-video@4.0";
+const KLING_FLASH = "klingai:kling-video@4.0-flash";
 
 /** "$0.10" for a model's rate at a tier, per second. */
 const rate = (id: string, tier: string) => usd(perSecond(id, tier));
@@ -70,18 +73,24 @@ const pricing = (id: string) => videoModel(id).pricing!;
 const fluxDraft = usd(pricing(FLUX).draft!.perSecond);
 const fluxVideoInput = usd(pricing(FLUX).videoInput!["720p"]);
 const h3Images = pricing(H3).perInputImage!;
-const h3VideoInput = usd(pricing(H3).inputVideoPerSecond!);
+// MiniMax H3 bills input video at one flat rate.
+const h3VideoInput = usd(pricing(H3).inputVideoPerSecond as number);
 const h3HighspeedImages = pricing(H3_HIGHSPEED).perInputImage!;
 const h3LiteImages = pricing(H3_LITE).perInputImage!;
 const grokImage = usd(pricing(GROK).perInputImage!.price);
 const grokLiteImage = usd(pricing(GROK_LITE).perInputImage!.price);
 const klingVideoInput = usd(pricing(KLING).videoInput!["1080p"]);
+const klingFlashVideoInput = usd(pricing(KLING_FLASH).videoInput!["720p"]);
+// HappyWan bills each second of input video again at the output's tier rate.
+const happywanVideoInput = usd((pricing(HAPPYWAN).inputVideoPerSecond as Record<string, number>)["720p"]);
+// HappyWan Prime bills input video at 60% of the output's tier rate.
+const happywanPrimeVideoInput = usd((pricing(HAPPYWAN_PRIME).inputVideoPerSecond as Record<string, number>)["720p"]);
 
 export const modelPages: ModelPage[] = [
   {
     id: SEEDANCE,
     slug: "seedance-2-5",
-    updated: "2026-11-27",
+    updated: "2026-12-08",
     name: "Seedance 2.5",
     maker: "ByteDance",
     title: "Seedance 2.5 AI Video Generator – Try It Online",
@@ -93,7 +102,7 @@ export const modelPages: ModelPage[] = [
       "Seedance 2.5 is ByteDance's high-end video model, and it's the one to reach for when a shot has to hold together. It makes continuous clips of up to 30 seconds in one go, keeps people and products looking the same from start to finish, and follows long, detailed prompts closely. It can also edit or extend footage you already have.",
     audio: true,
     strengths: [
-      "Clips of 4 to 30 seconds in a single generation, the longest in the studio.",
+      "Clips of 4 to 30 seconds in a single generation.",
       "Big reference sets: up to 30 images, 10 videos and 10 audio clips to pin down characters, products, style and sound.",
       "Close instruction following, including multi-part prompts and prompts in other languages.",
       "Edit mode changes part of a clip and leaves the rest of the shot alone. Extend mode carries a clip past its last frame.",
@@ -364,6 +373,129 @@ export const modelPages: ModelPage[] = [
       { slug: "minimax-h3-fast", why: "Quick 480p drafts at one flat price." },
     ],
     tools: ["/text-to-video", "/image-to-video", "/ai-video-editor"],
+  },
+  {
+    id: HAPPYWAN,
+    slug: "happywan",
+    updated: "2026-12-08",
+    name: "HappyWan",
+    maker: "Alibaba",
+    title: "HappyWan AI Video Generator – 45-Second Clips Online",
+    description:
+      "Use Alibaba's HappyWan online: 45-second clips in one pass, up to 50 reference images, edit and extend modes, and native sound. Specs, prices and tips.",
+    h1: "HappyWan: Alibaba's AI Video Model for 45-Second Scenes",
+    summary: "The longest single clips in the studio, up to 45 seconds, with huge reference sets, sound, and edit and extend modes.",
+    intro:
+      "HappyWan is Alibaba's newest all-in-one video model, and its headline is length: up to 45 seconds of continuous video from one generation, with sound. It takes the biggest reference sets in the studio, so a cast, a product and a soundtrack can all be pinned down before it starts, and it can edit or extend clips you already have. That makes it a natural fit for ads and episodic shorts that have to stay consistent for longer than a few seconds.",
+    audio: true,
+    strengths: [
+      "Clips of 2 to 45 seconds in a single generation, or let the model pick the length.",
+      "Up to 50 reference images, 10 reference videos and 10 audio clips, numbered in the prompt as Image 1, Video 1 and Audio 1.",
+      "First and last frame control for image-to-video.",
+      "Edit mode changes a clip in place and keeps its length. Extend mode carries it past its last frame.",
+      "Native audio, on by default, including dialogue and on-screen text in many languages.",
+      "480p, 720p and 1080p, in six shapes: 16:9, 9:16, 1:1, about 4:3, about 3:4 and about 21:9.",
+    ],
+    bestFor: [
+      { title: "Full-length ads", body: "A complete spot in one clip, with the product held steady by reference photos. See the [AI UGC video generator](/ai-ugc-video-generator)." },
+      { title: "Short drama episodes", body: "Recurring characters from reference images, with dialogue, across a longer scene." },
+      { title: "Editing real footage", body: "Change part of a shot and leave the rest alone, in the [AI video editor](/ai-video-editor)." },
+      { title: "Extending clips", body: "Keep a shot going in the [AI video extender](/ai-video-extender)." },
+    ],
+    limits: [
+      `Long clips add up: ${rate(HAPPYWAN, "1080p")} a second at 1080p makes a 45-second clip about ${clip(HAPPYWAN, "1080p", 45)}. Draft at 480p (${rate(HAPPYWAN, "480p")} a second) first.`,
+      `Input video is billed on top of the output, at the same rate per second (${happywanVideoInput} a second at 720p), so editing or extending a long clip costs more than it looks.`,
+      "Frame images can't be mixed with references or an input video, and an input video can't be mixed with reference videos.",
+      "When extending, the clip is the only input: no reference images or audio.",
+      "It tops out at 1080p. For 4K, use [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2) or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
+      `[HappyWan Prime](/models/happywan-prime) gives the same results faster, for more money (${rate(HAPPYWAN_PRIME, "720p")} vs ${rate(HAPPYWAN, "720p")} a second at 720p).`,
+    ],
+    prompt: {
+      text: "A 30-second ad: the runner from Image 1 laces up the shoes from Image 2 on a foggy pier at dawn, then sets off along the boardwalk as the sun breaks through. The camera tracks alongside, then rises for a wide shot of the coast. Waves, footsteps, and the music from Audio 1 building to the end.",
+      note: "Give each beat of a long clip its own sentence, in order. HappyWan matches Image 1, Image 2 and Audio 1 to your attachments in the order you added them.",
+    },
+    faqs: [
+      {
+        q: "How long can a HappyWan video be?",
+        a: "Up to 45 seconds in one generation, the longest in the studio. To go further, run the clip through Extend mode.",
+      },
+      {
+        q: "How much does HappyWan cost?",
+        a: `${rate(HAPPYWAN, "480p")} a second at 480p, ${rate(HAPPYWAN, "720p")} at 720p and ${rate(HAPPYWAN, "1080p")} at 1080p, so a 10-second 720p clip is about ${clip(HAPPYWAN, "720p", 10)}. When you edit or extend a video, each second of the input is billed at the same rate as well.`,
+      },
+      {
+        q: "Can HappyWan edit an existing video?",
+        a: "Yes. Attach the clip, choose Edit, and describe the change. The result keeps the clip's length. Choose Extend instead to add new footage after its last frame.",
+      },
+      {
+        q: "How is HappyWan different from Wan 3.0?",
+        a: `Both are Alibaba all-in-one models at the same per-second prices. HappyWan makes longer clips (up to 45 seconds against 30) and takes much bigger reference sets, while [Wan 3.0](/models/wan-3-0) can also read a document or a web page.`,
+      },
+    ],
+    alternatives: [
+      { slug: "happywan-prime", why: "Same model and quality, generated faster." },
+      { slug: "wan-3-0", why: "Same prices, shorter clips, and it can read a document or web page." },
+      { slug: "seedance-2-5", why: "Another long-clip model with precise edit and extend modes." },
+    ],
+    tools: ["/text-to-video", "/image-to-video", "/ai-video-editor", "/ai-video-extender", "/ai-ugc-video-generator"],
+  },
+  {
+    id: HAPPYWAN_PRIME,
+    slug: "happywan-prime",
+    updated: "2026-12-08",
+    name: "HappyWan Prime",
+    maker: "Alibaba",
+    title: "HappyWan Prime – Faster HappyWan AI Video Online",
+    description:
+      "HappyWan Prime is the faster version of Alibaba's HappyWan: 45-second clips, the same inputs and quality, shorter waits. Specs, prices and when it pays off.",
+    h1: "HappyWan Prime: The Same HappyWan, Generated Faster",
+    summary: "HappyWan's 45-second clips, references and edit modes on faster inference, for when waiting costs more than credits.",
+    intro:
+      "HappyWan Prime is the faster version of Alibaba's HappyWan. It takes exactly the same inputs and settings and makes the same clips, up to 45 seconds with sound, but on quicker inference. Long clips are where waiting hurts most, so if you're turning around a full-length ad or a drama episode against the clock, Prime is the one to run.",
+    audio: true,
+    strengths: [
+      "Everything HappyWan does: text, first and last frames, reference media, editing and extending.",
+      "Shorter waits for the same 45-second clips.",
+      "Up to 50 reference images, 10 reference videos and 10 audio clips.",
+      "Native audio, on by default, including dialogue and on-screen text in many languages.",
+      `Input video is billed at a lower share of the output rate than on HappyWan (${happywanPrimeVideoInput} a second at 720p), so long edits and extensions cost proportionally less.`,
+    ],
+    bestFor: [
+      { title: "Deadline ads", body: "Turn a full-length spot around while the client is still waiting on it." },
+      { title: "Episodic shorts", body: "Get through a run of long, dialogue-heavy scenes faster." },
+      { title: "Editing on the clock", body: "Revise real footage quickly in the [AI video editor](/ai-video-editor)." },
+      { title: "Anything HappyWan does", body: "The prompts and references you use with [HappyWan](/models/happywan) work the same here." },
+    ],
+    limits: [
+      "It costs more than HappyWan for identical output. If you aren't in a hurry, use HappyWan.",
+      `A 45-second 1080p clip comes to about ${clip(HAPPYWAN_PRIME, "1080p", 45)}, so draft at 480p (${rate(HAPPYWAN_PRIME, "480p")} a second) first.`,
+      "Frame images can't be mixed with references or an input video, and an input video can't be mixed with reference videos.",
+      "It tops out at 1080p.",
+    ],
+    prompt: {
+      text: "A 20-second scene: two flatmates argue in a cramped kitchen over a burnt pan of pasta, the one from Image 1 waving a spatula, the one from Image 2 laughing despite herself. Handheld camera, warm evening light, overlapping dialogue and a smoke alarm going off.",
+      note: "A good use of Prime's speed: run a few versions of the argument back to back and keep the best take.",
+    },
+    faqs: [
+      {
+        q: "Is HappyWan Prime better quality than HappyWan?",
+        a: "No. The quality and the inputs are the same. Prime is only faster, and costs more for it.",
+      },
+      {
+        q: "How much does HappyWan Prime cost?",
+        a: `${rate(HAPPYWAN_PRIME, "480p")} a second at 480p, ${rate(HAPPYWAN_PRIME, "720p")} at 720p and ${rate(HAPPYWAN_PRIME, "1080p")} at 1080p. A 10-second 720p clip comes to about ${clip(HAPPYWAN_PRIME, "720p", 10)}. Editing or extending a video adds ${happywanPrimeVideoInput} per second of the input at 720p.`,
+      },
+      {
+        q: "How long can a HappyWan Prime video be?",
+        a: "Up to 45 seconds in one generation, the same as HappyWan. Extend mode can keep a clip going after that.",
+      },
+    ],
+    alternatives: [
+      { slug: "happywan", why: "Identical results for less, if you can wait a little longer." },
+      { slug: "wan-3-0-prime", why: "Fast Wan, with document and web page inputs, up to 30 seconds." },
+      { slug: "seedance-2-5-flash", why: "Long clips and edit modes at a lower price." },
+    ],
+    tools: ["/text-to-video", "/image-to-video", "/ai-video-editor", "/ai-video-extender"],
   },
   {
     id: GEMINI,
@@ -1071,7 +1203,7 @@ export const modelPages: ModelPage[] = [
   {
     id: KLING,
     slug: "kling-video-4-0",
-    updated: "2026-11-27",
+    updated: "2026-12-08",
     name: "Kling VIDEO 4.0",
     maker: "Kling AI",
     title: "Kling VIDEO 4.0 AI Video Generator – 30s Clips Online",
@@ -1102,6 +1234,7 @@ export const modelPages: ModelPage[] = [
       "It tops out at 1080p. For 4K, use [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2) or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
       "With reference images, reference videos or an input video, a prompt is required. Only a first frame can run without one.",
       "Without any frame images or reference media, pick an exact size.",
+      `If 720p is enough, [Kling VIDEO 4.0 Flash](/models/kling-video-4-0-flash) costs less (${rate(KLING_FLASH, "720p")} vs ${rate(KLING, "720p")} a second), with clips up to 20 seconds and a first frame only.`,
     ],
     prompt: {
       text: "A lighthouse keeper climbs the spiral stairs with a lantern, the camera following close behind. At the top she steps out onto the gallery as a storm rolls in over the sea, waves crashing on the rocks below, wind and thunder.",
@@ -1126,11 +1259,70 @@ export const modelPages: ModelPage[] = [
       },
     ],
     alternatives: [
+      { slug: "kling-video-4-0-flash", why: "The same family at 720p, for less per second." },
       { slug: "seedance-2-5", why: "Another 30-second model, with bigger reference sets and extend mode." },
-      { slug: "wan-3-0", why: "Reference-driven work for less per second." },
       { slug: "flux-3-video", why: "Up to 10 frame images too, plus a cheap draft mode." },
     ],
     tools: ["/text-to-video", "/image-to-video", "/ai-ugc-video-generator"],
+  },
+  {
+    id: KLING_FLASH,
+    slug: "kling-video-4-0-flash",
+    updated: "2026-12-08",
+    name: "Kling VIDEO 4.0 Flash",
+    maker: "Kling AI",
+    title: "Kling VIDEO 4.0 Flash – 720p Kling AI Video Online",
+    description:
+      "Use Kling VIDEO 4.0 Flash online: 720p clips of 3 to 20 seconds from text, a first frame or references, plus video editing, for less than Kling 4.0.",
+    h1: "Kling VIDEO 4.0 Flash: Kling 4.0 at 720p, for Less",
+    summary: "The Kling 4.0 family at 720p: clips up to 20 seconds, references and video editing, at a lower price.",
+    intro:
+      "Kling VIDEO 4.0 Flash is the 720p member of Kling AI's 4.0 family. It keeps what makes Kling 4.0 useful day to day, reference images and videos to hold a look, prompt-based editing of footage you already have, and native sound, but stops at 720p and 20 seconds and costs noticeably less per second. It's the Kling to reach for on social clips, drafts and previews of longer productions.",
+    audio: true,
+    strengths: [
+      "Clips of 3 to 20 seconds in one generation (10 by default).",
+      "Up to 10 reference images and 5 reference videos to keep subjects, style and motion consistent.",
+      "A first-frame image to set the opening shot.",
+      "Prompt-based editing of an input video, with the option to keep that video's original sound instead of generating new audio.",
+      "720p in four shapes: 16:9, 9:16, 1:1 and a wide ~21:9.",
+    ],
+    bestFor: [
+      { title: "Social clips", body: "Vertical and square videos where 720p is all the platform shows." },
+      { title: "Previews and drafts", body: "Work out a shot cheaply before running it on [Kling VIDEO 4.0](/models/kling-video-4-0) at 1080p." },
+      { title: "Quick edits", body: "Change a clip from a prompt in the [AI video editor](/ai-video-editor), keeping its soundtrack if you want." },
+      { title: "Reference-driven series", body: "The same product or character across several short clips." },
+    ],
+    limits: [
+      "It's 720p only. For 1080p, use [Kling VIDEO 4.0](/models/kling-video-4-0).",
+      "Clips stop at 20 seconds, where Kling 4.0 goes to 30.",
+      "Only a first frame: no last frame or in-between keyframes (Kling 4.0 takes up to 10 frame images).",
+      `An input video or reference videos raise the rate, from ${rate(KLING_FLASH, "720p")} to ${klingFlashVideoInput} a second.`,
+      "Without a first frame or reference media, pick an exact size, and write a prompt: only a first frame on its own can run without one.",
+    ],
+    prompt: {
+      text: "A street food vendor flips a sizzling pancake high into the air at a night market, the camera low and close, neon signs blurring behind, the crowd cheering and oil hissing on the griddle.",
+      note: "Pick a vertical size for short-form platforms. Refer to attached media in the prompt as <<<image_1>>> or <<<video_1>>>, numbered in the order you add them.",
+    },
+    faqs: [
+      {
+        q: "What's the difference between Kling VIDEO 4.0 Flash and Kling VIDEO 4.0?",
+        a: "Flash is the lower-cost 720p version. It keeps references, video editing and sound, but tops out at 720p and 20 seconds and takes a first frame only. Kling 4.0 adds 1080p, clips up to 30 seconds and up to 10 keyframes.",
+      },
+      {
+        q: "How much does Kling VIDEO 4.0 Flash cost?",
+        a: `${rate(KLING_FLASH, "720p")} a second, so a 10-second clip is about ${clip(KLING_FLASH, "720p", 10)}. With an input video or reference videos it's ${klingFlashVideoInput} a second.`,
+      },
+      {
+        q: "Can Kling VIDEO 4.0 Flash keep the original audio when editing?",
+        a: "Yes. Turn on Preserve audio and the edited clip keeps the sound of the input video (or of the first reference video) instead of getting new audio.",
+      },
+    ],
+    alternatives: [
+      { slug: "kling-video-4-0", why: "1080p, clips up to 30 seconds and up to 10 keyframes." },
+      { slug: "seedance-2-5-flash", why: "Another 720p option, with clips up to 30 seconds and extend mode." },
+      { slug: "minimax-h3-lite", why: "Cheaper still, for 480p and 768p clips." },
+    ],
+    tools: ["/text-to-video", "/image-to-video", "/ai-video-editor"],
   },
 ];
 

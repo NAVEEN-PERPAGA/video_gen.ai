@@ -27,13 +27,28 @@ const SKIP = new Set([
  * videoInput     rates instead of perSecond when inputs.video is sent (edit/extend)
  * draft          rates when settings.draft is on
  * perInputImage  surcharge per input image (after `free` images) of `kinds`
- * inputVideoPerSecond  extra per second of uploaded video (length unknown up front)
+ * inputVideoPerSecond  extra per second of uploaded video (length unknown up front);
+ *                a number, or tier -> rate when it follows the output's tier
+ * checked        date these prices were checked, when newer than CHECKED
  * promo          temporary discount, applied until `until` (inclusive)
  * approximate    token-billed models: rates derived from Runware's examples
  */
 const CHECKED = "2026-09-24";
 const PRICING = {
   "alibaba-happyhorse-1-1": { perSecond: { "720p": 0.14, "1080p": 0.18 } },
+  // Published flat per-second rates; each second of input video is billed
+  // again at the output's tier rate.
+  "alibaba-happywan": {
+    perSecond: { "480p": 0.05, "720p": 0.1, "1080p": 0.2 },
+    inputVideoPerSecond: { "480p": 0.05, "720p": 0.1, "1080p": 0.2 },
+    checked: "2026-12-08",
+  },
+  // The faster HappyWan: input video is billed at 60% of the output's tier rate.
+  "alibaba-happywan-prime": {
+    perSecond: { "480p": 0.068, "720p": 0.14, "1080p": 0.28 },
+    inputVideoPerSecond: { "480p": 0.0408, "720p": 0.084, "1080p": 0.168 },
+    checked: "2026-12-08",
+  },
   "alibaba-wan3-0": { perSecond: { "480p": 0.05, "720p": 0.1, "1080p": 0.2 } },
   "alibaba-wan3-0-prime": { perSecond: { "480p": 0.068, "720p": 0.14, "1080p": 0.28 } },
   "bfl-flux-3-video": {
@@ -67,6 +82,13 @@ const PRICING = {
     // Reference videos are billed at the video-input rate too (see the reference-to-video example).
     videoInput: { "720p": 0.188, "1080p": 0.282 },
     videoInputKinds: ["video", "referenceVideos"],
+  },
+  // 720p only. The reference-to-video example comes to the video-input rate, so reference videos count too.
+  "klingai-video-4-0-flash": {
+    perSecond: { "720p": 0.094 },
+    videoInput: { "720p": 0.126 },
+    videoInputKinds: ["video", "referenceVideos"],
+    checked: "2026-12-08",
   },
   "lightricks-ltx-2-3-fast": { perSecond: { "720p": 0.03, "1080p": 0.06, "2K": 0.12 } },
   "lightricks-ltx-2-5-fast": { perSecond: { "720p": 0.09, "1080p": 0.13, "2K": 0.19, "4K": 0.3 } },
@@ -103,6 +125,21 @@ const PRICING = {
   },
 };
 
+// HappyWan and HappyWan Prime take identical requests.
+const HAPPYWAN_RULES = [
+  PAIR,
+  "Frame images can't be combined with reference images, reference videos, reference audios or an input video.",
+  "An input video can't be combined with reference videos.",
+  RES_XOR,
+  "With an input video, don't pick an exact size.",
+  "The reference operation can't take an input video.",
+  "When extending a video, reference images and reference audios can't be used.",
+  "Edit/extend operations need an input video.",
+  "The reference operation needs reference images, videos or audios.",
+  "When editing a video, duration must be Auto.",
+  PRESET,
+];
+
 // One entry per `allOf` condition, in the same order, so a failed condition
 // can be reported with its sentence (see lib/runware/request.ts).
 const RULES = {
@@ -115,6 +152,8 @@ const RULES = {
     "A resolution preset needs a frame or reference image to match.",
     "Enter a prompt, or add a first frame.",
   ],
+  "alibaba-happywan": HAPPYWAN_RULES,
+  "alibaba-happywan-prime": HAPPYWAN_RULES,
   "alibaba-wan3-0": [
     PAIR,
     "Without frame images, reference images or reference videos, pick an exact size.",
@@ -192,6 +231,16 @@ const RULES = {
     "A resolution preset needs a frame image, reference image, reference video, element or input video to match.",
     "Enter a prompt, or add a first frame.",
     "With reference images, reference videos, elements or an input video, a prompt is required.",
+  ],
+  "klingai-video-4-0-flash": [
+    PAIR,
+    "Without a first frame, reference images, reference videos, elements or an input video, pick an exact size.",
+    "Keeping the input video's audio can't be combined with element voices.",
+    PRESET,
+    "Enter a prompt, or add a first frame.",
+    "With reference images, reference videos, elements or an input video, a prompt is required.",
+    "With an exact size, a prompt is required.",
+    "Keeping the input audio needs an input video or a reference video.",
   ],
   "lightricks-ltx-2-3-fast": [PAIR],
   "lightricks-ltx-2-5-fast": [
@@ -280,10 +329,25 @@ const FIELD_ORDER = [
 // outputs.videoId, which we don't store; edits go through inputs.video instead.
 const OMIT_INPUTS = {
   "klingai-video-4-0": ["elements"],
+  "klingai-video-4-0-flash": ["elements"],
   "google-gemini-omni-flash-1-2": ["videoId"],
+};
+
+/**
+ * Marks a switch setting as off unless sent, for one whose mere presence (even
+ * `false`) triggers a rule: the request then leaves it out when it's off (see
+ * buildTask in lib/runware/request.ts). Kling 4.0 Flash's preserveAudio needs an
+ * input video whenever it's sent.
+ */
+const offByDefault = (key) => (task) => {
+  task.properties.settings.properties[key].default = false;
+};
+
+const ADJUST = {
+  "klingai-video-4-0-flash": offByDefault("preserveAudio"),
 };
 
 generate({
   src: SRC, out: OUT, type: "video", skip: SKIP, pricing: PRICING, checked: CHECKED, rules: RULES,
-  fieldOrder: FIELD_ORDER, omitInputs: OMIT_INPUTS,
+  fieldOrder: FIELD_ORDER, omitInputs: OMIT_INPUTS, adjust: ADJUST,
 });

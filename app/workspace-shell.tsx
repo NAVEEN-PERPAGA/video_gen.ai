@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { getAvailableCredits } from "@/app/billing/actions";
 import { CreditsBadge } from "@/app/credits-badge";
@@ -7,9 +8,13 @@ import type { ComposerPreset } from "@/app/generate/video-composer";
 import { GoogleSignInButton } from "@/app/google-sign-in-button";
 import { SiteLogo } from "@/app/site-logo";
 import { UserMenu } from "@/app/user-menu";
-import { DeleteWorkspaceButton } from "@/app/workspaces/delete-workspace-button";
-import { NewWorkspaceButton } from "@/app/workspaces/new-workspace-button";
-import { RenameWorkspaceButton } from "@/app/workspaces/rename-workspace-button";
+import {
+  SIDEBAR_COLLAPSED_COOKIE,
+  SidebarProvider,
+  SidebarToggle,
+  type WorkspaceRole,
+  WorkspaceSidebar,
+} from "@/app/workspace-sidebar";
 import { apiFetchAll } from "@/lib/api";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,8 +27,6 @@ const SITE_NAV = [
   { href: "/blog", label: "Guides" },
 ];
 
-type WorkspaceRole ="owner" | "admin" | "member";
-
 interface Workspace {
   id: number;
   name: string;
@@ -32,8 +35,8 @@ interface Workspace {
 }
 
 /**
- * The studio (/generate): header with the workspace strip, the selected
- * workspace's generations with the composer (no site footer). `path` is the
+ * The studio (/generate): header, the sidebar of workspaces (signed in), the
+ * selected workspace's generations with the composer (no site footer). `path` is the
  * page's own URL and `query` the parameters to come back to after signing in
  * (e.g. the tool preset). Switching workspaces drops them, so the composer
  * opens with that workspace's own setup.
@@ -69,58 +72,27 @@ export async function WorkspaceShell({
       apiError = err instanceof Error ? err.message : String(err);
     }
   }
-  // Newest first, so a just-created workspace sits right next to the + button.
+  // Newest first, so a just-created workspace sits right under the + button.
   workspaces.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id);
 
-  // Videos are generated in the workspace picked in the header (?workspace=<id>), else the first one.
-  const { workspace } = await searchParams;
+  // Videos are generated in the workspace picked in the sidebar (?workspace=<id>), else the first one.
+  // ?open=<id>: a generation to open in the viewer (the sidebar links other workspaces' generations so).
+  const { workspace, open } = await searchParams;
   const active = workspaces.find((ws) => String(ws.id) === workspace) ?? workspaces[0];
+  // Signed in with workspaces loaded (even none yet: the sidebar is where they're created).
+  const sidebar = signedIn && !apiError;
+  const sidebarCollapsed = (await cookies()).get(SIDEBAR_COLLAPSED_COOKIE)?.value === "1";
   const [generations, composerSetup] = active
     ? await Promise.all([listGenerations(active.id), getComposerSetup(active.id)])
     : [null, null];
 
   return (
-    <>
+    <SidebarProvider enabled={sidebar} initialCollapsed={sidebarCollapsed}>
       <header className="sticky top-0 z-10 bg-background">
-        <div className="flex h-14 items-center gap-4 px-4">
+        <div className="flex h-11 items-center gap-3 px-4">
+          {sidebar && <SidebarToggle />}
           <SiteLogo className="text-sm font-semibold tracking-tight" />
-          {/* min-w-0 lets the workspace strip shrink and scroll instead of pushing the avatar off-screen. */}
-          <nav aria-label="Workspaces" className="flex min-w-0 flex-1 items-center gap-2">
-            {signedIn && <NewWorkspaceButton />}
-            <ul className="flex min-w-0 items-center gap-2 overflow-x-auto">
-              {workspaces.map((ws) => (
-                <li key={ws.id} className="shrink-0">
-                  <Link
-                    href={{ pathname: path, query: { workspace: ws.id } }}
-                    aria-current={ws.id === active?.id ? "page" : undefined}
-                    className={`flex h-9 max-w-48 items-center gap-2 rounded-md px-3 text-sm transition ${
-                      ws.id === active?.id
-                        ? "bg-indigo-600 font-semibold text-white dark:bg-indigo-500"
-                        : "bg-black/[0.04] font-medium text-zinc-600 hover:bg-black/[0.08] hover:text-foreground dark:bg-white/[0.06] dark:text-zinc-400 dark:hover:bg-white/[0.1]"
-                    }`}
-                  >
-                    {/* Filled dot for the selected workspace, hollow for the rest, so the selection doesn't rely on colour alone. */}
-                    <span
-                      aria-hidden="true"
-                      className={`size-1.5 shrink-0 rounded-full ${
-                        ws.id === active?.id ? "bg-white" : "border border-current opacity-60"
-                      }`}
-                    />
-                    <span className="truncate">{ws.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {/* Renaming is limited to owners and admins (the API enforces it too). */}
-            {active && active.role !== "member" && (
-              <RenameWorkspaceButton key={`rename-${active.id}`} workspaceId={active.id} name={active.name} />
-            )}
-            {/* Only the owner can delete (the API enforces it too). */}
-            {active?.role === "owner" && (
-              <DeleteWorkspaceButton key={`delete-${active.id}`} workspaceId={active.id} name={active.name} />
-            )}
-          </nav>
-
+          <div className="flex-1" />
           {/* Signed out, the header links the main pages instead of workspaces. */}
           {!signedIn && (
             <nav aria-label="Site" className="hidden items-center gap-1 sm:flex">
@@ -129,7 +101,7 @@ export async function WorkspaceShell({
                   key={l.href}
                   href={l.href}
                   aria-current={l.href === path ? "page" : undefined}
-                  className="flex h-9 items-center rounded-md px-3 text-sm font-medium text-zinc-600 transition hover:text-foreground aria-[current=page]:text-foreground dark:text-zinc-400"
+                  className="flex h-8 items-center rounded-md px-3 text-sm font-medium text-zinc-600 transition hover:text-foreground aria-[current=page]:text-foreground dark:text-zinc-400"
                 >
                   {l.label}
                 </Link>
@@ -141,7 +113,7 @@ export async function WorkspaceShell({
             <>
               <Link
                 href={active ? { pathname: "/edit", query: { workspace: active.id } } : "/edit"}
-                className="hidden h-9 shrink-0 items-center rounded-md px-3 text-sm font-medium text-zinc-600 transition hover:bg-black/[0.04] hover:text-foreground sm:flex dark:text-zinc-400 dark:hover:bg-white/[0.06]"
+                className="hidden h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium text-zinc-600 transition hover:bg-black/[0.04] hover:text-foreground sm:flex dark:text-zinc-400 dark:hover:bg-white/[0.06]"
               >
                 Editor
               </Link>
@@ -154,35 +126,47 @@ export async function WorkspaceShell({
         </div>
       </header>
 
+      {sidebar && (
+        <WorkspaceSidebar
+          workspaces={workspaces.map(({ id, name, role }) => ({ id, name, role }))}
+          activeId={active?.id ?? null}
+          path={path}
+        />
+      )}
+
       {/*
         No site footer here. The composer is pinned to the bottom of the window, so pb-80 leaves room for it.
         Nearly full width, so the gallery fits more cards in a row; capped only on very wide screens.
       */}
-      <main className="mx-auto flex w-full max-w-[1920px] flex-1 flex-col gap-8 px-3 pt-12 pb-80 sm:px-4">
-        <h1 className="sr-only">Studio</h1>
-        {!signedIn ? null : apiError ? (
-          <p className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300">
-            Could not load your workspaces: {apiError}
-          </p>
-        ) : (
-          workspaces.length === 0 && (
-            <p className="rounded-lg border border-dashed border-black/15 p-10 text-center text-sm text-zinc-600 dark:border-white/20 dark:text-zinc-400">
-              You don&apos;t belong to any workspaces yet. Create one with the{" "}
-              <span className="font-medium">+</span> button in the header.
+      {/* Beside the sidebar from md up (--sidebar-w is set by SidebarProvider). */}
+      <div className="flex flex-1 flex-col pl-[var(--sidebar-w,0px)] transition-[padding] duration-200">
+        <main className="mx-auto flex w-full max-w-[1920px] flex-1 flex-col gap-8 px-3 pt-4 pb-80 sm:px-4">
+          <h1 className="sr-only">Studio</h1>
+          {!signedIn ? null : apiError ? (
+            <p className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300">
+              Could not load your workspaces: {apiError}
             </p>
-          )
-        )}
+          ) : (
+            workspaces.length === 0 && (
+              <p className="rounded-lg border border-dashed border-black/15 p-10 text-center text-sm text-zinc-600 dark:border-white/20 dark:text-zinc-400">
+                You don&apos;t belong to any workspaces yet. Create one with the{" "}
+                <span className="font-medium">+</span> button in the workspaces sidebar.
+              </p>
+            )
+          )}
 
-        {/* Keyed so switching workspaces starts from that workspace's first page. */}
-        <Studio
-          key={active?.id ?? "none"}
-          workspaceId={active?.id ?? null}
-          initial={generations}
-          signedIn={signedIn}
-          preset={preset}
-          setup={composerSetup}
-        />
-      </main>
-    </>
+          {/* Keyed so switching workspaces starts from that workspace's first page. */}
+          <Studio
+            key={active?.id ?? "none"}
+            workspaceId={active?.id ?? null}
+            initial={generations}
+            signedIn={signedIn}
+            preset={preset}
+            setup={composerSetup}
+            openGenerationId={typeof open === "string" && /^\d+$/.test(open) ? Number(open) : null}
+          />
+        </main>
+      </div>
+    </SidebarProvider>
   );
 }

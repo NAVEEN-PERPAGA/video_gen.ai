@@ -4,8 +4,10 @@ import { type AssetItem, autoAdjust, type ComposerValues, initialValues } from "
 /**
  * Video extension: continuing a clip past its last frame. Runware has no
  * separate extend task; these models extend through `inputs.video`:
- *  - Seedance 2.5 and 2.5 Flash with `settings.operation: "extend"` (without
- *    it, the prompt decides between editing and extending).
+ *  - Seedance 2.5, 2.5 Flash, HappyWan and HappyWan Prime with `settings.operation: "extend"`
+ *    (without it, the prompt decides between editing and extending). HappyWan's
+ *    third operation, "reference", is implied by its reference inputs, so the
+ *    Edit / Extend switch replaces its operation picker too.
  *  - Gemini Omni Flash 1.2 with a `duration` (3–10 s of new footage; it
  *    takes source clips of 1–27 s); without one, the same request edits the
  *    clip instead.
@@ -14,13 +16,19 @@ import { type AssetItem, autoAdjust, type ComposerValues, initialValues } from "
  */
 /** The default extend model, used when the chosen model can't extend. */
 export const SEEDANCE_EXTEND = "bytedance:seedance@2.5";
-export const SEEDANCE_EXTEND_IDS = [SEEDANCE_EXTEND, "bytedance:seedance@2.5-flash"];
+/** Models with an edit/extend `settings.operation`, which behave alike here. */
+export const OPERATION_EXTEND_IDS = [
+  SEEDANCE_EXTEND,
+  "bytedance:seedance@2.5-flash",
+  "alibaba:happywan@0",
+  "alibaba:happywan@prime",
+];
 export const GEMINI_EXTEND_IDS = ["google:gemini@omni-flash-1.2"];
-export const EXTEND_MODEL_IDS = [...SEEDANCE_EXTEND_IDS, ...GEMINI_EXTEND_IDS];
+export const EXTEND_MODEL_IDS = [...OPERATION_EXTEND_IDS, ...GEMINI_EXTEND_IDS];
 
-/** Whether `modelId` is a Seedance model with an edit/extend `settings.operation`. */
-function isSeedanceExtend(modelId: string) {
-  return SEEDANCE_EXTEND_IDS.includes(modelId);
+/** Whether `modelId` is a model with an edit/extend `settings.operation`. */
+function isOperationExtend(modelId: string) {
+  return OPERATION_EXTEND_IDS.includes(modelId);
 }
 
 /** Whether `modelId` is a Gemini model that extends when given a duration. */
@@ -41,7 +49,7 @@ function hasVideo(v: ComposerValues) {
 /** Whether these values extend the input video (rather than edit it). */
 export function isExtending(model: RunwareModel, v: ComposerValues) {
   if (!hasVideo(v)) return false;
-  if (isSeedanceExtend(model.value)) return v.settings.operation === "extend";
+  if (isOperationExtend(model.value)) return v.settings.operation === "extend";
   if (isGeminiExtend(model.value)) return v.duration !== undefined;
   return false;
 }
@@ -55,13 +63,13 @@ function extendValues(model: RunwareModel, v: ComposerValues): ComposerValues {
     // A preset that follows the clip's aspect; exact sizes are rejected with an input video.
     size: v.size.startsWith("res:") ? v.size : "res:720p",
     duration: typeof v.duration === "number" ? v.duration : EXTEND_SECONDS,
-    settings: isSeedanceExtend(model.value) ? { ...v.settings, operation: "extend" } : v.settings,
+    settings: isOperationExtend(model.value) ? { ...v.settings, operation: "extend" } : v.settings,
   };
 }
 
 function editValues(model: RunwareModel, v: ComposerValues): ComposerValues {
-  // Seedance edits keep the clip's length; Gemini edits when no duration is sent.
-  if (isSeedanceExtend(model.value)) return { ...v, duration: "auto", settings: { ...v.settings, operation: "edit" } };
+  // Seedance and HappyWan edits keep the clip's length; Gemini edits when no duration is sent.
+  if (isOperationExtend(model.value)) return { ...v, duration: "auto", settings: { ...v.settings, operation: "edit" } };
   if (isGeminiExtend(model.value)) return { ...v, duration: undefined };
   return v;
 }
@@ -91,7 +99,7 @@ export function fitOperation(model: RunwareModel, prev: ComposerValues, next: Co
   if (!canExtend(model) || hasVideo(prev) === hasVideo(next)) return next;
   if (hasVideo(next)) return next.settings.operation === "extend" ? extendValues(model, next) : editValues(model, next);
   const initial = initialValues(model);
-  if (isSeedanceExtend(model.value)) {
+  if (isOperationExtend(model.value)) {
     return {
       ...next,
       settings: { ...next.settings, operation: undefined },

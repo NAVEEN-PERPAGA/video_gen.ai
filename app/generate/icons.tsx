@@ -127,6 +127,13 @@ export const LayersIcon = (p: P) => (
     <path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5" />
   </Icon>
 );
+/** Side-by-side panels: generating with several models to compare them. */
+export const CompareIcon = (p: P) => (
+  <Icon {...p}>
+    <rect x="3.5" y="5" width="7" height="14" rx="1.5" />
+    <rect x="13.5" y="5" width="7" height="14" rx="1.5" />
+  </Icon>
+);
 export const SlidersIcon = (p: P) => (
   <Icon {...p}>
     <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />

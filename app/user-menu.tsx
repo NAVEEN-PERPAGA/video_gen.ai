@@ -35,10 +35,10 @@ export function UserMenu({ email, displayName, avatarUrl }: UserMenuProps) {
             src={avatarUrl}
             alt=""
             referrerPolicy="no-referrer"
-            className="size-9 rounded-full border border-black/10 object-cover dark:border-white/15"
+            className="size-8 rounded-full border border-black/10 object-cover dark:border-white/15"
           />
         ) : (
-          <span className="flex size-9 items-center justify-center rounded-full bg-zinc-200 text-sm font-medium uppercase text-zinc-700 dark:bg-white/10 dark:text-zinc-300">
+          <span className="flex size-8 items-center justify-center rounded-full bg-zinc-200 text-sm font-medium uppercase text-zinc-700 dark:bg-white/10 dark:text-zinc-300">
             {label[0]}
           </span>
         )}

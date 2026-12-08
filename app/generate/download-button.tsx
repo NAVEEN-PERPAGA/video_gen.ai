@@ -46,11 +46,13 @@ async function download(
  * While the file streams in, a ring around it fills with the progress (a spinner when
  * the size is unknown) and it stays visible; a failure shows briefly.
  * `className` places it and must set a position (e.g. `absolute right-12 bottom-2`, or `relative`) for the ring.
+ * `size` is its size class (the ring scales with it); smaller cards pass `size-7`.
  */
 export function DownloadButton({
   href,
   fallbackName,
   noun,
+  size = "size-8",
   className = "",
 }: {
   href: string;
@@ -58,6 +60,8 @@ export function DownloadButton({
   fallbackName: string;
   /** "video" or "image", for the labels. */
   noun: string;
+  /** Tailwind size class, e.g. "size-7". */
+  size?: string;
   className?: string;
 }) {
   const [state, setState] = useState<DownloadState>(null);
@@ -100,7 +104,7 @@ export function DownloadButton({
             : `Download ${noun}`
       }
       title={busy ? "Downloading…" : state === "failed" ? "Download failed. Try again." : "Download"}
-      className={`flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-white backdrop-blur transition duration-200 outline-none group-hover/card:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-wait ${
+      className={`flex ${size} shrink-0 cursor-pointer items-center justify-center rounded-full text-white backdrop-blur transition duration-200 outline-none group-hover/card:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-wait ${
         state === "failed" ? "bg-red-600 opacity-100" : busy ? "bg-black/70 opacity-100" : "bg-black/60 opacity-0 hover:bg-black/80"
       } ${className}`}
     >

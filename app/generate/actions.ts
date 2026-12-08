@@ -105,6 +105,24 @@ export async function generate(
   }
 }
 
+/** Most models one `generateMany` call starts (the composer's main model plus 3 to compare). */
+const MAX_RUNS = 4;
+
+/**
+ * Starts one generation per run, all at once: the same prompt on several
+ * models, to compare them. Each run is its own generation (and holds its own
+ * credits), so some can start while others fail. The answers come back in
+ * the runs' order. A single Server Action, because the browser runs Server
+ * Actions one after another: separate `generate` calls would queue up.
+ */
+export async function generateMany(
+  workspaceId: number,
+  runs: { modelId: string; values: ComposerValues }[],
+): Promise<GenerateState[]> {
+  if (runs.length === 0 || runs.length > MAX_RUNS) return [{ errors: [`Pick 1 to ${MAX_RUNS} models.`] }];
+  return Promise.all(runs.map((run) => generate(workspaceId, run.modelId, run.values)));
+}
+
 export type GenerationsPage =
   | { generations: Generation[]; nextCursor: number | null; error?: undefined }
   | { error: string };

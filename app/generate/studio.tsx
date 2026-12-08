@@ -12,6 +12,7 @@ import {
   getGeneration,
   listGenerations,
 } from "@/app/generate/actions";
+import { type CardRun, type ComposerPreview, ComposerPreviewCards } from "@/app/generate/composer-preview";
 import { CopyButton } from "@/app/generate/copy-button";
 import { DownloadButton } from "@/app/generate/download-button";
 import {
@@ -25,6 +26,7 @@ import {
   XIcon,
 } from "@/app/generate/icons";
 import {
+  type BatchRun,
   type ComposerHandle,
   type ComposerPreset,
   POLL_INTERVAL_MS,
@@ -36,11 +38,13 @@ import { aspectFor, probeMedia } from "@/lib/editor/media";
 import { emptyTimeline } from "@/lib/editor/timeline";
 import { isGeminiExtend } from "@/lib/runware/extend";
 import { getModel } from "@/lib/runware/models";
+import { onLoadMoreGenerations, onOpenGeneration, publishGenerations } from "@/lib/studio-events";
 
 /**
  * The selected workspace's generations plus the composer that adds to them.
  * `initial` is the first page, loaded on the server; null when there is no
  * workspace. Render with `key={workspaceId}` so switching workspaces resets it.
+ * `openGenerationId` (the page's ?open=) opens that generation in the viewer on arrival.
  */
 export function Studio({
   workspaceId,
@@ -48,6 +52,7 @@ export function Studio({
   signedIn,
   preset,
   setup,
+  openGenerationId,
 }: {
   workspaceId: number | null;
   initial: GenerationsPage | null;
@@ -56,6 +61,7 @@ export function Studio({
   preset?: ComposerPreset;
   /** The composer as the user left it in this workspace. */
   setup?: ComposerSetup | null;
+  openGenerationId?: number | null;
 }) {
   const firstPage = initial && initial.error === undefined ? initial : null;
   const [generations, setGenerations] = useState<Generation[]>(firstPage?.generations ?? []);
@@ -73,6 +79,63 @@ export function Studio({
   /** A generation being opened in the video editor. */
   const [openingInEditor, setOpeningInEditor] = useState(false);
   const composerRef = useRef<ComposerHandle>(null);
+  /** What the composer is set to, for the preview card. Null until the composer reports it. */
+  const [preview, setPreview] = useState<ComposerPreview | null>(null);
+  /**
+   * The last send, which the preview cards stand in for: its runs, when it went
+   * out (ms), and the preview as it was then. Once every run has settled, a
+   * change to the composer's setup puts the cards back.
+   */
+  const [batch, setBatch] = useState<{ runs: BatchRun[]; since: number; previewKey: string } | null>(null);
+
+  function onBatch(runs: BatchRun[]) {
+    const starting = runs.every((r) => r.generationId === undefined && r.error === undefined);
+    setBatch((current) =>
+      starting
+        ? { runs, since: Date.now(), previewKey: JSON.stringify(preview) }
+        : current && { ...current, runs },
+    );
+  }
+
+  /** Each card's run, by model id, from the last send and the generations as last polled. */
+  const cardRuns: Record<string, CardRun> = {};
+  if (batch) {
+    let settled = true;
+    for (const run of batch.runs) {
+      if (run.error !== undefined) {
+        cardRuns[run.modelId] = { state: "failed", error: run.error };
+        continue;
+      }
+      if (run.generationId === undefined) {
+        settled = false;
+        cardRuns[run.modelId] = { state: "starting", since: batch.since };
+        continue;
+      }
+      // Deleted meanwhile: the card goes back to normal.
+      const generation = generations.find((g) => g.id === run.generationId);
+      if (!generation) continue;
+      const urls = outputsOf(generation);
+      if (generation.status === "processing") {
+        settled = false;
+        cardRuns[run.modelId] = { state: "generating", since: batch.since };
+      } else if (urls.length > 0) {
+        cardRuns[run.modelId] = { state: "done", media: generation.mediaType, urls };
+      } else {
+        cardRuns[run.modelId] = { state: "failed", error: generation.error ?? "Generation failed" };
+      }
+    }
+    // All done and the user has moved on (another model, a setting): the results
+    // were temporary, and the gallery and sidebar still have them.
+    if (settled && JSON.stringify(preview) !== batch.previewKey) {
+      for (const id of Object.keys(cardRuns)) delete cardRuns[id];
+      setBatch(null);
+    }
+  }
+
+  /** Puts one card back to its settings. */
+  function dismissRun(modelId: string) {
+    setBatch((current) => current && { ...current, runs: current.runs.filter((r) => r.modelId !== modelId) });
+  }
 
   /** Closes the viewer and loads this output into the composer as the clip to extend. */
   function extend(generation: Generation, index: number) {
@@ -86,6 +149,55 @@ export function Studio({
       name: promptOf(generation)?.slice(0, 40) || `Generation ${generation.id}`,
     });
   }
+
+  /** The list as last rendered, for showGeneration (below), which outlives renders. */
+  const generationsRef = useRef(generations);
+  /**
+   * Opens a generation of this workspace in the viewer (the sidebar's lists link here).
+   * One not loaded yet (past the pages shown) is fetched and slotted in by id, which
+   * is the gallery's newest-first order.
+   */
+  const showGeneration = useCallback(
+    async (id: number) => {
+      if (workspaceId === null) return;
+      if (!generationsRef.current.some((g) => g.id === id)) {
+        const result = await getGeneration(workspaceId, id);
+        const generation = result?.generation;
+        if (!generation) {
+          setError(result?.errors?.join(" ") ?? "Could not open the generation.");
+          return;
+        }
+        setGenerations((list) =>
+          list.some((g) => g.id === id) ? list : [...list, generation].sort((a, b) => b.id - a.id),
+        );
+      }
+      setOpenOutput(0);
+      setOpenId(id);
+    },
+    [workspaceId],
+  );
+  useEffect(() => {
+    generationsRef.current = generations;
+    // The sidebar's list for this workspace follows the gallery.
+    if (workspaceId !== null) publishGenerations({ workspaceId, generations, hasMore: nextCursor !== null });
+  }, [generations, workspaceId, nextCursor]);
+
+  useEffect(
+    () => onOpenGeneration((request) => request.workspaceId === workspaceId && showGeneration(request.generationId)),
+    [workspaceId, showGeneration],
+  );
+
+  // ?open=<id>: a sidebar link from another workspace. Open it once, then drop the
+  // parameter (without a navigation) so a reload doesn't reopen it.
+  const openedFromUrl = useRef(false);
+  useEffect(() => {
+    if (openedFromUrl.current || !openGenerationId) return;
+    openedFromUrl.current = true;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("open");
+    window.history.replaceState(null, "", url);
+    void showGeneration(openGenerationId);
+  }, [openGenerationId, showGeneration]);
 
   /** Adds a new generation at the top, or updates one already listed. */
   const upsert = useCallback((generation: Generation) => {
@@ -176,7 +288,7 @@ export function Studio({
     }
   }
 
-  function loadMore() {
+  const loadMore = useCallback(() => {
     if (workspaceId === null || nextCursor === null) return;
     startLoadingMore(async () => {
       const page = await listGenerations(workspaceId, nextCursor);
@@ -188,22 +300,28 @@ export function Studio({
       setGenerations((list) => [...list, ...page.generations.filter((g) => !list.some((l) => l.id === g.id))]);
       setNextCursor(page.nextCursor);
     });
-  }
+  }, [workspaceId, nextCursor]);
+
+  // The sidebar's "Show more" for this workspace, past what's loaded.
+  useEffect(
+    () => onLoadMoreGenerations((request) => request.workspaceId === workspaceId && !loadingMore && loadMore()),
+    [workspaceId, loadingMore, loadMore],
+  );
 
   return (
     <>
       {workspaceId !== null && (
-        // At least the viewport below the header (h-14) and main's pt-12, so the page's article starts below the fold.
-        <section aria-labelledby="generations-heading" className="flex min-h-[calc(100dvh-6.5rem)] flex-col gap-4">
+        // At least the viewport below the header (h-11) and main's pt-4, so the page's article starts below the fold.
+        <section aria-labelledby="generations-heading" className="flex min-h-[calc(100dvh-3.75rem)] flex-col gap-4">
           {/* h2: every page that shows the studio has its own h1. Screen-reader only. */}
           <h2 id="generations-heading" className="sr-only">
             Generations
           </h2>
 
-          {generations.length > 0 ? (
+          {!SHOW_GALLERY ? null : generations.length > 0 ? (
             // Justified rows: the cards in a row share one height (about --row-h) and each
             // is as wide as its media's aspect ratio needs, so portrait cards stay short.
-            <ul className="flex flex-wrap gap-3 [--row-h:170px] sm:[--row-h:220px]">
+            <ul className="flex flex-wrap gap-2 [--row-h:96px] sm:[--row-h:128px]">
               {generations.map((g) => (
                 <GenerationTile
                   key={g.id}
@@ -233,7 +351,7 @@ export function Studio({
             </p>
           )}
 
-          {nextCursor !== null && (
+          {SHOW_GALLERY && nextCursor !== null && (
             <button
               type="button"
               onClick={loadMore}
@@ -242,6 +360,25 @@ export function Studio({
             >
               {loadingMore ? "Loading…" : "Load more"}
             </button>
+          )}
+
+          {/* After the gallery, just above the composer it describes. */}
+          {preview && (
+            <ComposerPreviewCards
+              preview={preview}
+              runs={cardRuns}
+              onOpenRun={(modelId) => {
+                const id = batch?.runs.find((r) => r.modelId === modelId)?.generationId;
+                if (id !== undefined) void showGeneration(id);
+              }}
+              onDismissRun={dismissRun}
+              onChange={(control, value) => composerRef.current?.setControl(control, value)}
+              onModelChange={(id) => composerRef.current?.selectModel(id)}
+              onMediaTypeChange={(type) => composerRef.current?.setMediaType(type)}
+              onAttach={(files, slot) => composerRef.current?.attachFiles(files, slot)}
+              onCompareChange={(ids) => composerRef.current?.setCompareModels(ids)}
+              onCompareSettingChange={(id, control, value) => composerRef.current?.setCompareControl(id, control, value)}
+            />
           )}
         </section>
       )}
@@ -272,10 +409,20 @@ export function Studio({
         onGeneration={upsert}
         preset={preset}
         setup={setup}
+        onPreview={setPreview}
+        onBatch={onBatch}
       />
     </>
   );
 }
+
+/**
+ * Whether the studio shows its gallery of generation cards (with its empty
+ * state and "Load more"). Off for now: generations are reached from the
+ * workspace sidebar, which opens them in the same viewer. Errors and the
+ * composer preview still show.
+ */
+const SHOW_GALLERY = false;
 
 function promptOf(g: Generation) {
   const { request, project } = g.videoMetadata ?? {};
@@ -377,12 +524,12 @@ function GenerationTile({
         disabled={deleting}
         aria-label="Delete generation"
         title="Delete"
-        className="absolute top-2 left-2 z-20 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition duration-200 outline-none group-hover/card:-translate-y-1 group-hover/card:opacity-100 hover:bg-red-600 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-wait disabled:opacity-100"
+        className="absolute top-1.5 left-1.5 z-20 flex size-7 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition duration-200 outline-none group-hover/card:-translate-y-1 group-hover/card:opacity-100 hover:bg-red-600 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-wait disabled:opacity-100"
       >
         {deleting ? (
-          <span className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+          <span className="size-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
         ) : (
-          <TrashIcon className="size-4" />
+          <TrashIcon className="size-3.5" />
         )}
       </button>
     </li>
@@ -504,7 +651,7 @@ function GenerationCard({
             />
             {/* Images all show in the card (above); several videos are only counted. */}
             {outputs.length > 1 && (
-              <span className="absolute top-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur">
+              <span className="absolute top-1.5 right-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur">
                 {outputs.length} videos
               </span>
             )}
@@ -515,7 +662,7 @@ function GenerationCard({
             Generating…
           </div>
         ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-2 bg-red-50 p-4 text-center text-xs text-red-700 dark:bg-red-950 dark:text-red-300">
+          <div className="flex size-full flex-col items-center justify-center gap-2 bg-red-50 p-2.5 text-center text-xs text-red-700 dark:bg-red-950 dark:text-red-300">
             <AlertIcon className="size-5" />
             <span className="line-clamp-3">{g.error ?? "Generation failed"}</span>
           </div>
@@ -541,16 +688,16 @@ function GenerationInfo({ generation: g }: { generation: Generation }) {
         type="button"
         aria-label="Generation details"
         aria-describedby={`generation-info-${g.id}`}
-        className="peer absolute right-2 bottom-2 z-20 flex size-8 cursor-default items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition duration-200 outline-none group-hover/card:-translate-y-1 group-hover/card:opacity-100 hover:bg-black/80 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60"
+        className="peer absolute right-1.5 bottom-1.5 z-20 flex size-7 cursor-default items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition duration-200 outline-none group-hover/card:-translate-y-1 group-hover/card:opacity-100 hover:bg-black/80 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60"
       >
-        <InfoIcon className="size-4" />
+        <InfoIcon className="size-3.5" />
       </button>
       <div
         id={`generation-info-${g.id}`}
         role="tooltip"
-        className="pointer-events-none invisible absolute inset-0 z-10 flex flex-col justify-end gap-1.5 overflow-hidden rounded-xl bg-zinc-950/85 p-3 pb-12 text-sm text-zinc-100 opacity-0 backdrop-blur-sm transition duration-200 group-hover/card:-translate-y-1 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
+        className="pointer-events-none invisible absolute inset-0 z-10 flex flex-col justify-end gap-1.5 overflow-hidden rounded-xl bg-zinc-950/85 p-2.5 pb-10 text-sm text-zinc-100 opacity-0 backdrop-blur-sm transition duration-200 group-hover/card:-translate-y-1 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
       >
-        {prompt && <p className="line-clamp-5 text-xs leading-4 break-words">{prompt}</p>}
+        {prompt && <p className="line-clamp-3 text-xs leading-4 break-words">{prompt}</p>}
         {/* A partial failure: some of several results succeeded. */}
         {partialError && <p className="line-clamp-3 text-xs text-amber-300">{partialError}</p>}
         <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-zinc-400">
@@ -581,7 +728,8 @@ function GenerationDownload({ generation: g }: { generation: Generation }) {
       href={`/api/workspaces/${g.workspaceId}/generations/${g.id}/download?index=0`}
       fallbackName={`videogeneditor-${g.id}.${isImage ? "png" : "mp4"}`}
       noun={isImage ? "image" : "video"}
-      className="absolute right-12 bottom-2 z-20 group-hover/card:-translate-y-1"
+      size="size-7"
+      className="absolute right-10 bottom-1.5 z-20 group-hover/card:-translate-y-1"
     />
   );
 }
@@ -645,7 +793,7 @@ function GenerationViewer({
   const prompt = promptOf(g);
   const modelName = modelNameOf(g);
   const { source, request } = g.videoMetadata ?? {};
-  // Seedance says so; Gemini extends (rather than edits) when given a duration.
+  // Seedance and HappyWan say so; Gemini extends (rather than edits) when given a duration.
   const extended =
     request?.settings?.operation === "extend" ||
     (isGeminiExtend(g.model) && request?.duration !== undefined);

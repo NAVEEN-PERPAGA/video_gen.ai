@@ -117,7 +117,7 @@ export const home: ToolContent = {
     },
     {
       q: "How long can an AI video be?",
-      a: "Most models make 5 to 20 seconds per generation. Seedance 2.5 goes up to 30 seconds in a single clip, and the [AI video extender](/ai-video-extender) can keep any clip going. For anything longer, make several shots and edit them together.",
+      a: "Most models make 5 to 20 seconds per generation. Seedance 2.5 goes up to 30 seconds in a single clip and [HappyWan](/models/happywan) up to 45, and the [AI video extender](/ai-video-extender) can keep any clip going. For anything longer, make several shots and edit them together.",
     },
     {
       q: "Can I use AI-generated videos commercially?",
@@ -276,7 +276,7 @@ export const textToVideo: ToolContent = {
     {
       title: "From script to video, one shot at a time",
       paragraphs: [
-        "A video model makes one continuous shot per generation, usually 5 to 20 seconds, and up to 30 with Seedance 2.5. So to turn a full script into a video, break it into shots the way a storyboard artist would: a wide establishing shot, a close-up, a reaction. Give each shot its own prompt, copy your character descriptions word for word between them, and cut the clips together in your editor.",
+        "A video model makes one continuous shot per generation, usually 5 to 20 seconds, and up to 45 with HappyWan. So to turn a full script into a video, break it into shots the way a storyboard artist would: a wide establishing shot, a close-up, a reaction. Give each shot its own prompt, copy your character descriptions word for word between them, and cut the clips together in your editor.",
         "To keep a character or product looking the same from shot to shot, add a reference image. Seedance 2.5, Wan 3.0 and MiniMax H3 all use reference images to hold faces, outfits and objects steady.",
       ],
     },

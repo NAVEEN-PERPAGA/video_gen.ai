@@ -25,7 +25,8 @@ export interface ModelPricing {
   videoInputKinds?: string[];
   draft?: { perSecond: number; videoInput?: number };
   perInputImage?: { price: number; free: number; kinds: string[] };
-  inputVideoPerSecond?: number;
+  /** Extra per second of input video: one rate, or by tier when it follows the output's tier (HappyWan). */
+  inputVideoPerSecond?: number | Record<string, number>;
   promo?: { factor: number; until: string; label: string };
   approximate?: boolean;
   note?: string;
@@ -167,8 +168,10 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
       breakdown.push(`${billed} input image${billed > 1 ? "s" : ""} × ${money(pricing.perInputImage.price)}`);
     }
   }
-  if (pricing.inputVideoPerSecond && (count("referenceVideos") > 0 || hasVideoInput)) {
-    notes.push(`Plus ${money(pricing.inputVideoPerSecond)} per second of input video.`);
+  const inputVideo = pricing.inputVideoPerSecond;
+  if (inputVideo && (count("referenceVideos") > 0 || hasVideoInput)) {
+    const inputRates = typeof inputVideo === "number" ? [inputVideo] : tier && tier in inputVideo ? [inputVideo[tier]] : Object.values(inputVideo);
+    notes.push(`Plus ${formatCost([Math.min(...inputRates), Math.max(...inputRates)])} per second of input video.`);
   }
 
   const results = v.numberResults || 1;

@@ -41,7 +41,7 @@ export function CreditsBadge({ initial }: { initial: number | null }) {
     <Link
       href="/billing"
       title={low ? "Low on credits: top up on the Billing page" : "Available credits"}
-      className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium tabular-nums transition ${
+      className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium tabular-nums transition ${
         low
           ? "border-amber-500/40 bg-amber-500/10 text-amber-700 hover:border-amber-500/70 dark:text-amber-300"
           : "border-black/10 text-zinc-700 hover:border-black/25 hover:text-foreground dark:border-white/15 dark:text-zinc-300 dark:hover:border-white/30"
