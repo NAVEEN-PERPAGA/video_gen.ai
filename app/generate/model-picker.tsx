@@ -33,7 +33,10 @@ export const CAPABILITY_LABELS: Record<string, string> = {
   "audio-to-video": "Audio",
   "text-to-image": "Text",
   "image-to-image": "Image",
+  "video-to-image": "Video",
   edit: "Edit",
+  inpaint: "Inpaint",
+  upscale: "Upscale",
   extend: "Extend",
   transparency: "Transparent",
 };

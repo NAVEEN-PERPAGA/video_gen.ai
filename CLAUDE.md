@@ -26,8 +26,10 @@ Env (`.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHA
 ## Key areas
 
 - `app/generate/`: the studio (`studio.tsx`, `video-composer.tsx`, `model-picker.tsx`), generation actions, and an agent chat (`agent-actions.ts`, `agent-panel.tsx`; xAI Grok by default, OpenAI optional). `app/workspace-shell.tsx` is the signed-in app shell with workspaces, credits, and the user menu.
-- `app/edit/`: timeline editor (`/edit`, `/edit/[projectId]`) with a Remotion `@remotion/player` preview. Logic lives in `lib/editor/`: `timeline.ts` (types, FPS, limits), `edit.ts` (pure edit functions that return new timelines, which makes undo possible), `media.ts`, `composition.tsx`. Final exports render server-side in node_scalable.
-  - **`lib/editor/timeline.ts` and `lib/editor/composition.tsx` are verbatim copies of `node_scalable/remotion/`.** Edit them here, copy them over, and mirror any timeline shape change in `node_scalable/src/modules/projects/projects.schema.ts`.
+- `app/edit/`: timeline editor (`/edit`, `/edit/[projectId]`) with a Remotion `@remotion/player` preview. Logic lives in `lib/editor/`: `timeline.ts` (types, FPS, limits), `edit.ts` (pure edit functions that return new timelines, which makes undo possible), `media.ts`, `composition.tsx`.
+  - **Exports render in the browser** (`app/edit/[projectId]/export-button.tsx`, `@remotion/web-renderer`): the API starts the export and returns the saved timeline plus media URLs, the browser renders it, reports progress every 20 s (an export that stops reporting is failed by the server), uploads the file straight to R2 with a signed PUT and completes it. node_scalable never renders.
+  - The composition uses `@remotion/media`'s `<Video>`/`<Audio>` (the web renderer can't draw `<OffthreadVideo>`), so every media URL needs CORS (R2 bucket CORS policies). Only use CSS the web renderer can draw.
+  - Mirror any timeline shape change in `node_scalable/src/modules/projects/projects.schema.ts`.
 - `app/billing/`, `app/pricing/`, `lib/plans.ts`: plans and packs. The ids, prices, and credits must match node_scalable's `CREDIT_PLANS`/`CREDIT_PACKS` and the Dodo Payments dashboard. 1 credit = 1 USD, and credits never expire.
 - `lib/runware/`: the model registry and request logic.
   - `models.ts`: `videoModels`/`imageModels`, `getModel(airId)`, `defaultModelIds`, `organisationLogos`.

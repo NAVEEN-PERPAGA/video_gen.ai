@@ -11,7 +11,6 @@
     "text-to-image",
     "image-to-image",
     "edit",
-    "vectorize",
     "transparency"
   ],
   "description": "GPT-Image-2.6 Sunburst is OpenAI's image model for detailed compositions and editing work that needs precise control. Besides raster images, it generates SVG graphics and animated GIFs from text, and it edits images from marks drawn over them, like a circle around the object to change. A thinking level sets how much it plans before rendering, separate from rendering quality.",

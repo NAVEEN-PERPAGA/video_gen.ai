@@ -183,8 +183,9 @@ function extractResolutions(allOf = []) {
  * `type` is "video" or "image"; `fieldOrder` lists the fields to put first.
  * `omitInputs` maps a model id to `inputs` keys the composer can't build yet.
  * `adjust` maps a model id to a function that edits its request schema (the
- * OpenAPI `RequestBody` item) in place before conversion, for options we don't
- * offer; `allOf` conditions should stay as they are, so RULES still line up.
+ * OpenAPI `RequestBody` item) and `info` in place before conversion, for
+ * options we don't offer (and the capabilities that come with them); `allOf`
+ * conditions should stay as they are, so RULES still line up.
  */
 export function generate({
   src, out, type, skip = new Set(), pricing, checked, rules: allRules, fieldOrder, omitInputs = {}, adjust = {},
@@ -196,7 +197,7 @@ export function generate({
     const task = body.items ?? body;
     const id = info["x-model-id"];
     for (const key of omitInputs[id] ?? []) delete task.properties.inputs.properties[key];
-    adjust[id]?.(task);
+    adjust[id]?.(task, info);
 
     const props = Object.entries(task.properties);
     props.sort(([a], [b]) => {

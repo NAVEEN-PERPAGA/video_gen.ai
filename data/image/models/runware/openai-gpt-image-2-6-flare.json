@@ -11,7 +11,6 @@
     "text-to-image",
     "image-to-image",
     "edit",
-    "vectorize",
     "transparency"
   ],
   "description": "GPT-Image-2.6 Flare is OpenAI's fast image model for generation and editing in interactive workflows. Besides raster images, it generates SVG graphics and animated GIFs from text, and it edits images from marks drawn over them, like a circle around the object to change. A thinking level sets how much it plans before rendering, separate from rendering quality.",

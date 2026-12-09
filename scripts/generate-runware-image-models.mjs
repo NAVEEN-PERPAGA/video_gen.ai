@@ -61,6 +61,16 @@ const PRICING = {
     approximate: true,
     note: "Billed per token ($30 per 1M image output tokens); input tokens add a little on top.",
   },
+  "google-gemini-nano-banana-3": {
+    // Runware's floor prices per tier; real runs land a little above them.
+    perImage: { "1K": 0.0336, "2K": 0.0504, "4K": 0.1134, "8K": 0.3402 },
+    perInputImage: { price: 0.00168, free: 0, kinds: ["referenceImages"] },
+    // Tiers are square-ish megapixel counts (8K 1:1 is 8192×8192), not 16:9 frame sizes.
+    tierPixels: { "1K": 1024 * 1024, "2K": 2048 * 2048, "4K": 4096 * 4096, "8K": 8192 * 8192 },
+    approximate: true,
+    note: "Billed per token ($30 per 1M image output tokens); thinking, reference videos and grounded search cost more.",
+    checked: "2026-12-09",
+  },
   "meta-muse-image": { perImage: { "*": 0.01 } },
   "openai-gpt-image-2-5-flare": {
     perImage: { "*": 0.0431 },
@@ -133,6 +143,18 @@ const RULES = {
   "google-nano-banana-2": [PAIR, RES_XOR, PRESET, PRESET_NEEDS_REFERENCE],
   "google-nano-banana-2-1": [PAIR, RES_XOR, PRESET, PRESET_NEEDS_REFERENCE],
   "google-nano-banana-2-lite": [PAIR, SIZE_WITHOUT_REFERENCE, RES_XOR, PRESET, PRESET_NEEDS_REFERENCE],
+  "google-gemini-nano-banana-3": [
+    PAIR,
+    RES_XOR,
+    "Upscaling takes no prompt, system prompt, thinking level, search, background, reference video or mask.",
+    "SVG output can't use search grounding or a mask image.",
+    PRESET,
+    "A mask image needs a reference image.",
+    "A transparent background needs PNG or WEBP output.",
+    "Upscaling takes exactly one reference image, a resolution of 2K, 4K or 8K, and JPG, PNG or WEBP output.",
+    "Upscaling needs a resolution.",
+    "Enter a prompt (only upscaling works without one).",
+  ],
   "meta-muse-image": [PAIR, RES_XOR, PRESET_NEEDS_REFERENCE, PRESET],
   "openai-gpt-image-2-5-flare": GPT_IMAGE,
   "openai-gpt-image-2-5-sunburst": GPT_IMAGE,
@@ -149,17 +171,24 @@ const FIELD_ORDER = [
 ];
 
 /**
- * GPT Image 2.6 can author SVG, but the API would store the result as an
- * opaque file (node_scalable has no SVG type, since SVG can carry scripts) and
- * SVG authoring bills extra LLM tokens we don't estimate, so it isn't offered.
+ * GPT Image 2.6 and Nano Banana 3 can author SVG, but the API would store the
+ * result as an opaque file (node_scalable has no SVG type, since SVG can carry
+ * scripts) and SVG authoring bills extra tokens we don't estimate, so it isn't
+ * offered. GPT Image 2.6 also has `settings.svg` options, dropped with it, and
+ * the "vectorize" capability (SVG output) goes too.
  */
-function withoutSvg(task) {
+function withoutSvg(task, info) {
   const format = task.properties.outputFormat;
   format.enum = format.enum.filter((f) => f !== "SVG");
   delete task.properties.settings.properties.svg;
+  info["x-capabilities"] = info["x-capabilities"].filter((c) => c !== "vectorize");
 }
 
 generate({
   src: SRC, out: OUT, type: "image", pricing: PRICING, checked: CHECKED, rules: RULES, fieldOrder: FIELD_ORDER,
-  adjust: { "openai-gpt-image-2-6-flare": withoutSvg, "openai-gpt-image-2-6-sunburst": withoutSvg },
+  adjust: {
+    "openai-gpt-image-2-6-flare": withoutSvg,
+    "openai-gpt-image-2-6-sunburst": withoutSvg,
+    "google-gemini-nano-banana-3": withoutSvg,
+  },
 });

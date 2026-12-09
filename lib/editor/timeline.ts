@@ -1,12 +1,12 @@
 /**
  * The editor's project format: a timeline of clips, text and audio, saved as
  * JSON on the project (node_scalable /workspaces/:id/projects) and rendered
- * by the Remotion composition in ./composition.tsx.
+ * by the Remotion composition in ./composition.tsx, in the browser, for both
+ * the preview and the export.
  *
- * KEEP IN SYNC: node_scalable/remotion/timeline.ts is a verbatim copy (the
- * server renders the same composition the browser previews), and
- * node_scalable/src/modules/projects/projects.schema.ts validates this shape.
- * No imports, so the file can be copied as is.
+ * KEEP IN SYNC: node_scalable/src/modules/projects/projects.schema.ts
+ * validates this shape, and node_scalable's renders.service.ts builds export
+ * sources keyed by mediaKey.
  */
 
 export const TIMELINE_VERSION = 1;

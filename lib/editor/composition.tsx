@@ -1,20 +1,24 @@
 /**
  * The Remotion composition that turns a Timeline into video. The editor
- * previews it with @remotion/player; node_scalable renders it to MP4 with
- * @remotion/renderer, so what users see is what they export.
+ * previews it with @remotion/player and exports it in the browser with
+ * @remotion/web-renderer (app/edit/[projectId]/export-button.tsx), so what
+ * users see is what they export.
  *
- * KEEP IN SYNC: node_scalable/remotion/composition.tsx is a verbatim copy.
- * It only imports `remotion` and ./timeline, so it can be copied as is.
+ * @remotion/media's <Video> and <Audio>: the web renderer draws every frame
+ * onto a canvas and can only do that with these (they decode with
+ * WebCodecs). They read the media with fetch, so every media URL must send
+ * CORS headers (the R2 buckets' CORS policy, see node_scalable's README).
+ * In the Player they fall back to a plain <video> / <audio> if a URL has no
+ * CORS, so the preview keeps working; the export can't.
  *
- * <OffthreadVideo> rather than @remotion/media's <Video>: it needs no CORS
- * on the media URLs (R2 and Runware's CDN don't send CORS headers), and it
- * plays as a plain <video> in the Player.
+ * Only DOM features the web renderer can draw: backgrounds, border radius,
+ * text (laid out by the browser) and text-shadow.
  */
-import type { CSSProperties } from "react";
-import { AbsoluteFill, Html5Audio, Img, OffthreadVideo, Sequence, useVideoConfig } from "remotion";
+import { Audio, Video } from "@remotion/media";
+import { AbsoluteFill, Img, Sequence, useVideoConfig } from "remotion";
 import { clipStarts, type EditorProps, mediaKey, type TextClip, toFrames } from "./timeline";
 
-/** The composition's id, as registered for the server render. */
+/** The composition's id, used by the export. */
 export const COMPOSITION_ID = "Editor";
 
 /** Frames of a span, measured between rounded edges so back-to-back clips never gap or overlap. */
@@ -31,19 +35,19 @@ export function EditorComposition({ timeline, sources }: EditorProps) {
       {timeline.clips.map((clip, i) => {
         const src = sources[mediaKey(clip.media)];
         if (!src) return null;
-        const style: CSSProperties = { width: "100%", height: "100%", objectFit: clip.fit };
         return (
           // premountFor: the Player starts loading a video a second before it's on screen.
           <Sequence key={clip.id} {...span(starts[i], clip.duration)} premountFor={30} name={`Clip ${i + 1}`}>
             {clip.kind === "image" ? (
-              <Img src={src} style={style} />
+              <Img src={src} style={{ width: "100%", height: "100%", objectFit: clip.fit }} />
             ) : (
-              <OffthreadVideo
+              <Video
                 src={src}
                 trimBefore={toFrames(clip.trimStart)}
                 volume={clip.volume}
                 muted={clip.volume === 0}
-                style={style}
+                objectFit={clip.fit}
+                style={{ width: "100%", height: "100%" }}
               />
             )}
           </Sequence>
@@ -55,7 +59,7 @@ export function EditorComposition({ timeline, sources }: EditorProps) {
         if (!src) return null;
         return (
           <Sequence key={audio.id} {...span(audio.start, audio.duration)} premountFor={30} name="Audio">
-            <Html5Audio src={src} trimBefore={toFrames(audio.trimStart)} volume={audio.volume} />
+            <Audio src={src} trimBefore={toFrames(audio.trimStart)} volume={audio.volume} />
           </Sequence>
         );
       })}

@@ -420,6 +420,7 @@ export function Editor({ project, initialSources }: { project: Project; initialS
         <ExportButton
           workspaceId={workspaceId}
           projectId={project.id}
+          aspect={timeline.aspect}
           disabled={timelineDuration(timeline) === 0 || saving || Boolean(saveError?.conflict)}
           flush={flush}
         />

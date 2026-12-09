@@ -1,0 +1,2062 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Runware API - Gemini Nano Banana 3",
+        "summary": "Masked edits, transparent backgrounds, layered SVG output and generation up to 8K",
+        "description": "Gemini Nano Banana 3 is Google's image generation and editing model that follows Nano Banana 2.1, and it takes text, image and video as input. It edits only the area you mark with a mask and leaves the rest of the image as it was, renders transparent backgrounds, and returns layered SVG files you can keep editing. It generates from 1K up to 8K, which suits brand assets, product imagery and design work that goes through several rounds of edits.",
+        "version": "1.0.0",
+        "x-model-id": "google-gemini-nano-banana-3",
+        "x-air-id": "google:gemini-nano-banana@3",
+        "x-status": "live",
+        "x-creator": {
+            "id": "google",
+            "name": "Google",
+            "logo": "https://assets.runware.ai/c6494cd0-df37-490c-a3b5-eedadec1d81e.png"
+        },
+        "x-capabilities": [
+            "text-to-image",
+            "image-to-image",
+            "video-to-image",
+            "edit",
+            "inpaint",
+            "upscale",
+            "vectorize",
+            "checkpoint",
+            "transparency"
+        ],
+        "x-modes": [
+            {
+                "id": "text",
+                "inputs": []
+            },
+            {
+                "id": "reference-images",
+                "inputs": [
+                    "referenceImages"
+                ]
+            },
+            {
+                "id": "reference-videos",
+                "inputs": [
+                    "referenceVideos"
+                ]
+            },
+            {
+                "id": "mask-image+reference-images",
+                "inputs": [
+                    "maskImage",
+                    "referenceImages"
+                ]
+            },
+            {
+                "id": "reference-images+reference-videos",
+                "inputs": [
+                    "referenceImages",
+                    "referenceVideos"
+                ]
+            },
+            {
+                "id": "mask-image+reference-images+reference-videos",
+                "inputs": [
+                    "maskImage",
+                    "referenceImages",
+                    "referenceVideos"
+                ]
+            }
+        ],
+        "x-released-at": "2026-12-08T00:00:00Z",
+        "x-cover-image": "https://assets.runware.ai/covers/google-gemini-nano-banana-3.jpg",
+        "x-examples": "https://runware.ai/docs/models/google-gemini-nano-banana-3/examples.json",
+        "x-pricing": {
+            "currency": "USD",
+            "docs": "https://runware.ai/docs/models-api/pricing",
+            "basis": "floor",
+            "rates": [
+                {
+                    "amount": 0.0336,
+                    "unit": "output",
+                    "label": "1K",
+                    "display": "$0.0336 per image"
+                },
+                {
+                    "amount": 0.0504,
+                    "unit": "output",
+                    "label": "2K",
+                    "display": "$0.0504 per image"
+                },
+                {
+                    "amount": 0.1134,
+                    "unit": "output",
+                    "label": "4K",
+                    "display": "$0.113 per image"
+                },
+                {
+                    "amount": 0.3402,
+                    "unit": "output",
+                    "label": "8K",
+                    "display": "$0.34 per image"
+                },
+                {
+                    "amount": 0.00168,
+                    "unit": "inputImage",
+                    "display": "$0.00168 per input image"
+                },
+                {
+                    "amount": 0.0000015,
+                    "unit": "inputToken",
+                    "display": "$1.50 per 1M input tokens"
+                },
+                {
+                    "amount": 0.0000075,
+                    "unit": "outputToken",
+                    "label": "Text output",
+                    "display": "$7.50 per 1M output tokens"
+                },
+                {
+                    "amount": 0.00003,
+                    "unit": "outputToken",
+                    "label": "Image output",
+                    "display": "$30.00 per 1M output tokens"
+                }
+            ],
+            "examples": [
+                {
+                    "id": "scenery-conservation-film-still",
+                    "configuration": "text-to-image · 1344×756",
+                    "price": 0.041,
+                    "latencyMs": 8444
+                },
+                {
+                    "id": "floral-market-workwear-lookbook",
+                    "configuration": "transparent-background",
+                    "price": 0.0418,
+                    "latencyMs": 10030
+                },
+                {
+                    "id": "farebox-cutaway-manga-illustration",
+                    "configuration": "inpaint · 1K",
+                    "price": 0.0453,
+                    "latencyMs": 12974
+                },
+                {
+                    "id": "eames-house-interior-illustration",
+                    "configuration": "search-grounded",
+                    "price": 0.0596,
+                    "latencyMs": 24413
+                },
+                {
+                    "id": "maritime-documentary-streaming-poster",
+                    "configuration": "vectorize",
+                    "price": 0.0696,
+                    "latencyMs": 51223
+                },
+                {
+                    "id": "knitwear-repair-moth-logo",
+                    "configuration": "reference-to-image · 2K",
+                    "price": 0.0747,
+                    "latencyMs": 38884
+                }
+            ]
+        }
+    },
+    "externalDocs": {
+        "description": "Gemini Nano Banana 3 on Runware",
+        "url": "https://runware.ai/docs/models/google-gemini-nano-banana-3"
+    },
+    "servers": [
+        {
+            "url": "https://api.runware.ai/v1",
+            "description": "Runware REST API"
+        }
+    ],
+    "components": {
+        "securitySchemes": {
+            "apiKeyAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "Runware API Key (e.g., Bearer <your-key>)"
+            }
+        },
+        "schemas": {
+            "AuthenticationTask": {
+                "title": "Authentication",
+                "description": "Authenticates a connection using an API key. Can be sent as the first element of the request array as an alternative to using the Authorization header.",
+                "type": "object",
+                "x-response-schema": "https://schemas.runware.ai/responses/utilities/authentication.json",
+                "properties": {
+                    "taskType": {
+                        "title": "Task Type",
+                        "description": "Identifier for the type of task being performed.",
+                        "type": "string",
+                        "const": "authentication"
+                    },
+                    "apiKey": {
+                        "title": "API Key",
+                        "description": "Your Runware API key.",
+                        "type": "string"
+                    },
+                    "connectionSessionUUID": {
+                        "title": "Connection Session UUID",
+                        "description": "Optional session UUID to resume a previous connection and receive any buffered results.",
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "taskType",
+                    "apiKey"
+                ],
+                "additionalProperties": false
+            },
+            "RequestBody": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "x-constraints": [
+                        {
+                            "operation": "fileFormat",
+                            "parameters": [
+                                "inputs.maskImage"
+                            ],
+                            "allowed": [
+                                "png"
+                            ]
+                        },
+                        {
+                            "operation": "area",
+                            "parameters": [
+                                "inputs.maskImage"
+                            ],
+                            "minimum": 262144,
+                            "maximum": 4194304,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "ratio",
+                            "parameters": [
+                                "inputs.maskImage"
+                            ],
+                            "minimum": 0.125,
+                            "maximum": 8,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "ratio",
+                            "parameters": [
+                                "inputs.referenceImages"
+                            ],
+                            "when": {
+                                "present": [
+                                    "settings.task"
+                                ]
+                            },
+                            "minimum": 0.125,
+                            "maximum": 8,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "shortSide",
+                            "parameters": [
+                                "inputs.referenceImages"
+                            ],
+                            "when": {
+                                "present": [
+                                    "settings.task"
+                                ]
+                            },
+                            "minimum": 16,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "longSide",
+                            "parameters": [
+                                "inputs.referenceImages"
+                            ],
+                            "when": {
+                                "present": [
+                                    "settings.task"
+                                ]
+                            },
+                            "maximum": 16384,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "area",
+                            "parameters": [
+                                "inputs.referenceImages"
+                            ],
+                            "when": {
+                                "present": [
+                                    "settings.task"
+                                ]
+                            },
+                            "maximum": 67108864,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "fileSize",
+                            "parameters": [
+                                "inputs.referenceImages",
+                                "inputs.maskImage"
+                            ],
+                            "maximum": 20971520,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "fileSize",
+                            "parameters": [
+                                "inputs.referenceVideos"
+                            ],
+                            "maximum": 15728640,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "duration",
+                            "parameters": [
+                                "inputs.referenceVideos"
+                            ],
+                            "maximum": 1200
+                        }
+                    ],
+                    "properties": {
+                        "model": {
+                            "title": "Model",
+                            "description": "Send `auto` instead of an AIR identifier to have the model router choose the model for this task. The rest of the request is unchanged, every value you send is kept, and only the parameters you leave out are filled in. See [Model Router](https://runware.ai/docs/models-api/model-router).\n\n[Read full documentation](https://runware.ai/docs/models/google-gemini-nano-banana-3#model)",
+                            "type": "string",
+                            "const": "google:gemini-nano-banana@3"
+                        },
+                        "outputFormat": {
+                            "title": "Output Format",
+                            "description": "Specifies the file format of the generated output. The available values depend on the task type and the specific model's capabilities.\n\n- `JPG`: Best for photorealistic images with smaller file sizes (no transparency).\n- `PNG`: Lossless compression, supports high quality and transparency (alpha channel).\n- `WEBP`: Modern format providing superior compression and transparency support.\n- `SVG`: Scalable Vector Graphics.\n\n> [!NOTE]\n> **Transparency**: Output that needs transparency must use a format with an alpha channel: `PNG`, `WEBP`. `JPG` does not support transparency.\n\n[Read full documentation](https://runware.ai/docs/models/google-gemini-nano-banana-3#outputFormat)",
+                            "type": "string",
+                            "enum": [
+                                "JPG",
+                                "PNG",
+                                "WEBP",
+                                "SVG"
+                            ],
+                            "default": "JPG"
+                        },
+                        "includeUsage": {
+                            "title": "Include Usage",
+                            "description": "Include token usage statistics in the response.",
+                            "type": "boolean"
+                        },
+                        "inputs": {
+                            "title": "Inputs",
+                            "description": "Input assets for the task.",
+                            "type": "object",
+                            "properties": {
+                                "maskImage": {
+                                    "title": "Mask Image",
+                                    "description": "Image used to specify which areas of the input image should be edited (UUID, URL, Data URI, or Base64). White marks the area to edit, black is preserved. Applies to the first reference image and must match its dimensions. The mask is binary: pixels lighter than mid-gray count as white and the rest as black, so a feathered edge gives a hard cut. It has to mark some area to edit.",
+                                    "type": "string",
+                                    "anyOf": [
+                                        {
+                                            "format": "uuid"
+                                        },
+                                        {
+                                            "format": "uri"
+                                        },
+                                        {
+                                            "pattern": "^data:image\\/[a-zA-Z]+;base64,[a-zA-Z0-9+/=]+$"
+                                        },
+                                        {
+                                            "pattern": "^[a-zA-Z0-9+/=]+$"
+                                        }
+                                    ]
+                                },
+                                "referenceImages": {
+                                    "title": "Reference Images",
+                                    "description": "List of reference images (UUID, URL, Data URI, or Base64).",
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "items": {
+                                        "title": "Image",
+                                        "description": "Image input (UUID, URL, Data URI, or Base64).",
+                                        "type": "string",
+                                        "anyOf": [
+                                            {
+                                                "format": "uuid"
+                                            },
+                                            {
+                                                "format": "uri"
+                                            },
+                                            {
+                                                "pattern": "^data:image\\/[a-zA-Z]+;base64,[a-zA-Z0-9+/=]+$"
+                                            },
+                                            {
+                                                "pattern": "^[a-zA-Z0-9+/=]+$"
+                                            }
+                                        ]
+                                    },
+                                    "maxItems": 14
+                                },
+                                "referenceVideos": {
+                                    "title": "Reference Videos",
+                                    "description": "List of reference videos (UUID, URL, or public YouTube URL).",
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "items": {
+                                        "title": "Video",
+                                        "description": "Video input (UUID or URL).",
+                                        "type": "string",
+                                        "anyOf": [
+                                            {
+                                                "format": "uuid"
+                                            },
+                                            {
+                                                "format": "uri"
+                                            }
+                                        ]
+                                    },
+                                    "maxItems": 10
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "positivePrompt": {
+                            "title": "Positive Prompt",
+                            "description": "Text prompt describing elements to include in the generated output.",
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 45000
+                        },
+                        "width": {
+                            "title": "Width",
+                            "description": "Width of the generated media in pixels.",
+                            "type": "integer"
+                        },
+                        "height": {
+                            "title": "Height",
+                            "description": "Height of the generated media in pixels.",
+                            "type": "integer"
+                        },
+                        "resolution": {
+                            "title": "Resolution",
+                            "description": "Resolution preset for the output. When used with input media, automatically matches the aspect ratio from the input. Without reference images, the model picks the aspect ratio from the prompt.",
+                            "type": "string",
+                            "enum": [
+                                "1K",
+                                "2K",
+                                "4K",
+                                "8K"
+                            ]
+                        },
+                        "settings": {
+                            "title": "Settings",
+                            "description": "Global inference settings.",
+                            "type": "object",
+                            "properties": {
+                                "systemPrompt": {
+                                    "title": "System Prompt",
+                                    "description": "System-level instruction that guides the model's behavior and output style across the entire generation.",
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 50000
+                                },
+                                "background": {
+                                    "type": "string",
+                                    "title": "Background",
+                                    "description": "Background handling in generated images.",
+                                    "oneOf": [
+                                        {
+                                            "description": "The model picks a solid or transparent background.",
+                                            "const": "auto"
+                                        },
+                                        {
+                                            "description": "Solid background, no transparency.",
+                                            "const": "opaque"
+                                        },
+                                        {
+                                            "description": "Transparent background.",
+                                            "const": "transparent"
+                                        }
+                                    ]
+                                },
+                                "imageSearch": {
+                                    "title": "Image Search Grounding",
+                                    "description": "Enable image search grounding to incorporate visual references from the web into image generation.",
+                                    "type": "boolean"
+                                },
+                                "safetyTolerance": {
+                                    "title": "Safety Tolerance",
+                                    "description": "Safety filter tolerance level. Use `off` to use Google's defaults.",
+                                    "type": "string",
+                                    "enum": [
+                                        "high",
+                                        "medium",
+                                        "low",
+                                        "none",
+                                        "off"
+                                    ],
+                                    "default": "none"
+                                },
+                                "task": {
+                                    "type": "string",
+                                    "title": "Task",
+                                    "description": "Image task to run instead of letting the model infer it from the prompt and the inputs.",
+                                    "oneOf": [
+                                        {
+                                            "description": "Enlarges the reference image to the requested resolution, keeping its composition and aspect ratio. Each side grows at most 4 times, so a small image comes out below that resolution. 8K needs a large input image.",
+                                            "const": "upscale"
+                                        }
+                                    ]
+                                },
+                                "thinkingLevel": {
+                                    "title": "Thinking Level",
+                                    "description": "Controls the depth of internal reasoning the model performs before generating a response.",
+                                    "type": "string",
+                                    "enum": [
+                                        "minimal",
+                                        "medium",
+                                        "high"
+                                    ],
+                                    "default": "medium"
+                                },
+                                "webSearch": {
+                                    "title": "Web Search Grounding",
+                                    "description": "Enable live web search grounding to incorporate real-world, up-to-date information into image generation.",
+                                    "type": "boolean"
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "taskType": {
+                            "title": "Task Type",
+                            "description": "Identifier for the type of task being performed.",
+                            "type": "string",
+                            "const": "imageInference"
+                        },
+                        "taskUUID": {
+                            "title": "Task UUID",
+                            "description": "UUID v4 identifier for tracking tasks and matching async responses. Must be unique per task.",
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "webhookURL": {
+                            "title": "Webhook URL",
+                            "description": "Webhook URL that receives JSON responses via HTTP POST when generation tasks complete. For batch requests with multiple results, each completed item triggers a separate webhook call as it becomes available.",
+                            "type": "string",
+                            "format": "uri"
+                        },
+                        "includeCost": {
+                            "title": "Include Cost",
+                            "description": "Include task cost in the response.",
+                            "type": "boolean"
+                        },
+                        "numberResults": {
+                            "title": "Number of Results",
+                            "description": "Number of results to generate. Each result uses a different seed, producing variations of the same parameters.",
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1,
+                            "maximum": 20
+                        },
+                        "uploadEndpoint": {
+                            "title": "Upload Endpoint",
+                            "description": "Specifies a URL where the generated content will be automatically uploaded using the HTTP PUT method. The raw binary data of the media file is sent directly as the request body. For secure uploads to cloud storage, use presigned URLs that include temporary authentication credentials.\n\n**Common use cases:**\n\n- **Cloud storage**: Upload directly to S3 buckets, Google Cloud Storage, or Azure Blob Storage using presigned URLs.\n- **CDN integration**: Upload to content delivery networks for immediate distribution.\n\n```text\n// S3 presigned URL for secure upload\nhttps://your-bucket.s3.amazonaws.com/generated/content.mp4?X-Amz-Signature=abc123&X-Amz-Expires=3600\n\n// Google Cloud Storage presigned URL\nhttps://storage.googleapis.com/your-bucket/content.jpg?X-Goog-Signature=xyz789\n\n// Custom storage endpoint\nhttps://storage.example.com/uploads/generated-image.jpg\n```\n\nThe content data will be sent as the request body to the specified URL when generation is complete.\n\n[Read full documentation](https://runware.ai/docs/models/google-gemini-nano-banana-3#uploadEndpoint)",
+                            "type": "string",
+                            "format": "uri"
+                        },
+                        "ttl": {
+                            "title": "TTL",
+                            "description": "Time-to-live (TTL) in seconds for generated content. Only applies when `outputType` is `URL`.",
+                            "type": "integer",
+                            "minimum": 60
+                        },
+                        "outputType": {
+                            "title": "Output Type",
+                            "description": "Image output type.",
+                            "type": "string",
+                            "enum": [
+                                "URL",
+                                "base64Data",
+                                "dataURI"
+                            ],
+                            "default": "URL"
+                        },
+                        "outputQuality": {
+                            "title": "Output Quality",
+                            "description": "Compression quality of the output. Higher values preserve quality but increase file size.",
+                            "type": "integer",
+                            "minimum": 20,
+                            "maximum": 99,
+                            "default": 95
+                        },
+                        "deliveryMethod": {
+                            "title": "Delivery Method",
+                            "description": "Determines how the API delivers task results.",
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "sync",
+                                    "description": "Returns results directly in the API response. Over HTTP, a task still running after 120 seconds continues as an async task and comes back with status 'processing'. Poll for its results using getResponse."
+                                },
+                                {
+                                    "const": "async",
+                                    "description": "Returns an immediate acknowledgment with the task UUID. Poll for results using getResponse."
+                                }
+                            ],
+                            "default": "sync"
+                        },
+                        "safety": {
+                            "type": "object",
+                            "title": "Safety Settings",
+                            "description": "Content safety checking configuration for image generation.",
+                            "properties": {
+                                "checkContent": {
+                                    "title": "Check Content",
+                                    "description": "Enable or disable content safety checking. Increases total generation time and adds a small charge on top of the generation cost.",
+                                    "type": "boolean"
+                                },
+                                "blockContent": {
+                                    "title": "Block Content",
+                                    "description": "Content blocking before generation. Moderates the request's text and input images, and rejects the request when they are flagged, so nothing is generated or charged. Input videos, audio and documents are not moderated. Adds a short delay before generation starts.",
+                                    "type": "boolean"
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "advancedFeatures": {
+                            "title": "Advanced Features",
+                            "description": "Model-specific advanced configuration options.",
+                            "type": "object",
+                            "properties": {
+                                "watermark": {
+                                    "title": "Watermark",
+                                    "description": "Configuration object for adding watermarks to generated images. Watermarks can be applied using either text or image content with customizable positioning and appearance. You must provide either `text` or `image` content for the watermark, but not both.\n\n**Text watermark**:\n\n```json\n\"advancedFeatures\": {\n  \"watermark\": {\n    \"text\": \"© 2025 Company\",\n    \"displayPosition\": \"bottom-right\",\n    \"opacity\": 0.6,\n    \"fontColor\": \"#ffffff\",\n    \"bgColor\": \"#000000\"\n  }\n}\n```\n\n**Image watermark**:\n\n```json\n\"advancedFeatures\": {\n  \"watermark\": {\n    \"image\": \"c64351d5-4c59-42f7-95e1-eace013eddab\",\n    \"displayPosition\": \"top-left\",\n    \"opacity\": 0.6\n  }\n}\n```\n\n**Tiled watermark**:\n\n```json\n\"advancedFeatures\": {\n  \"watermark\": {\n    \"text\": \"PREVIEW\",\n    \"tiled\": true,\n    \"opacity\": 0.4,\n    \"fontColor\": \"#cccccc\"\n  }\n}\n```\n\n[Read full documentation](https://runware.ai/docs/models/google-gemini-nano-banana-3#watermark)",
+                                    "type": "object",
+                                    "properties": {
+                                        "text": {
+                                            "title": "Watermark Text",
+                                            "description": "Watermark text.",
+                                            "type": "string",
+                                            "minLength": 2,
+                                            "maxLength": 32
+                                        },
+                                        "image": {
+                                            "title": "Watermark Image",
+                                            "description": "Watermark image (UUID, URL, Data URI, or Base64).",
+                                            "type": "string",
+                                            "anyOf": [
+                                                {
+                                                    "format": "uuid"
+                                                },
+                                                {
+                                                    "format": "uri"
+                                                },
+                                                {
+                                                    "pattern": "^data:image\\/[a-zA-Z]+;base64,[a-zA-Z0-9+/=]+$"
+                                                },
+                                                {
+                                                    "pattern": "^[a-zA-Z0-9+/=]+$"
+                                                }
+                                            ]
+                                        },
+                                        "displayPosition": {
+                                            "title": "Display Position",
+                                            "description": "Watermark position.",
+                                            "type": "string",
+                                            "enum": [
+                                                "top-left",
+                                                "top-center",
+                                                "top-right",
+                                                "center-left",
+                                                "center-center",
+                                                "center-right",
+                                                "bottom-left",
+                                                "bottom-center",
+                                                "bottom-right",
+                                                "tiled"
+                                            ]
+                                        },
+                                        "opacity": {
+                                            "title": "Watermark Opacity",
+                                            "description": "Watermark opacity.",
+                                            "type": "number",
+                                            "multipleOf": 0.01,
+                                            "minimum": 0.1,
+                                            "maximum": 1
+                                        },
+                                        "fontColor": {
+                                            "title": "Font Color",
+                                            "description": "Text color in hex format.",
+                                            "type": "string",
+                                            "pattern": "^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$"
+                                        },
+                                        "bgColor": {
+                                            "title": "Background Color",
+                                            "description": "Background color in hex format.",
+                                            "type": "string",
+                                            "pattern": "^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$"
+                                        }
+                                    },
+                                    "oneOf": [
+                                        {
+                                            "required": [
+                                                "text"
+                                            ]
+                                        },
+                                        {
+                                            "required": [
+                                                "image"
+                                            ]
+                                        }
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            },
+                            "additionalProperties": false
+                        }
+                    },
+                    "allOf": [
+                        {
+                            "dependentRequired": {
+                                "width": [
+                                    "height"
+                                ],
+                                "height": [
+                                    "width"
+                                ]
+                            }
+                        },
+                        {
+                            "not": {
+                                "allOf": [
+                                    {
+                                        "required": [
+                                            "resolution"
+                                        ]
+                                    },
+                                    {
+                                        "anyOf": [
+                                            {
+                                                "required": [
+                                                    "width"
+                                                ]
+                                            },
+                                            {
+                                                "required": [
+                                                    "height"
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "if": {
+                                "properties": {
+                                    "settings": {
+                                        "properties": {
+                                            "task": {
+                                                "const": "upscale"
+                                            }
+                                        },
+                                        "required": [
+                                            "task"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "settings"
+                                ]
+                            },
+                            "then": {
+                                "not": {
+                                    "anyOf": [
+                                        {
+                                            "required": [
+                                                "positivePrompt"
+                                            ]
+                                        },
+                                        {
+                                            "properties": {
+                                                "settings": {
+                                                    "required": [
+                                                        "systemPrompt"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "settings"
+                                            ]
+                                        },
+                                        {
+                                            "properties": {
+                                                "settings": {
+                                                    "required": [
+                                                        "thinkingLevel"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "settings"
+                                            ]
+                                        },
+                                        {
+                                            "properties": {
+                                                "settings": {
+                                                    "required": [
+                                                        "webSearch"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "settings"
+                                            ]
+                                        },
+                                        {
+                                            "properties": {
+                                                "settings": {
+                                                    "required": [
+                                                        "imageSearch"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "settings"
+                                            ]
+                                        },
+                                        {
+                                            "properties": {
+                                                "settings": {
+                                                    "required": [
+                                                        "background"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "settings"
+                                            ]
+                                        },
+                                        {
+                                            "properties": {
+                                                "inputs": {
+                                                    "required": [
+                                                        "referenceVideos"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "inputs"
+                                            ]
+                                        },
+                                        {
+                                            "properties": {
+                                                "inputs": {
+                                                    "required": [
+                                                        "maskImage"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "inputs"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "if": {
+                                "properties": {
+                                    "outputFormat": {
+                                        "const": "SVG"
+                                    }
+                                },
+                                "required": [
+                                    "outputFormat"
+                                ]
+                            },
+                            "then": {
+                                "not": {
+                                    "anyOf": [
+                                        {
+                                            "properties": {
+                                                "settings": {
+                                                    "required": [
+                                                        "webSearch"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "settings"
+                                            ]
+                                        },
+                                        {
+                                            "properties": {
+                                                "settings": {
+                                                    "required": [
+                                                        "imageSearch"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "settings"
+                                            ]
+                                        },
+                                        {
+                                            "properties": {
+                                                "inputs": {
+                                                    "required": [
+                                                        "maskImage"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "inputs"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "if": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "width"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "height"
+                                        ]
+                                    }
+                                ]
+                            },
+                            "then": {
+                                "oneOf": [
+                                    {
+                                        "title": "1K (1:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1024
+                                            },
+                                            "height": {
+                                                "const": 1024
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (3:2)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1248
+                                            },
+                                            "height": {
+                                                "const": 832
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (2:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 832
+                                            },
+                                            "height": {
+                                                "const": 1248
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (4:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1152
+                                            },
+                                            "height": {
+                                                "const": 864
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (3:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 864
+                                            },
+                                            "height": {
+                                                "const": 1152
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (4:5)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 895
+                                            },
+                                            "height": {
+                                                "const": 1120
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (5:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1120
+                                            },
+                                            "height": {
+                                                "const": 895
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (9:16)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 756
+                                            },
+                                            "height": {
+                                                "const": 1344
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (16:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1344
+                                            },
+                                            "height": {
+                                                "const": 756
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (21:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1493
+                                            },
+                                            "height": {
+                                                "const": 640
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (4:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2048
+                                            },
+                                            "height": {
+                                                "const": 512
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (1:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 512
+                                            },
+                                            "height": {
+                                                "const": 2048
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (8:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2816
+                                            },
+                                            "height": {
+                                                "const": 352
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1K (1:8)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 352
+                                            },
+                                            "height": {
+                                                "const": 2816
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (1:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2048
+                                            },
+                                            "height": {
+                                                "const": 2048
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (3:2)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2496
+                                            },
+                                            "height": {
+                                                "const": 1664
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (2:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1664
+                                            },
+                                            "height": {
+                                                "const": 2496
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (4:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2336
+                                            },
+                                            "height": {
+                                                "const": 1752
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (3:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1752
+                                            },
+                                            "height": {
+                                                "const": 2336
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (4:5)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1817
+                                            },
+                                            "height": {
+                                                "const": 2272
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (5:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2272
+                                            },
+                                            "height": {
+                                                "const": 1817
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (9:16)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1530
+                                            },
+                                            "height": {
+                                                "const": 2720
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (16:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2720
+                                            },
+                                            "height": {
+                                                "const": 1530
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (21:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 3061
+                                            },
+                                            "height": {
+                                                "const": 1312
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (4:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 4096
+                                            },
+                                            "height": {
+                                                "const": 1024
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (1:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1024
+                                            },
+                                            "height": {
+                                                "const": 4096
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (8:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 5632
+                                            },
+                                            "height": {
+                                                "const": 704
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (1:8)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 704
+                                            },
+                                            "height": {
+                                                "const": 5632
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (1:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 4096
+                                            },
+                                            "height": {
+                                                "const": 4096
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (3:2)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 4992
+                                            },
+                                            "height": {
+                                                "const": 3328
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (2:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 3328
+                                            },
+                                            "height": {
+                                                "const": 4992
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (4:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 4672
+                                            },
+                                            "height": {
+                                                "const": 3504
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (3:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 3504
+                                            },
+                                            "height": {
+                                                "const": 4672
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (4:5)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 3634
+                                            },
+                                            "height": {
+                                                "const": 4544
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (5:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 4544
+                                            },
+                                            "height": {
+                                                "const": 3634
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (9:16)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 3060
+                                            },
+                                            "height": {
+                                                "const": 5440
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (16:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 5440
+                                            },
+                                            "height": {
+                                                "const": 3060
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (21:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 6122
+                                            },
+                                            "height": {
+                                                "const": 2624
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (4:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 8192
+                                            },
+                                            "height": {
+                                                "const": 2048
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (1:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2048
+                                            },
+                                            "height": {
+                                                "const": 8192
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (8:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 11264
+                                            },
+                                            "height": {
+                                                "const": 1408
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (1:8)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1408
+                                            },
+                                            "height": {
+                                                "const": 11264
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (1:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 8192
+                                            },
+                                            "height": {
+                                                "const": 8192
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (3:2)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 9984
+                                            },
+                                            "height": {
+                                                "const": 6656
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (2:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 6656
+                                            },
+                                            "height": {
+                                                "const": 9984
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (4:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 9344
+                                            },
+                                            "height": {
+                                                "const": 7008
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (3:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 7008
+                                            },
+                                            "height": {
+                                                "const": 9344
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (4:5)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 7268
+                                            },
+                                            "height": {
+                                                "const": 9088
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (5:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 9088
+                                            },
+                                            "height": {
+                                                "const": 7268
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (9:16)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 6120
+                                            },
+                                            "height": {
+                                                "const": 10880
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (16:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 10880
+                                            },
+                                            "height": {
+                                                "const": 6120
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (21:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 12244
+                                            },
+                                            "height": {
+                                                "const": 5248
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (4:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 16384
+                                            },
+                                            "height": {
+                                                "const": 4096
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (1:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 4096
+                                            },
+                                            "height": {
+                                                "const": 16384
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (8:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 22528
+                                            },
+                                            "height": {
+                                                "const": 2816
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "8K (1:8)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2816
+                                            },
+                                            "height": {
+                                                "const": 22528
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "if": {
+                                "properties": {
+                                    "inputs": {
+                                        "required": [
+                                            "maskImage"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "inputs"
+                                ]
+                            },
+                            "then": {
+                                "properties": {
+                                    "inputs": {
+                                        "required": [
+                                            "referenceImages"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "inputs"
+                                ]
+                            }
+                        },
+                        {
+                            "if": {
+                                "properties": {
+                                    "settings": {
+                                        "properties": {
+                                            "background": {
+                                                "const": "transparent"
+                                            }
+                                        },
+                                        "required": [
+                                            "background"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "settings"
+                                ]
+                            },
+                            "then": {
+                                "properties": {
+                                    "outputFormat": {
+                                        "enum": [
+                                            "PNG",
+                                            "WEBP",
+                                            "SVG"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "outputFormat"
+                                ]
+                            }
+                        },
+                        {
+                            "if": {
+                                "properties": {
+                                    "settings": {
+                                        "properties": {
+                                            "task": {
+                                                "const": "upscale"
+                                            }
+                                        },
+                                        "required": [
+                                            "task"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "settings"
+                                ]
+                            },
+                            "then": {
+                                "properties": {
+                                    "outputFormat": {
+                                        "enum": [
+                                            "JPG",
+                                            "PNG",
+                                            "WEBP"
+                                        ]
+                                    },
+                                    "inputs": {
+                                        "properties": {
+                                            "referenceImages": {
+                                                "maxItems": 1
+                                            }
+                                        },
+                                        "required": [
+                                            "referenceImages"
+                                        ]
+                                    },
+                                    "resolution": {
+                                        "enum": [
+                                            "2K",
+                                            "4K",
+                                            "8K"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "inputs"
+                                ]
+                            }
+                        },
+                        {
+                            "if": {
+                                "properties": {
+                                    "settings": {
+                                        "properties": {
+                                            "task": {
+                                                "const": "upscale"
+                                            }
+                                        },
+                                        "required": [
+                                            "task"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "settings"
+                                ]
+                            },
+                            "then": {
+                                "required": [
+                                    "resolution"
+                                ]
+                            }
+                        },
+                        {
+                            "if": {
+                                "not": {
+                                    "properties": {
+                                        "settings": {
+                                            "properties": {
+                                                "task": {
+                                                    "const": "upscale"
+                                                }
+                                            },
+                                            "required": [
+                                                "task"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "settings"
+                                    ]
+                                }
+                            },
+                            "then": {
+                                "required": [
+                                    "positivePrompt"
+                                ]
+                            }
+                        }
+                    ],
+                    "additionalProperties": false,
+                    "required": [
+                        "taskType",
+                        "taskUUID",
+                        "model"
+                    ]
+                },
+                "description": "You must always POST an array of task objects."
+            },
+            "ResponseBody": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "title": "Image Response",
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                                "taskType": {
+                                    "title": "Task Type",
+                                    "description": "Identifier for the type of task this response belongs to.",
+                                    "type": "string",
+                                    "const": "imageInference"
+                                },
+                                "taskUUID": {
+                                    "title": "Task UUID",
+                                    "description": "UUID v4 identifier echoed from the original request, used to match async responses to their tasks.",
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "cost": {
+                                    "title": "Cost",
+                                    "description": "Task cost in USD. Present when `includeCost` is set to `true` in the request.",
+                                    "type": "number"
+                                },
+                                "imageUUID": {
+                                    "title": "Image UUID",
+                                    "description": "UUID of the output image.",
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "imageURL": {
+                                    "title": "Image URL",
+                                    "description": "URL of the output image.",
+                                    "type": "string",
+                                    "format": "uri"
+                                },
+                                "imageBase64Data": {
+                                    "title": "Image Base64 Data",
+                                    "description": "Base64-encoded image data.",
+                                    "type": "string"
+                                },
+                                "imageDataURI": {
+                                    "title": "Image Data URI",
+                                    "description": "Data URI of the output image.",
+                                    "type": "string",
+                                    "format": "uri"
+                                },
+                                "seed": {
+                                    "title": "Seed",
+                                    "description": "The seed used for generation. If none was provided, shows the randomly generated seed.",
+                                    "type": "integer"
+                                },
+                                "NSFWContent": {
+                                    "title": "NSFW Content",
+                                    "description": "Flag indicating if NSFW content was detected.",
+                                    "type": "boolean"
+                                },
+                                "usage": {
+                                    "title": "Usage",
+                                    "description": "Token usage statistics for the request.",
+                                    "type": "object",
+                                    "properties": {
+                                        "promptTokens": {
+                                            "title": "Prompt Tokens",
+                                            "description": "Every input token, cached ones included.",
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "completionTokens": {
+                                            "title": "Completion Tokens",
+                                            "description": "Every output token, reasoning included.",
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "totalTokens": {
+                                            "title": "Total Tokens",
+                                            "description": "The sum of promptTokens and completionTokens.",
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "thinkingTokens": {
+                                            "title": "Thinking Tokens",
+                                            "description": "Deprecated in favor of completionTokensDetails.reasoningTokens. Output tokens spent reasoning, sent by some text models only.",
+                                            "deprecated": true,
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "promptTokensDetails": {
+                                            "title": "Prompt Tokens Details",
+                                            "description": "Input tokens by kind. Only the kinds the model reports are present.",
+                                            "type": "object",
+                                            "properties": {
+                                                "textTokens": {
+                                                    "title": "Text Tokens",
+                                                    "description": "Input tokens from text.",
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "imageTokens": {
+                                                    "title": "Image Tokens",
+                                                    "description": "Input tokens from images.",
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "videoTokens": {
+                                                    "title": "Video Tokens",
+                                                    "description": "Input tokens from video.",
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "audioTokens": {
+                                                    "title": "Audio Tokens",
+                                                    "description": "Input tokens from audio.",
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "cachedTokens": {
+                                                    "title": "Cached Tokens",
+                                                    "description": "Input tokens read from the provider's cache. They are part of promptTokens.",
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "cacheCreationTokens": {
+                                                    "title": "Cache Creation Tokens",
+                                                    "description": "Input tokens written into the provider's cache. They are part of promptTokens.",
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        },
+                                        "completionTokensDetails": {
+                                            "title": "Completion Tokens Details",
+                                            "description": "Output tokens by kind. Only the kinds the model reports are present.",
+                                            "type": "object",
+                                            "properties": {
+                                                "textTokens": {
+                                                    "title": "Text Tokens",
+                                                    "description": "Output tokens of text.",
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "imageTokens": {
+                                                    "title": "Image Tokens",
+                                                    "description": "Output tokens of images.",
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "audioTokens": {
+                                                    "title": "Audio Tokens",
+                                                    "description": "Output tokens of audio.",
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "reasoningTokens": {
+                                                    "title": "Reasoning Tokens",
+                                                    "description": "Output tokens the model spent reasoning before it answered. They are part of completionTokens.",
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "additionalProperties": false
+                                        }
+                                    },
+                                    "required": [
+                                        "promptTokens",
+                                        "completionTokens",
+                                        "totalTokens"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            },
+                            "required": [
+                                "taskType",
+                                "taskUUID",
+                                "imageUUID"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "title": "Error Response",
+                "description": "Standard error response returned by the Runware API.",
+                "type": "object",
+                "properties": {
+                    "errors": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "code",
+                                "message"
+                            ],
+                            "additionalProperties": true,
+                            "properties": {
+                                "code": {
+                                    "type": "string",
+                                    "description": "A short identifier for the error (e.g., invalidApiKey, timeoutProvider)."
+                                },
+                                "message": {
+                                    "type": "string",
+                                    "description": "A human-readable explanation of what went wrong."
+                                },
+                                "parameter": {
+                                    "type": "string",
+                                    "description": "The request parameter related to the error, if applicable."
+                                },
+                                "taskType": {
+                                    "type": "string",
+                                    "description": "The task type of the request that failed."
+                                },
+                                "taskUUID": {
+                                    "type": "string",
+                                    "description": "The unique identifier of the failed request."
+                                },
+                                "documentation": {
+                                    "type": "string",
+                                    "description": "A link to relevant documentation."
+                                }
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "errors"
+                ],
+                "additionalProperties": false
+            }
+        }
+    },
+    "paths": {
+        "/": {
+            "post": {
+                "summary": "Run Gemini Nano Banana 3",
+                "description": "Gemini Nano Banana 3 is Google's image generation and editing model that follows Nano Banana 2.1, and it takes text, image and video as input. It edits only the area you mark with a mask and leaves the rest of the image as it was, renders transparent backgrounds, and returns layered SVG files you can keep editing. It generates from 1K up to 8K, which suits brand assets, product imagery and design work that goes through several rounds of edits.",
+                "operationId": "run_google_gemini_nano_banana_3",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResponseBody"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request — Missing or invalid parameters.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized — No valid API key provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "Payment Required — Insufficient account balance.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden — The API key lacks permissions for this request.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests — Rate limit exceeded.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server Error — Something went wrong on Runware's end.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable — Temporarily unavailable (maintenance or capacity).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "security": [
+        {
+            "apiKeyAuth": []
+        }
+    ]
+}

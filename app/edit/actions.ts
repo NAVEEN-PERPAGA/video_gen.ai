@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import type { Generation } from "@/app/generate/actions";
 import { ApiError, apiFetch, apiFetchPage, apiSend, errorMessages } from "@/lib/api";
 import { emptyTimeline, type MediaRef, mediaKey, type Timeline } from "@/lib/editor/timeline";
-import type { Upload } from "@/lib/uploads";
+import type { Upload, UploadTarget } from "@/lib/uploads";
 
 /** A video editor project as node_scalable returns it (/workspaces/:id/projects). */
 export interface Project {
@@ -28,8 +28,9 @@ export interface Render {
   workspaceId: number;
   projectId: number | null;
   generationId: number;
+  /** 'queued' only on exports from before they rendered in the browser. */
   status: "queued" | "rendering" | "completed" | "failed";
-  /** 0 to 1. */
+  /** 0 to 1, as last reported by the exporting browser. */
   progress: number;
   error: string | null;
   startedAt: string | null;
@@ -139,36 +140,117 @@ export async function deleteProject(workspaceId: number, projectId: number): Pro
   }
 }
 
-/** Queues an export of the project as last saved. Poll `getRender` for its progress. */
+/** What the browser renders for an export: the project as last saved, and its media URLs keyed by mediaKey. */
+export interface RenderJob {
+  render: Render;
+  timeline: Timeline;
+  sources: Record<string, string>;
+}
+
+/** What the browser uploads: MP4, or WebM where it can't encode H.264. */
+export type RenderOutputType = "video/mp4" | "video/webm";
+
+/** Why the browser gave up on an export (the API shows the matching message to the workspace). */
+export type RenderFailReason = "cancelled" | "unsupported" | "media" | "error";
+
+type RenderResult = { render: Render; error?: undefined } | { error: string; ended?: boolean };
+
+/** An API error for an export that has already ended (failed for going quiet, or completed). */
+function renderError(err: unknown, fallback: string): { error: string; ended?: boolean } {
+  return {
+    error: errorMessages(err, fallback).join(" "),
+    ended: err instanceof ApiError && err.code === "RENDER_NOT_IN_PROGRESS",
+  };
+}
+
+/**
+ * Starts an export of the project as last saved. The browser then renders
+ * the returned timeline (export-button.tsx), reporting progress, and
+ * uploads the video.
+ */
 export async function startRender(
   workspaceId: number,
   projectId: number,
-): Promise<{ render: Render; error?: undefined } | { error: string }> {
+): Promise<{ job: RenderJob; error?: undefined } | { error: string }> {
   if (!validId(workspaceId, projectId)) return BAD_REQUEST;
   try {
-    const render = await apiFetch<Render>(`/workspaces/${workspaceId}/renders`, {
+    const job = await apiFetch<RenderJob>(`/workspaces/${workspaceId}/renders`, {
       method: "POST",
       body: JSON.stringify({ projectId }),
     });
-    return { render };
+    return { job };
   } catch (err) {
     return { error: errorMessages(err, "Could not start the export.").join(" ") };
   }
 }
 
-/** An export's progress; once completed, `video` is the finished file's URL. */
-export async function getRender(
+/** Reports the browser's progress (0 to 1); keeps the export alive. `ended` if it already ended. */
+export async function reportRenderProgress(
   workspaceId: number,
   renderId: number,
-): Promise<{ render: Render; video?: string; error?: undefined } | { error: string }> {
+  progress: number,
+): Promise<RenderResult> {
+  if (!validId(workspaceId, renderId) || !(progress >= 0 && progress <= 1)) return BAD_REQUEST;
+  try {
+    const render = await apiFetch<Render>(`/workspaces/${workspaceId}/renders/${renderId}/progress`, {
+      method: "POST",
+      body: JSON.stringify({ progress }),
+    });
+    return { render };
+  } catch (err) {
+    return renderError(err, "Could not report the export's progress.");
+  }
+}
+
+/** Where to PUT the rendered video: straight to storage, with exactly `target.headers`. */
+export async function getRenderUploadTarget(
+  workspaceId: number,
+  renderId: number,
+  contentType: RenderOutputType,
+  size: number,
+): Promise<{ target: UploadTarget; error?: undefined } | { error: string; ended?: boolean }> {
+  if (!validId(workspaceId, renderId) || !Number.isSafeInteger(size) || size <= 0) return BAD_REQUEST;
+  if (contentType !== "video/mp4" && contentType !== "video/webm") return BAD_REQUEST;
+  try {
+    const { target } = await apiFetch<{ render: Render; target: UploadTarget }>(
+      `/workspaces/${workspaceId}/renders/${renderId}/upload`,
+      { method: "POST", body: JSON.stringify({ contentType, size }) },
+    );
+    return { target };
+  } catch (err) {
+    return renderError(err, "Could not prepare the upload.");
+  }
+}
+
+/** Records the uploaded video. `video` is its URL. */
+export async function completeRender(
+  workspaceId: number,
+  renderId: number,
+): Promise<{ render: Render; video?: string; error?: undefined } | { error: string; ended?: boolean }> {
   if (!validId(workspaceId, renderId)) return BAD_REQUEST;
   try {
-    const render = await apiFetch<Render>(`/workspaces/${workspaceId}/renders/${renderId}`);
-    if (render.status !== "completed") return { render };
+    const render = await apiFetch<Render>(`/workspaces/${workspaceId}/renders/${renderId}/complete`, {
+      method: "POST",
+    });
     const generation = await apiFetch<Generation>(`/workspaces/${workspaceId}/generations/${render.generationId}`);
     return { render, video: generation.videoUrls[0] };
   } catch (err) {
-    return { error: errorMessages(err, "Could not check the export.").join(" ") };
+    return renderError(err, "Could not save the video.");
+  }
+}
+
+/** Gives up on an export. */
+export async function failRender(workspaceId: number, renderId: number, reason: RenderFailReason): Promise<RenderResult> {
+  if (!validId(workspaceId, renderId)) return BAD_REQUEST;
+  if (!["cancelled", "unsupported", "media", "error"].includes(reason)) return BAD_REQUEST;
+  try {
+    const render = await apiFetch<Render>(`/workspaces/${workspaceId}/renders/${renderId}/fail`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    });
+    return { render };
+  } catch (err) {
+    return renderError(err, "Could not stop the export.");
   }
 }
 
