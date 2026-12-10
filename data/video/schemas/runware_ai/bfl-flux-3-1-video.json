@@ -1,0 +1,1411 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Runware API - FLUX 3.1 Video",
+        "summary": "Video from image, clip and audio references in one request, with sound, up to 4K",
+        "description": "FLUX 3.1 Video is Black Forest Labs' video model for text-to-video, image-to-video and video built from up to eight image, video and audio references. It keeps people and products recognizable from their references, edits an existing clip from a prompt or carries its motion onto new subjects, and always returns sound with the picture. Clips run 5 to 20 seconds at up to 4K, which suits product videos, virtual try-on, ads and storyboards with consistent characters.",
+        "version": "1.0.0",
+        "x-model-id": "bfl-flux-3-1-video",
+        "x-air-id": "bfl:flux@3.1-video",
+        "x-status": "live",
+        "x-creator": {
+            "id": "black-forest-labs",
+            "name": "Black Forest Labs",
+            "logo": "https://assets.runware.ai/07bfd96d-d2df-4d52-aba5-636fb27874be.png"
+        },
+        "x-capabilities": [
+            "text-to-video",
+            "image-to-video",
+            "video-to-video",
+            "audio-to-video",
+            "edit",
+            "checkpoint",
+            "audio"
+        ],
+        "x-modes": [
+            {
+                "id": "text",
+                "inputs": []
+            },
+            {
+                "id": "reference-images",
+                "inputs": [
+                    "referenceImages"
+                ]
+            },
+            {
+                "id": "first-frame",
+                "inputs": [
+                    "frameImages"
+                ],
+                "frames": [
+                    "first"
+                ]
+            },
+            {
+                "id": "reference-videos",
+                "inputs": [
+                    "referenceVideos"
+                ]
+            },
+            {
+                "id": "reference-audios",
+                "inputs": [
+                    "referenceAudios"
+                ]
+            },
+            {
+                "id": "reference-images+reference-videos",
+                "inputs": [
+                    "referenceImages",
+                    "referenceVideos"
+                ]
+            },
+            {
+                "id": "reference-images+reference-audios",
+                "inputs": [
+                    "referenceImages",
+                    "referenceAudios"
+                ]
+            },
+            {
+                "id": "reference-videos+reference-audios",
+                "inputs": [
+                    "referenceVideos",
+                    "referenceAudios"
+                ]
+            },
+            {
+                "id": "reference-images+reference-videos+reference-audios",
+                "inputs": [
+                    "referenceImages",
+                    "referenceVideos",
+                    "referenceAudios"
+                ]
+            }
+        ],
+        "x-released-at": "2026-12-09T00:00:00Z",
+        "x-cover-image": "https://assets.runware.ai/covers/bfl-flux-3-1-video.jpg",
+        "x-examples": "https://runware.ai/docs/models/bfl-flux-3-1-video/examples.json",
+        "x-pricing": {
+            "currency": "USD",
+            "docs": "https://runware.ai/docs/models-api/pricing",
+            "rates": [
+                {
+                    "amount": 0.12,
+                    "unit": "durationSecond",
+                    "label": "Quality · T2V & I2V · 720p",
+                    "display": "$0.12 per second",
+                    "saleAmount": 0.06,
+                    "saleDisplay": "$0.06 per second"
+                },
+                {
+                    "amount": 0.22,
+                    "unit": "durationSecond",
+                    "label": "Quality · T2V & I2V · 1080p",
+                    "display": "$0.22 per second",
+                    "saleAmount": 0.11,
+                    "saleDisplay": "$0.11 per second"
+                },
+                {
+                    "amount": 0.28,
+                    "unit": "durationSecond",
+                    "label": "Quality · T2V & I2V · 2K",
+                    "display": "$0.28 per second",
+                    "saleAmount": 0.14,
+                    "saleDisplay": "$0.14 per second"
+                },
+                {
+                    "amount": 0.41,
+                    "unit": "durationSecond",
+                    "label": "Quality · T2V & I2V · 4K",
+                    "display": "$0.41 per second",
+                    "saleAmount": 0.205,
+                    "saleDisplay": "$0.205 per second"
+                },
+                {
+                    "amount": 0.13,
+                    "unit": "durationSecond",
+                    "label": "Quality · References · 720p",
+                    "display": "$0.13 per second",
+                    "saleAmount": 0.065,
+                    "saleDisplay": "$0.065 per second"
+                },
+                {
+                    "amount": 0.23,
+                    "unit": "durationSecond",
+                    "label": "Quality · References · 1080p",
+                    "display": "$0.23 per second",
+                    "saleAmount": 0.115,
+                    "saleDisplay": "$0.115 per second"
+                },
+                {
+                    "amount": 0.3,
+                    "unit": "durationSecond",
+                    "label": "Quality · References · 2K",
+                    "display": "$0.30 per second",
+                    "saleAmount": 0.15,
+                    "saleDisplay": "$0.15 per second"
+                },
+                {
+                    "amount": 0.44,
+                    "unit": "durationSecond",
+                    "label": "Quality · References · 4K",
+                    "display": "$0.44 per second",
+                    "saleAmount": 0.22,
+                    "saleDisplay": "$0.22 per second"
+                },
+                {
+                    "amount": 0.1,
+                    "unit": "durationSecond",
+                    "label": "Fast · T2V & I2V · 720p",
+                    "display": "$0.10 per second",
+                    "saleAmount": 0.05,
+                    "saleDisplay": "$0.05 per second"
+                },
+                {
+                    "amount": 0.2,
+                    "unit": "durationSecond",
+                    "label": "Fast · T2V & I2V · 1080p",
+                    "display": "$0.20 per second",
+                    "saleAmount": 0.1,
+                    "saleDisplay": "$0.10 per second"
+                },
+                {
+                    "amount": 0.26,
+                    "unit": "durationSecond",
+                    "label": "Fast · T2V & I2V · 2K",
+                    "display": "$0.26 per second",
+                    "saleAmount": 0.13,
+                    "saleDisplay": "$0.13 per second"
+                },
+                {
+                    "amount": 0.39,
+                    "unit": "durationSecond",
+                    "label": "Fast · T2V & I2V · 4K",
+                    "display": "$0.39 per second",
+                    "saleAmount": 0.195,
+                    "saleDisplay": "$0.195 per second"
+                },
+                {
+                    "amount": 0.11,
+                    "unit": "durationSecond",
+                    "label": "Fast · References · 720p",
+                    "display": "$0.11 per second",
+                    "saleAmount": 0.055,
+                    "saleDisplay": "$0.055 per second"
+                },
+                {
+                    "amount": 0.21,
+                    "unit": "durationSecond",
+                    "label": "Fast · References · 1080p",
+                    "display": "$0.21 per second",
+                    "saleAmount": 0.105,
+                    "saleDisplay": "$0.105 per second"
+                },
+                {
+                    "amount": 0.28,
+                    "unit": "durationSecond",
+                    "label": "Fast · References · 2K",
+                    "display": "$0.28 per second",
+                    "saleAmount": 0.14,
+                    "saleDisplay": "$0.14 per second"
+                },
+                {
+                    "amount": 0.42,
+                    "unit": "durationSecond",
+                    "label": "Fast · References · 4K",
+                    "display": "$0.42 per second",
+                    "saleAmount": 0.21,
+                    "saleDisplay": "$0.21 per second"
+                }
+            ],
+            "examples": [
+                {
+                    "id": "sash-window-restoration-reel",
+                    "configuration": "first-frame · 720p",
+                    "price": 0.6,
+                    "latencyMs": 33153
+                },
+                {
+                    "id": "radio-museum-foley-set-replacement",
+                    "configuration": "video-edit · 720p",
+                    "price": 0.78,
+                    "latencyMs": 117573
+                },
+                {
+                    "id": "pipe-organ-bellows-b-roll",
+                    "configuration": "text-to-video · 720p",
+                    "price": 1.08,
+                    "latencyMs": 32659
+                },
+                {
+                    "id": "rare-book-cradle-demo",
+                    "configuration": "reference-to-video · 1080p",
+                    "price": 1.15,
+                    "latencyMs": 84250
+                }
+            ],
+            "sale": {
+                "title": "50% OFF",
+                "description": "50% off all generations until December 23, 2026",
+                "percentOff": 50,
+                "endsAt": "2026-12-23T16:00:00Z"
+            }
+        }
+    },
+    "externalDocs": {
+        "description": "FLUX 3.1 Video on Runware",
+        "url": "https://runware.ai/docs/models/bfl-flux-3-1-video"
+    },
+    "servers": [
+        {
+            "url": "https://api.runware.ai/v1",
+            "description": "Runware REST API"
+        }
+    ],
+    "components": {
+        "securitySchemes": {
+            "apiKeyAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "Runware API Key (e.g., Bearer <your-key>)"
+            }
+        },
+        "schemas": {
+            "AuthenticationTask": {
+                "title": "Authentication",
+                "description": "Authenticates a connection using an API key. Can be sent as the first element of the request array as an alternative to using the Authorization header.",
+                "type": "object",
+                "x-response-schema": "https://schemas.runware.ai/responses/utilities/authentication.json",
+                "properties": {
+                    "taskType": {
+                        "title": "Task Type",
+                        "description": "Identifier for the type of task being performed.",
+                        "type": "string",
+                        "const": "authentication"
+                    },
+                    "apiKey": {
+                        "title": "API Key",
+                        "description": "Your Runware API key.",
+                        "type": "string"
+                    },
+                    "connectionSessionUUID": {
+                        "title": "Connection Session UUID",
+                        "description": "Optional session UUID to resume a previous connection and receive any buffered results.",
+                        "type": "string",
+                        "format": "uuid"
+                    }
+                },
+                "required": [
+                    "taskType",
+                    "apiKey"
+                ],
+                "additionalProperties": false
+            },
+            "RequestBody": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "x-constraints": [
+                        {
+                            "operation": "fileSize",
+                            "parameters": [
+                                "inputs.frameImages",
+                                "inputs.referenceImages"
+                            ],
+                            "maximum": 20971520,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "fileSize",
+                            "parameters": [
+                                "inputs.referenceVideos"
+                            ],
+                            "maximum": 52428800,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "duration",
+                            "parameters": [
+                                "inputs.referenceVideos"
+                            ],
+                            "maximum": 20,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "fileSize",
+                            "parameters": [
+                                "inputs.referenceAudios"
+                            ],
+                            "maximum": 20971520,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "duration",
+                            "parameters": [
+                                "inputs.referenceAudios"
+                            ],
+                            "maximum": 20,
+                            "scope": "each"
+                        },
+                        {
+                            "operation": "fileFormat",
+                            "parameters": [
+                                "inputs.referenceVideos"
+                            ],
+                            "allowed": [
+                                "mp4",
+                                "mov"
+                            ]
+                        },
+                        {
+                            "operation": "fileCount",
+                            "parameters": [
+                                "inputs.referenceImages",
+                                "inputs.referenceVideos",
+                                "inputs.referenceAudios"
+                            ],
+                            "maximum": 8
+                        }
+                    ],
+                    "properties": {
+                        "model": {
+                            "title": "Model",
+                            "description": "Send `auto` instead of an AIR identifier to have the model router choose the model for this task. The rest of the request is unchanged, every value you send is kept, and only the parameters you leave out are filled in. See [Model Router](https://runware.ai/docs/models-api/model-router).\n\n[Read full documentation](https://runware.ai/docs/models/bfl-flux-3-1-video#model)",
+                            "type": "string",
+                            "const": "bfl:flux@3.1-video"
+                        },
+                        "inputs": {
+                            "title": "Inputs",
+                            "description": "Input assets for the task.",
+                            "type": "object",
+                            "properties": {
+                                "referenceImages": {
+                                    "title": "Reference Images",
+                                    "description": "List of reference images (UUID, URL, Data URI, or Base64).",
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "items": {
+                                        "title": "Image",
+                                        "description": "Image input (UUID, URL, Data URI, or Base64).",
+                                        "type": "string",
+                                        "anyOf": [
+                                            {
+                                                "format": "uuid"
+                                            },
+                                            {
+                                                "format": "uri"
+                                            },
+                                            {
+                                                "pattern": "^data:image\\/[a-zA-Z]+;base64,[a-zA-Z0-9+/=]+$"
+                                            },
+                                            {
+                                                "pattern": "^[a-zA-Z0-9+/=]+$"
+                                            }
+                                        ]
+                                    },
+                                    "maxItems": 8
+                                },
+                                "frameImages": {
+                                    "title": "Frame Images",
+                                    "description": "List of frame-specific image inputs. Each item can be either a plain image input (UUID, URL, Data URI, or Base64) or an object with an image and a target position in the video.\n\nThe `frameImages` parameter allows you to constrain specific frames within the video sequence, ensuring that particular visual content appears at designated points. Position can be specified using `frame` (named positions or frame indices) or `timestamp` (seconds), depending on model support. This is different from `referenceImages`, which provide overall visual guidance without constraining specific timeline positions.\n\nWhen the `frame` parameter is omitted, automatic distribution rules apply:\n\n- **1 image**: Used as the first frame.\n\n**Examples**:\n\n**Shorthand format:** When you don't need to specify a frame position, you can pass a plain image input directly.\n\n```json\n\"frameImages\": [\n  \"aac49721-1964-481a-ae78-8a4e29b91402\"\n]\n```\n\n**Object format:** When you need to specify a position, use an object with `image` and either `frame` or `timestamp` (model-dependent).\n\n```json\n\"frameImages\": [\n  {\n    \"image\": \"aac49721-1964-481a-ae78-8a4e29b91402\",\n    \"frame\": \"first\"\n  }\n]\n```\n\n[Read full documentation](https://runware.ai/docs/models/bfl-flux-3-1-video#frameImages)",
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "contains": {
+                                        "not": {
+                                            "type": "object",
+                                            "properties": {
+                                                "frame": {
+                                                    "enum": [
+                                                        "last",
+                                                        -1
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "frame"
+                                            ],
+                                            "additionalProperties": true
+                                        }
+                                    },
+                                    "items": {
+                                        "anyOf": [
+                                            {
+                                                "title": "Image",
+                                                "description": "Image input (UUID, URL, Data URI, or Base64).",
+                                                "type": "string",
+                                                "anyOf": [
+                                                    {
+                                                        "format": "uuid"
+                                                    },
+                                                    {
+                                                        "format": "uri"
+                                                    },
+                                                    {
+                                                        "pattern": "^data:image\\/[a-zA-Z]+;base64,[a-zA-Z0-9+/=]+$"
+                                                    },
+                                                    {
+                                                        "pattern": "^[a-zA-Z0-9+/=]+$"
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "type": "object",
+                                                "properties": {
+                                                    "image": {
+                                                        "title": "Image",
+                                                        "description": "Image input (UUID, URL, Data URI, or Base64).",
+                                                        "type": "string",
+                                                        "anyOf": [
+                                                            {
+                                                                "format": "uuid"
+                                                            },
+                                                            {
+                                                                "format": "uri"
+                                                            },
+                                                            {
+                                                                "pattern": "^data:image\\/[a-zA-Z]+;base64,[a-zA-Z0-9+/=]+$"
+                                                            },
+                                                            {
+                                                                "pattern": "^[a-zA-Z0-9+/=]+$"
+                                                            }
+                                                        ]
+                                                    },
+                                                    "frame": {
+                                                        "title": "Frame",
+                                                        "description": "Target frame position for the image. This model only supports the first frame.",
+                                                        "oneOf": [
+                                                            {
+                                                                "const": "first",
+                                                                "description": "First frame of the video."
+                                                            },
+                                                            {
+                                                                "const": 0,
+                                                                "description": "Frame index 0 (first frame)."
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "image"
+                                                ],
+                                                "additionalProperties": false
+                                            }
+                                        ]
+                                    },
+                                    "maxItems": 1
+                                },
+                                "referenceVideos": {
+                                    "title": "Reference Videos",
+                                    "description": "List of reference videos (UUID or URL). A clip sent here can be edited from the prompt, or lend its motion and timing to new subjects.",
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "items": {
+                                        "title": "Video",
+                                        "description": "Video input (UUID or URL).",
+                                        "type": "string",
+                                        "anyOf": [
+                                            {
+                                                "format": "uuid"
+                                            },
+                                            {
+                                                "format": "uri"
+                                            }
+                                        ]
+                                    },
+                                    "maxItems": 8
+                                },
+                                "referenceAudios": {
+                                    "title": "Reference Audios",
+                                    "description": "List of reference audios (UUID or URL).",
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "items": {
+                                        "title": "Audio",
+                                        "description": "Audio input (UUID or URL).",
+                                        "type": "string",
+                                        "anyOf": [
+                                            {
+                                                "format": "uuid"
+                                            },
+                                            {
+                                                "format": "uri"
+                                            }
+                                        ]
+                                    },
+                                    "maxItems": 8
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "positivePrompt": {
+                            "title": "Positive Prompt",
+                            "description": "Text prompt describing elements to include in the generated output. Reference images, videos, and audios are referred to as `image 1`, `video 1`, and `audio 1`, numbered in order within each input. At most 32,768 bytes in UTF-8, and must satisfy `E / 32768 + N / 10922 <= 1`, where `N` counts the non-ASCII characters and `E` the rest.",
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 32768,
+                            "x-max-length-non-ascii": 10922
+                        },
+                        "width": {
+                            "title": "Width",
+                            "description": "Width of the generated media in pixels.",
+                            "type": "integer"
+                        },
+                        "height": {
+                            "title": "Height",
+                            "description": "Height of the generated media in pixels.",
+                            "type": "integer"
+                        },
+                        "resolution": {
+                            "title": "Resolution",
+                            "description": "Resolution preset for the output. When used with input media, automatically matches the aspect ratio from the input. Without input media, the model picks the aspect ratio. Without `resolution`, `width`, or `height`, the output is 720p.",
+                            "type": "string",
+                            "enum": [
+                                "720p",
+                                "1080p",
+                                "2k",
+                                "4k"
+                            ]
+                        },
+                        "duration": {
+                            "title": "Duration",
+                            "description": "Length of the generated video in seconds. The total number of frames produced is determined by duration multiplied by the model's frame rate (fps).",
+                            "type": [
+                                "integer",
+                                "string"
+                            ],
+                            "default": "auto",
+                            "oneOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 5,
+                                    "maximum": 20
+                                },
+                                {
+                                    "description": "Picks the length from the prompt and inputs.",
+                                    "const": "auto"
+                                }
+                            ]
+                        },
+                        "settings": {
+                            "title": "Settings",
+                            "description": "Global inference settings.",
+                            "type": "object",
+                            "properties": {
+                                "mode": {
+                                    "type": "string",
+                                    "title": "Mode",
+                                    "description": "Speed and quality trade-off.",
+                                    "enum": [
+                                        "quality",
+                                        "fast"
+                                    ],
+                                    "default": "quality"
+                                },
+                                "safetyTolerance": {
+                                    "title": "Safety Tolerance",
+                                    "description": "Tolerance level for content moderation. Lower values are stricter, higher values more permissive.",
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 4,
+                                    "default": 2
+                                }
+                            },
+                            "additionalProperties": false
+                        },
+                        "taskType": {
+                            "title": "Task Type",
+                            "description": "Identifier for the type of task being performed.",
+                            "type": "string",
+                            "const": "videoInference"
+                        },
+                        "taskUUID": {
+                            "title": "Task UUID",
+                            "description": "UUID v4 identifier for tracking tasks and matching async responses. Must be unique per task.",
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "webhookURL": {
+                            "title": "Webhook URL",
+                            "description": "Webhook URL that receives JSON responses via HTTP POST when generation tasks complete. For batch requests with multiple results, each completed item triggers a separate webhook call as it becomes available.",
+                            "type": "string",
+                            "format": "uri"
+                        },
+                        "includeCost": {
+                            "title": "Include Cost",
+                            "description": "Include task cost in the response.",
+                            "type": "boolean"
+                        },
+                        "numberResults": {
+                            "title": "Number of Results",
+                            "description": "Number of results to generate. Each result uses a different seed, producing variations of the same parameters.",
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1,
+                            "maximum": 4
+                        },
+                        "uploadEndpoint": {
+                            "title": "Upload Endpoint",
+                            "description": "Specifies a URL where the generated content will be automatically uploaded using the HTTP PUT method. The raw binary data of the media file is sent directly as the request body. For secure uploads to cloud storage, use presigned URLs that include temporary authentication credentials.\n\n**Common use cases:**\n\n- **Cloud storage**: Upload directly to S3 buckets, Google Cloud Storage, or Azure Blob Storage using presigned URLs.\n- **CDN integration**: Upload to content delivery networks for immediate distribution.\n\n```text\n// S3 presigned URL for secure upload\nhttps://your-bucket.s3.amazonaws.com/generated/content.mp4?X-Amz-Signature=abc123&X-Amz-Expires=3600\n\n// Google Cloud Storage presigned URL\nhttps://storage.googleapis.com/your-bucket/content.jpg?X-Goog-Signature=xyz789\n\n// Custom storage endpoint\nhttps://storage.example.com/uploads/generated-image.jpg\n```\n\nThe content data will be sent as the request body to the specified URL when generation is complete.\n\n[Read full documentation](https://runware.ai/docs/models/bfl-flux-3-1-video#uploadEndpoint)",
+                            "type": "string",
+                            "format": "uri"
+                        },
+                        "ttl": {
+                            "title": "TTL",
+                            "description": "Time-to-live (TTL) in seconds for generated content. Only applies when `outputType` is `URL`.",
+                            "type": "integer",
+                            "minimum": 60
+                        },
+                        "outputType": {
+                            "title": "Output Type",
+                            "description": "Video output type.",
+                            "type": "string",
+                            "enum": [
+                                "URL"
+                            ],
+                            "default": "URL"
+                        },
+                        "outputFormat": {
+                            "title": "Output Format",
+                            "description": "Specifies the file format of the generated output. The available values depend on the task type and the specific model's capabilities.\n\n- `MP4`: Widely supported video container (H.264), recommended for general use.\n- `WEBM`: Optimized for web delivery.\n- `MOV`: QuickTime format, common in professional workflows (Apple ecosystem).\n\n[Read full documentation](https://runware.ai/docs/models/bfl-flux-3-1-video#outputFormat)",
+                            "type": "string",
+                            "enum": [
+                                "MP4",
+                                "WEBM",
+                                "MOV"
+                            ],
+                            "default": "MP4"
+                        },
+                        "outputQuality": {
+                            "title": "Output Quality",
+                            "description": "Compression quality of the output. Higher values preserve quality but increase file size.",
+                            "type": "integer",
+                            "minimum": 20,
+                            "maximum": 99,
+                            "default": 95
+                        },
+                        "deliveryMethod": {
+                            "title": "Delivery Method",
+                            "description": "Determines how the API delivers task results.",
+                            "type": "string",
+                            "oneOf": [
+                                {
+                                    "const": "sync",
+                                    "description": "Returns results directly in the API response. Over HTTP, a task still running after 120 seconds continues as an async task and comes back with status 'processing'. Poll for its results using getResponse."
+                                },
+                                {
+                                    "const": "async",
+                                    "description": "Returns an immediate acknowledgment with the task UUID. Poll for results using getResponse."
+                                }
+                            ],
+                            "default": "async"
+                        },
+                        "safety": {
+                            "type": "object",
+                            "title": "Safety Settings",
+                            "description": "Content safety checking configuration for video generation.",
+                            "properties": {
+                                "checkContent": {
+                                    "title": "Check Content",
+                                    "description": "Enable or disable content safety checking. Increases total generation time and adds a small charge on top of the generation cost.",
+                                    "type": "boolean"
+                                },
+                                "mode": {
+                                    "title": "Safety Mode",
+                                    "description": "Safety checking mode for video generation.",
+                                    "type": "string",
+                                    "oneOf": [
+                                        {
+                                            "const": "fast",
+                                            "title": "Fast",
+                                            "description": "Checks key frames."
+                                        },
+                                        {
+                                            "const": "full",
+                                            "title": "Full",
+                                            "description": "Checks all frames."
+                                        }
+                                    ]
+                                },
+                                "blockContent": {
+                                    "title": "Block Content",
+                                    "description": "Content blocking before generation. Moderates the request's text and input images, and rejects the request when they are flagged, so nothing is generated or charged. Input videos, audio and documents are not moderated. Adds a short delay before generation starts.",
+                                    "type": "boolean"
+                                }
+                            },
+                            "allOf": [
+                                {
+                                    "if": {
+                                        "required": [
+                                            "checkContent"
+                                        ],
+                                        "properties": {
+                                            "checkContent": {
+                                                "const": true
+                                            }
+                                        }
+                                    },
+                                    "then": {
+                                        "properties": {
+                                            "mode": {
+                                                "default": "fast"
+                                            }
+                                        }
+                                    },
+                                    "else": {
+                                        "properties": {
+                                            "mode": false
+                                        }
+                                    }
+                                }
+                            ],
+                            "additionalProperties": false
+                        }
+                    },
+                    "required": [
+                        "positivePrompt",
+                        "taskType",
+                        "taskUUID",
+                        "model"
+                    ],
+                    "allOf": [
+                        {
+                            "dependentRequired": {
+                                "width": [
+                                    "height"
+                                ],
+                                "height": [
+                                    "width"
+                                ]
+                            }
+                        },
+                        {
+                            "not": {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "inputs": {
+                                                "required": [
+                                                    "frameImages"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "inputs"
+                                        ]
+                                    },
+                                    {
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "inputs": {
+                                                        "required": [
+                                                            "referenceImages"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "inputs"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "inputs": {
+                                                        "required": [
+                                                            "referenceVideos"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "inputs"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "inputs": {
+                                                        "required": [
+                                                            "referenceAudios"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "inputs"
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "not": {
+                                "allOf": [
+                                    {
+                                        "required": [
+                                            "resolution"
+                                        ]
+                                    },
+                                    {
+                                        "anyOf": [
+                                            {
+                                                "required": [
+                                                    "width"
+                                                ]
+                                            },
+                                            {
+                                                "required": [
+                                                    "height"
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "if": {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "width"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "height"
+                                        ]
+                                    }
+                                ]
+                            },
+                            "then": {
+                                "oneOf": [
+                                    {
+                                        "title": "720p (~21:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1440
+                                            },
+                                            "height": {
+                                                "const": 608
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "720p (2:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1344
+                                            },
+                                            "height": {
+                                                "const": 672
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "720p (~16:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1280
+                                            },
+                                            "height": {
+                                                "const": 704
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "720p (~4:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1088
+                                            },
+                                            "height": {
+                                                "const": 800
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "720p (1:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 960
+                                            },
+                                            "height": {
+                                                "const": 960
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "720p (~3:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 800
+                                            },
+                                            "height": {
+                                                "const": 1088
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "720p (~9:16)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 704
+                                            },
+                                            "height": {
+                                                "const": 1280
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "720p (~9:21)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 608
+                                            },
+                                            "height": {
+                                                "const": 1440
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1080p (~21:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2176
+                                            },
+                                            "height": {
+                                                "const": 928
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1080p (~2:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2016
+                                            },
+                                            "height": {
+                                                "const": 1024
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1080p (~16:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1920
+                                            },
+                                            "height": {
+                                                "const": 1088
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1080p (~4:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1632
+                                            },
+                                            "height": {
+                                                "const": 1216
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1080p (1:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1440
+                                            },
+                                            "height": {
+                                                "const": 1440
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1080p (~3:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1216
+                                            },
+                                            "height": {
+                                                "const": 1632
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1080p (~9:16)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1088
+                                            },
+                                            "height": {
+                                                "const": 1920
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "1080p (~9:21)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 928
+                                            },
+                                            "height": {
+                                                "const": 2176
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (21:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2912
+                                            },
+                                            "height": {
+                                                "const": 1248
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (~2:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2720
+                                            },
+                                            "height": {
+                                                "const": 1376
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (16:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2560
+                                            },
+                                            "height": {
+                                                "const": 1440
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (4:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2176
+                                            },
+                                            "height": {
+                                                "const": 1632
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (1:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1920
+                                            },
+                                            "height": {
+                                                "const": 1920
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (3:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1632
+                                            },
+                                            "height": {
+                                                "const": 2176
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (9:16)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1440
+                                            },
+                                            "height": {
+                                                "const": 2560
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "2K (9:21)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1248
+                                            },
+                                            "height": {
+                                                "const": 2912
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (~21:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 4352
+                                            },
+                                            "height": {
+                                                "const": 1856
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (~2:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 4032
+                                            },
+                                            "height": {
+                                                "const": 2048
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (~16:9)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 3840
+                                            },
+                                            "height": {
+                                                "const": 2176
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (~4:3)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 3264
+                                            },
+                                            "height": {
+                                                "const": 2432
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (1:1)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2880
+                                            },
+                                            "height": {
+                                                "const": 2880
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (~3:4)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2432
+                                            },
+                                            "height": {
+                                                "const": 3264
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (~9:16)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 2176
+                                            },
+                                            "height": {
+                                                "const": 3840
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "title": "4K (~9:21)",
+                                        "properties": {
+                                            "width": {
+                                                "const": 1856
+                                            },
+                                            "height": {
+                                                "const": 4352
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ],
+                    "additionalProperties": false
+                },
+                "description": "You must always POST an array of task objects."
+            },
+            "ResponseBody": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "description": "Unknown response structure"
+                        }
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "title": "Error Response",
+                "description": "Standard error response returned by the Runware API.",
+                "type": "object",
+                "properties": {
+                    "errors": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "code",
+                                "message"
+                            ],
+                            "additionalProperties": true,
+                            "properties": {
+                                "code": {
+                                    "type": "string",
+                                    "description": "A short identifier for the error (e.g., invalidApiKey, timeoutProvider)."
+                                },
+                                "message": {
+                                    "type": "string",
+                                    "description": "A human-readable explanation of what went wrong."
+                                },
+                                "parameter": {
+                                    "type": "string",
+                                    "description": "The request parameter related to the error, if applicable."
+                                },
+                                "taskType": {
+                                    "type": "string",
+                                    "description": "The task type of the request that failed."
+                                },
+                                "taskUUID": {
+                                    "type": "string",
+                                    "description": "The unique identifier of the failed request."
+                                },
+                                "documentation": {
+                                    "type": "string",
+                                    "description": "A link to relevant documentation."
+                                }
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "errors"
+                ],
+                "additionalProperties": false
+            }
+        }
+    },
+    "paths": {
+        "/": {
+            "post": {
+                "summary": "Run FLUX 3.1 Video",
+                "description": "FLUX 3.1 Video is Black Forest Labs' video model for text-to-video, image-to-video and video built from up to eight image, video and audio references. It keeps people and products recognizable from their references, edits an existing clip from a prompt or carries its motion onto new subjects, and always returns sound with the picture. Clips run 5 to 20 seconds at up to 4K, which suits product videos, virtual try-on, ads and storyboards with consistent characters.",
+                "operationId": "run_bfl_flux_3_1_video",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestBody"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ResponseBody"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request — Missing or invalid parameters.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized — No valid API key provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "Payment Required — Insufficient account balance.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden — The API key lacks permissions for this request.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests — Rate limit exceeded.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server Error — Something went wrong on Runware's end.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable — Temporarily unavailable (maintenance or capacity).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "security": [
+        {
+            "apiKeyAuth": []
+        }
+    ]
+}

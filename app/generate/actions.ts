@@ -10,6 +10,8 @@ import type { Upload } from "@/lib/uploads";
 export interface Generation {
   id: number;
   workspaceId: number;
+  /** Who started it; null if they've since deleted their account. */
+  createdBy: string | null;
   status: "processing" | "completed" | "failed";
   /** Which of videoUrls / imageUrls the results are in. */
   mediaType: MediaType;

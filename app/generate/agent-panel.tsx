@@ -25,6 +25,7 @@ function isBusy(session: AgentSession | null) {
 function asGeneration(g: AgentGeneration): Generation {
   return {
     workspaceId: 0,
+    createdBy: null,
     mediaType: "image",
     model: null,
     videoUrls: [],

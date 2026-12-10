@@ -71,16 +71,20 @@ type AbortReason = "cancelled" | "ended" | "unmounted";
 
 type State =
   | { phase: "idle" }
+  /** Picking the workspace the video is saved to. */
+  | { phase: "choose" }
   | { phase: "starting" }
   | { phase: "rendering"; progress: number }
   | { phase: "uploading" }
   | { phase: "saving" }
-  | { phase: "done"; video?: string }
+  | { phase: "done"; video?: string; workspaceId: number }
   | { phase: "failed"; message: string };
 
 /** The export in progress: what's needed to report on it, stop it, or fail it. */
 interface Running {
   renderId: number;
+  /** The workspace the video is saved to; the export's API calls go there. */
+  workspaceId: number;
   abort: AbortController;
   /** Latest progress, 0 to 1, for the next report. */
   progress: number;
@@ -94,19 +98,25 @@ interface Running {
  * URLs), renders it with Remotion's web renderer on this device, uploads
  * the file straight to storage and records it. The API never renders, so
  * exports cost the server nothing. The finished video is also a
- * generation, so it shows up in the studio's gallery.
+ * generation, so it shows up in the studio's gallery of the workspace
+ * picked before starting (projects belong to the user, so any of their
+ * workspaces can take the video).
  *
  * The tab must stay open until it's done: closing it stops the export (the
  * server fails it once progress reports stop).
  */
 export function ExportButton({
-  workspaceId,
+  workspaces,
+  defaultWorkspaceId,
   projectId,
   aspect,
   disabled,
   flush,
 }: {
-  workspaceId: number;
+  /** Where the video can be saved: the user's workspaces. */
+  workspaces: { id: number; name: string }[];
+  /** Offered first (the workspace the media panel shows) until another is picked. */
+  defaultWorkspaceId: number | null;
   projectId: number;
   /** The project's aspect, to check this browser can encode that size before starting. */
   aspect: Aspect;
@@ -119,6 +129,10 @@ export function ExportButton({
   const rootRef = useRef<HTMLDivElement>(null);
   const runningRef = useRef<Running | null>(null);
   useDismiss(rootRef, open, useCallback(() => setOpen(false), []));
+  /** The workspace picked for the video, once the user has picked one. */
+  const [picked, setPicked] = useState<number | null>(null);
+  const target = workspaces.find((ws) => ws.id === picked)?.id ?? defaultWorkspaceId ?? workspaces[0]?.id ?? null;
+  const nameOf = (id: number) => workspaces.find((ws) => ws.id === id)?.name ?? "the workspace";
 
   const busy =
     state.phase === "starting" || state.phase === "rendering" || state.phase === "uploading" || state.phase === "saving";
@@ -128,9 +142,9 @@ export function ExportButton({
     async (running: Running, reason: RenderFailReason) => {
       if (running.ended) return;
       running.ended = true;
-      await failRender(workspaceId, running.renderId, reason);
+      await failRender(running.workspaceId, running.renderId, reason);
     },
-    [workspaceId],
+    [],
   );
 
   // While exporting: report progress regularly (it keeps the export alive),
@@ -140,7 +154,7 @@ export function ExportButton({
     const timer = setInterval(async () => {
       const running = runningRef.current;
       if (!running || running.ended) return;
-      const result = await reportRenderProgress(workspaceId, running.renderId, running.progress);
+      const result = await reportRenderProgress(running.workspaceId, running.renderId, running.progress);
       // The server ended it (e.g. it went quiet too long): stop rendering.
       if (result.error !== undefined && result.ended) {
         running.ended = true;
@@ -153,7 +167,7 @@ export function ExportButton({
       clearInterval(timer);
       window.removeEventListener("beforeunload", warn);
     };
-  }, [busy, workspaceId]);
+  }, [busy]);
 
   // Leaving the editor stops the export: nothing would finish it.
   useEffect(
@@ -172,7 +186,15 @@ export function ExportButton({
     setOpen(true);
   }, []);
 
-  async function start() {
+  /** Asks where to save the video, unless there's only one place it can go. */
+  function choose() {
+    if (workspaces.length === 1) return void start(workspaces[0].id);
+    setState({ phase: "choose" });
+    setOpen(true);
+  }
+
+  async function start(workspaceId: number) {
+    setPicked(workspaceId);
     setOpen(true);
     setState({ phase: "starting" });
 
@@ -187,7 +209,13 @@ export function ExportButton({
     if (started.error !== undefined) return fail(started.error);
     const { render, timeline, sources } = started.job;
 
-    const running: Running = { renderId: render.id, abort: new AbortController(), progress: 0, ended: false };
+    const running: Running = {
+      renderId: render.id,
+      workspaceId,
+      abort: new AbortController(),
+      progress: 0,
+      ended: false,
+    };
     runningRef.current = running;
     const { signal } = running.abort;
     const abortMessage = () =>
@@ -274,7 +302,7 @@ export function ExportButton({
     }
     running.ended = true;
     runningRef.current = null;
-    setState({ phase: "done", video: completed.video });
+    setState({ phase: "done", video: completed.video, workspaceId });
     setOpen(true);
   }
 
@@ -298,8 +326,11 @@ export function ExportButton({
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        onClick={busy || state.phase === "done" || state.phase === "failed" ? () => setOpen((o) => !o) : start}
-        disabled={disabled && !busy && state.phase === "idle"}
+        onClick={
+          busy || state.phase === "done" || state.phase === "failed" ? () => setOpen((o) => !o) : choose
+        }
+        disabled={(disabled || target === null) && !busy && (state.phase === "idle" || state.phase === "choose")}
+        title={target === null ? "Create a workspace in the studio to export into" : undefined}
         className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-indigo-500 px-3 text-xs font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <DownloadIcon className="size-4" />
@@ -316,6 +347,38 @@ export function ExportButton({
           >
             <XIcon className="size-4" />
           </button>
+          {state.phase === "choose" && target !== null && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void start(target);
+              }}
+            >
+              <label htmlFor="export-workspace" className="font-medium">
+                Save the video to
+              </label>
+              <select
+                id="export-workspace"
+                value={target}
+                onChange={(e) => setPicked(Number(e.target.value))}
+                className="mt-2 h-8 w-full cursor-pointer rounded-md border border-white/15 bg-zinc-950 px-2 text-xs"
+              >
+                {workspaces.map((ws) => (
+                  <option key={ws.id} value={ws.id}>
+                    {ws.name}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-2 text-xs text-zinc-400">It appears in that workspace&apos;s gallery in the studio.</p>
+              <button
+                type="submit"
+                disabled={disabled}
+                className="mt-3 w-full cursor-pointer rounded-md bg-indigo-500 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Export
+              </button>
+            </form>
+          )}
           {busy && (
             <>
               <p className="font-medium">
@@ -353,6 +416,7 @@ export function ExportButton({
           {state.phase === "done" && (
             <>
               <p className="font-medium">Your video is ready</p>
+              <p className="mt-1 text-xs text-zinc-400">Saved to {nameOf(state.workspaceId)}.</p>
               <div className="mt-3 flex flex-col gap-2">
                 {state.video && (
                   <a
@@ -365,14 +429,14 @@ export function ExportButton({
                   </a>
                 )}
                 <Link
-                  href={{ pathname: "/generate", query: { workspace: workspaceId } }}
+                  href={{ pathname: "/generate", query: { workspace: state.workspaceId } }}
                   className="rounded-md bg-white/10 px-3 py-2 text-center text-xs font-medium hover:bg-white/15"
                 >
                   See it in the studio
                 </Link>
                 <button
                   type="button"
-                  onClick={start}
+                  onClick={choose}
                   className="cursor-pointer rounded-md px-3 py-2 text-xs text-zinc-400 hover:bg-white/5 hover:text-white"
                 >
                   Export again
@@ -386,8 +450,8 @@ export function ExportButton({
               <p className="mt-2 text-xs text-zinc-300">{state.message}</p>
               <button
                 type="button"
-                onClick={start}
-                disabled={disabled}
+                onClick={choose}
+                disabled={disabled || target === null}
                 className="mt-3 w-full cursor-pointer rounded-md bg-white/10 px-3 py-2 text-xs font-medium hover:bg-white/15 disabled:opacity-40"
               >
                 Try again

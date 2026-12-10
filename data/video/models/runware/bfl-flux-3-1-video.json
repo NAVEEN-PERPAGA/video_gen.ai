@@ -1,0 +1,931 @@
+{
+  "name": "FLUX 3.1 Video",
+  "organisation": "Black Forest Labs",
+  "provider": "runware",
+  "value": "bfl:flux@3.1-video",
+  "air_id": "bfl:flux@3.1-video",
+  "href": "/models/video/black-forest-labs/bfl-flux-3-1-video",
+  "paid": true,
+  "type": "video",
+  "capabilities": [
+    "text-to-video",
+    "image-to-video",
+    "video-to-video",
+    "audio-to-video",
+    "edit",
+    "audio"
+  ],
+  "description": "FLUX 3.1 Video is Black Forest Labs' video model for text-to-video, image-to-video and video built from up to eight image, video and audio references. It keeps people and products recognizable from their references, edits an existing clip from a prompt or carries its motion onto new subjects, and always returns sound with the picture. Clips run 5 to 20 seconds at up to 4K, which suits product videos, virtual try-on, ads and storyboards with consistent characters.",
+  "schema": "https://runware.ai/docs/models/bfl-flux-3-1-video",
+  "resolutions": [
+    {
+      "label": "720p (~21:9)",
+      "width": 1440,
+      "height": 608
+    },
+    {
+      "label": "720p (2:1)",
+      "width": 1344,
+      "height": 672
+    },
+    {
+      "label": "720p (~16:9)",
+      "width": 1280,
+      "height": 704
+    },
+    {
+      "label": "720p (~4:3)",
+      "width": 1088,
+      "height": 800
+    },
+    {
+      "label": "720p (1:1)",
+      "width": 960,
+      "height": 960
+    },
+    {
+      "label": "720p (~3:4)",
+      "width": 800,
+      "height": 1088
+    },
+    {
+      "label": "720p (~9:16)",
+      "width": 704,
+      "height": 1280
+    },
+    {
+      "label": "720p (~9:21)",
+      "width": 608,
+      "height": 1440
+    },
+    {
+      "label": "1080p (~21:9)",
+      "width": 2176,
+      "height": 928
+    },
+    {
+      "label": "1080p (~2:1)",
+      "width": 2016,
+      "height": 1024
+    },
+    {
+      "label": "1080p (~16:9)",
+      "width": 1920,
+      "height": 1088
+    },
+    {
+      "label": "1080p (~4:3)",
+      "width": 1632,
+      "height": 1216
+    },
+    {
+      "label": "1080p (1:1)",
+      "width": 1440,
+      "height": 1440
+    },
+    {
+      "label": "1080p (~3:4)",
+      "width": 1216,
+      "height": 1632
+    },
+    {
+      "label": "1080p (~9:16)",
+      "width": 1088,
+      "height": 1920
+    },
+    {
+      "label": "1080p (~9:21)",
+      "width": 928,
+      "height": 2176
+    },
+    {
+      "label": "2K (21:9)",
+      "width": 2912,
+      "height": 1248
+    },
+    {
+      "label": "2K (~2:1)",
+      "width": 2720,
+      "height": 1376
+    },
+    {
+      "label": "2K (16:9)",
+      "width": 2560,
+      "height": 1440
+    },
+    {
+      "label": "2K (4:3)",
+      "width": 2176,
+      "height": 1632
+    },
+    {
+      "label": "2K (1:1)",
+      "width": 1920,
+      "height": 1920
+    },
+    {
+      "label": "2K (3:4)",
+      "width": 1632,
+      "height": 2176
+    },
+    {
+      "label": "2K (9:16)",
+      "width": 1440,
+      "height": 2560
+    },
+    {
+      "label": "2K (9:21)",
+      "width": 1248,
+      "height": 2912
+    },
+    {
+      "label": "4K (~21:9)",
+      "width": 4352,
+      "height": 1856
+    },
+    {
+      "label": "4K (~2:1)",
+      "width": 4032,
+      "height": 2048
+    },
+    {
+      "label": "4K (~16:9)",
+      "width": 3840,
+      "height": 2176
+    },
+    {
+      "label": "4K (~4:3)",
+      "width": 3264,
+      "height": 2432
+    },
+    {
+      "label": "4K (1:1)",
+      "width": 2880,
+      "height": 2880
+    },
+    {
+      "label": "4K (~3:4)",
+      "width": 2432,
+      "height": 3264
+    },
+    {
+      "label": "4K (~9:16)",
+      "width": 2176,
+      "height": 3840
+    },
+    {
+      "label": "4K (~9:21)",
+      "width": 1856,
+      "height": 4352
+    }
+  ],
+  "pricing": {
+    "perSecond": {
+      "720p": 0.12,
+      "1080p": 0.22,
+      "2K": 0.28,
+      "4K": 0.41
+    },
+    "videoInput": {
+      "720p": 0.13,
+      "1080p": 0.23,
+      "2K": 0.3,
+      "4K": 0.44
+    },
+    "videoInputKinds": [
+      "referenceImages",
+      "referenceVideos",
+      "referenceAudios"
+    ],
+    "videoInputLabel": "Reference rate",
+    "bySetting": {
+      "setting": "mode",
+      "rates": {
+        "fast": {
+          "720p": 0.1,
+          "1080p": 0.2,
+          "2K": 0.26,
+          "4K": 0.39
+        }
+      },
+      "videoInput": {
+        "fast": {
+          "720p": 0.11,
+          "1080p": 0.21,
+          "2K": 0.28,
+          "4K": 0.42
+        }
+      }
+    },
+    "tierPixels": {
+      "2k": 3686400,
+      "4k": 8294400
+    },
+    "promo": {
+      "factor": 0.5,
+      "until": "2026-12-23",
+      "label": "50% off until 23 Dec"
+    },
+    "checked": "2026-12-10",
+    "source": "https://runware.ai/docs/models/bfl-flux-3-1-video"
+  },
+  "required": [
+    "positivePrompt",
+    "taskType",
+    "taskUUID",
+    "model"
+  ],
+  "rules": [
+    "Width and height must be sent together.",
+    "A first frame can't be combined with reference images, videos or audios.",
+    "Choose either a resolution preset or an exact size, not both.",
+    "Width × height must be one of the supported sizes."
+  ],
+  "conditions": [
+    {
+      "dependentRequired": {
+        "width": [
+          "height"
+        ],
+        "height": [
+          "width"
+        ]
+      }
+    },
+    {
+      "not": {
+        "allOf": [
+          {
+            "properties": {
+              "inputs": {
+                "required": [
+                  "frameImages"
+                ]
+              }
+            },
+            "required": [
+              "inputs"
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "properties": {
+                  "inputs": {
+                    "required": [
+                      "referenceImages"
+                    ]
+                  }
+                },
+                "required": [
+                  "inputs"
+                ]
+              },
+              {
+                "properties": {
+                  "inputs": {
+                    "required": [
+                      "referenceVideos"
+                    ]
+                  }
+                },
+                "required": [
+                  "inputs"
+                ]
+              },
+              {
+                "properties": {
+                  "inputs": {
+                    "required": [
+                      "referenceAudios"
+                    ]
+                  }
+                },
+                "required": [
+                  "inputs"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "not": {
+        "allOf": [
+          {
+            "required": [
+              "resolution"
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "required": [
+                  "width"
+                ]
+              },
+              {
+                "required": [
+                  "height"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "width"
+            ]
+          },
+          {
+            "required": [
+              "height"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "oneOf": [
+          {
+            "properties": {
+              "width": {
+                "const": 1440
+              },
+              "height": {
+                "const": 608
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1344
+              },
+              "height": {
+                "const": 672
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1280
+              },
+              "height": {
+                "const": 704
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1088
+              },
+              "height": {
+                "const": 800
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 960
+              },
+              "height": {
+                "const": 960
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 800
+              },
+              "height": {
+                "const": 1088
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 704
+              },
+              "height": {
+                "const": 1280
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 608
+              },
+              "height": {
+                "const": 1440
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 2176
+              },
+              "height": {
+                "const": 928
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 2016
+              },
+              "height": {
+                "const": 1024
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1920
+              },
+              "height": {
+                "const": 1088
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1632
+              },
+              "height": {
+                "const": 1216
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1440
+              },
+              "height": {
+                "const": 1440
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1216
+              },
+              "height": {
+                "const": 1632
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1088
+              },
+              "height": {
+                "const": 1920
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 928
+              },
+              "height": {
+                "const": 2176
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 2912
+              },
+              "height": {
+                "const": 1248
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 2720
+              },
+              "height": {
+                "const": 1376
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 2560
+              },
+              "height": {
+                "const": 1440
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 2176
+              },
+              "height": {
+                "const": 1632
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1920
+              },
+              "height": {
+                "const": 1920
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1632
+              },
+              "height": {
+                "const": 2176
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1440
+              },
+              "height": {
+                "const": 2560
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1248
+              },
+              "height": {
+                "const": 2912
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 4352
+              },
+              "height": {
+                "const": 1856
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 4032
+              },
+              "height": {
+                "const": 2048
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 3840
+              },
+              "height": {
+                "const": 2176
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 3264
+              },
+              "height": {
+                "const": 2432
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 2880
+              },
+              "height": {
+                "const": 2880
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 2432
+              },
+              "height": {
+                "const": 3264
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 2176
+              },
+              "height": {
+                "const": 3840
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1856
+              },
+              "height": {
+                "const": 4352
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "input": {
+    "model": {
+      "type": "string",
+      "const": "bfl:flux@3.1-video",
+      "description": "Send `auto` instead of an AIR identifier to have the model router choose the model for this task. The rest of the request is unchanged, every value you send is kept, and only the parameters you leave out are filled in. See [Model Router](https://runware.ai/docs/models-api/model-router)."
+    },
+    "taskType": {
+      "type": "string",
+      "const": "videoInference",
+      "description": "Identifier for the type of task being performed."
+    },
+    "taskUUID": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 identifier for tracking tasks and matching async responses. Must be unique per task."
+    },
+    "positivePrompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32768,
+      "description": "Text prompt describing elements to include in the generated output. Reference images, videos, and audios are referred to as `image 1`, `video 1`, and `audio 1`, numbered in order within each input. At most 32,768 bytes in UTF-8, and must satisfy `E / 32768 + N / 10922 <= 1`, where `N` counts the non-ASCII characters and `E` the rest."
+    },
+    "width": {
+      "type": "integer",
+      "description": "Width of the generated media in pixels."
+    },
+    "height": {
+      "type": "integer",
+      "description": "Height of the generated media in pixels."
+    },
+    "resolution": {
+      "type": "string",
+      "enum": [
+        "720p",
+        "1080p",
+        "2k",
+        "4k"
+      ],
+      "default": "720p",
+      "description": "Resolution preset for the output. When used with input media, automatically matches the aspect ratio from the input. Without input media, the model picks the aspect ratio. Without `resolution`, `width`, or `height`, the output is 720p."
+    },
+    "duration": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "default": "auto",
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 20
+        },
+        {
+          "const": "auto",
+          "description": "Picks the length from the prompt and inputs."
+        }
+      ],
+      "description": "Length of the generated video in seconds. The total number of frames produced is determined by duration multiplied by the model's frame rate (fps)."
+    },
+    "numberResults": {
+      "type": "integer",
+      "default": 1,
+      "minimum": 1,
+      "maximum": 4,
+      "description": "Number of results to generate. Each result uses a different seed, producing variations of the same parameters."
+    },
+    "settings": {
+      "type": "object",
+      "description": "Global inference settings.",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "quality",
+            "fast"
+          ],
+          "default": "quality",
+          "description": "Speed and quality trade-off."
+        },
+        "safetyTolerance": {
+          "type": "integer",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 4,
+          "description": "Tolerance level for content moderation. Lower values are stricter, higher values more permissive."
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "description": "Input assets for the task.",
+      "properties": {
+        "referenceImages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "List of reference images (UUID, URL, Data URI, or Base64).",
+          "items": {
+            "type": "string",
+            "description": "Image input (UUID, URL, Data URI, or Base64)."
+          }
+        },
+        "frameImages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "description": "List of frame-specific image inputs. Each item can be either a plain image input (UUID, URL, Data URI, or Base64) or an object with an image and a target position in the video. Must include at least one image that is not the last frame.",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Image input (UUID, URL, Data URI, or Base64)."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "description": "Image input (UUID, URL, Data URI, or Base64)."
+                  },
+                  "frame": {
+                    "oneOf": [
+                      {
+                        "const": "first",
+                        "description": "First frame of the video."
+                      },
+                      {
+                        "const": 0,
+                        "description": "Frame index 0 (first frame)."
+                      }
+                    ],
+                    "description": "Target frame position for the image. This model only supports the first frame."
+                  }
+                },
+                "required": [
+                  "image"
+                ]
+              }
+            ]
+          }
+        },
+        "referenceVideos": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "List of reference videos (UUID or URL). A clip sent here can be edited from the prompt, or lend its motion and timing to new subjects.",
+          "items": {
+            "type": "string",
+            "description": "Video input (UUID or URL)."
+          }
+        },
+        "referenceAudios": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "List of reference audios (UUID or URL).",
+          "items": {
+            "type": "string",
+            "description": "Audio input (UUID or URL)."
+          }
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "description": "Content safety checking configuration for video generation. Mode is only allowed with checkContent on, and defaults to fast.",
+      "properties": {
+        "checkContent": {
+          "type": "boolean",
+          "description": "Enable or disable content safety checking. Increases total generation time and adds a small charge on top of the generation cost."
+        },
+        "mode": {
+          "type": "string",
+          "oneOf": [
+            {
+              "const": "fast",
+              "description": "Checks key frames."
+            },
+            {
+              "const": "full",
+              "description": "Checks all frames."
+            }
+          ],
+          "description": "Safety checking mode for video generation."
+        },
+        "blockContent": {
+          "type": "boolean",
+          "description": "Content blocking before generation. Moderates the request's text and input images, and rejects the request when they are flagged, so nothing is generated or charged. Input videos, audio and documents are not moderated. Adds a short delay before generation starts."
+        }
+      }
+    },
+    "webhookURL": {
+      "type": "string",
+      "format": "uri",
+      "description": "Webhook URL that receives JSON responses via HTTP POST when generation tasks complete. For batch requests with multiple results, each completed item triggers a separate webhook call as it becomes available."
+    },
+    "includeCost": {
+      "type": "boolean",
+      "description": "Include task cost in the response."
+    },
+    "uploadEndpoint": {
+      "type": "string",
+      "format": "uri",
+      "description": "Specifies a URL where the generated content will be automatically uploaded using the HTTP PUT method. The raw binary data of the media file is sent directly as the request body. For secure uploads to cloud storage, use presigned URLs that include temporary authentication credentials."
+    },
+    "ttl": {
+      "type": "integer",
+      "minimum": 60,
+      "description": "Time-to-live (TTL) in seconds for generated content. Only applies when `outputType` is `URL`."
+    },
+    "outputType": {
+      "type": "string",
+      "enum": [
+        "URL"
+      ],
+      "default": "URL",
+      "description": "Video output type."
+    },
+    "outputFormat": {
+      "type": "string",
+      "enum": [
+        "MP4",
+        "WEBM",
+        "MOV"
+      ],
+      "default": "MP4",
+      "description": "Specifies the file format of the generated output. The available values depend on the task type and the specific model's capabilities."
+    },
+    "outputQuality": {
+      "type": "integer",
+      "default": 95,
+      "minimum": 20,
+      "maximum": 99,
+      "description": "Compression quality of the output. Higher values preserve quality but increase file size."
+    },
+    "deliveryMethod": {
+      "type": "string",
+      "default": "async",
+      "oneOf": [
+        {
+          "const": "sync",
+          "description": "Returns results directly in the API response. Over HTTP, a task still running after 120 seconds continues as an async task and comes back with status 'processing'. Poll for its results using getResponse."
+        },
+        {
+          "const": "async",
+          "description": "Returns an immediate acknowledgment with the task UUID. Poll for results using getResponse."
+        }
+      ],
+      "description": "Determines how the API delivers task results."
+    }
+  }
+}

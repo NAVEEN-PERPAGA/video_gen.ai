@@ -3,11 +3,13 @@ import alibabaHappywanPrime from "./alibaba-happywan-prime.json";
 import alibabaHappywan from "./alibaba-happywan.json";
 import alibabaWan30Prime from "./alibaba-wan3-0-prime.json";
 import alibabaWan30 from "./alibaba-wan3-0.json";
+import bflFlux31Video from "./bfl-flux-3-1-video.json";
 import bflFlux3Video from "./bfl-flux-3-video.json";
 import bytedanceSeedance20Mini from "./bytedance-seedance-2-0-mini.json";
 import bytedanceSeedance25Flash from "./bytedance-seedance-2-5-flash.json";
 import bytedanceSeedance25 from "./bytedance-seedance-2-5.json";
 import googleGeminiOmniFlash12 from "./google-gemini-omni-flash-1-2.json";
+import heygenVideo10 from "./heygen-video-1-0.json";
 import klingaiVideo40Flash from "./klingai-video-4-0-flash.json";
 import klingaiVideo40 from "./klingai-video-4-0.json";
 import lightricksLtx23Fast from "./lightricks-ltx-2-3-fast.json";
@@ -27,11 +29,13 @@ export const runwareModels = [
   alibabaHappywan,
   alibabaWan30Prime,
   alibabaWan30,
+  bflFlux31Video,
   bflFlux3Video,
   bytedanceSeedance20Mini,
   bytedanceSeedance25Flash,
   bytedanceSeedance25,
   googleGeminiOmniFlash12,
+  heygenVideo10,
   klingaiVideo40Flash,
   klingaiVideo40,
   lightricksLtx23Fast,
@@ -52,11 +56,13 @@ export {
   alibabaHappywan,
   alibabaWan30Prime,
   alibabaWan30,
+  bflFlux31Video,
   bflFlux3Video,
   bytedanceSeedance20Mini,
   bytedanceSeedance25Flash,
   bytedanceSeedance25,
   googleGeminiOmniFlash12,
+  heygenVideo10,
   klingaiVideo40Flash,
   klingaiVideo40,
   lightricksLtx23Fast,

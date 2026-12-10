@@ -6,11 +6,13 @@ import { ApiError, apiFetch, apiFetchPage, apiSend, errorMessages } from "@/lib/
 import { emptyTimeline, type MediaRef, mediaKey, type Timeline } from "@/lib/editor/timeline";
 import type { Upload, UploadTarget } from "@/lib/uploads";
 
-/** A video editor project as node_scalable returns it (/workspaces/:id/projects). */
+/**
+ * A video editor project as node_scalable returns it (/projects). Projects
+ * belong to the user, not a workspace: only they can open one, and its clips
+ * may use media from any workspace they're a member of.
+ */
 export interface Project {
   id: number;
-  workspaceId: number;
-  createdBy: string | null;
   name: string;
   timeline: Timeline;
   /** Send it back with the next save: the API refuses a save based on an older version. */
@@ -22,7 +24,10 @@ export interface Project {
 /** A project in a list: no timeline, but a summary of it. */
 export type ProjectSummary = Omit<Project, "timeline"> & { durationSeconds: number; clipCount: number };
 
-/** An export of a project (/workspaces/:id/renders). The video goes on generation `generationId`. */
+/**
+ * An export of a project (/workspaces/:id/renders). The video goes on
+ * generation `generationId`, in the workspace the export was started in.
+ */
 export interface Render {
   id: number;
   workspaceId: number;
@@ -48,23 +53,23 @@ function validId(...ids: number[]) {
 
 const BAD_REQUEST = { error: "Invalid request." };
 
+/** One page of the user's projects, newest first. */
 export async function listProjects(
-  workspaceId: number,
   cursor: number | null = null,
 ): Promise<{ projects: ProjectSummary[]; nextCursor: number | null; error?: undefined } | { error: string }> {
-  if (!validId(workspaceId)) return BAD_REQUEST;
+  if (cursor !== null && !validId(cursor)) return BAD_REQUEST;
   try {
-    const page = await apiFetchPage<ProjectSummary>(`/workspaces/${workspaceId}/projects`, { limit: 50, cursor });
+    const page = await apiFetchPage<ProjectSummary>("/projects", { limit: 50, cursor });
     return { projects: page.items, nextCursor: page.nextCursor as number | null };
   } catch (err) {
     return { error: errorMessages(err, "Could not load the projects.").join(" ") };
   }
 }
 
-export async function getProject(workspaceId: number, projectId: number): Promise<Project | null> {
-  if (!validId(workspaceId, projectId)) return null;
+export async function getProject(projectId: number): Promise<Project | null> {
+  if (!validId(projectId)) return null;
   try {
-    return await apiFetch<Project>(`/workspaces/${workspaceId}/projects/${projectId}`);
+    return await apiFetch<Project>(`/projects/${projectId}`);
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
@@ -73,13 +78,11 @@ export async function getProject(workspaceId: number, projectId: number): Promis
 
 /** Creates a project, empty or with a starting timeline (e.g. a generation opened in the editor). */
 export async function createProject(
-  workspaceId: number,
   name: string,
   timeline: Timeline = emptyTimeline(),
 ): Promise<{ project: Project; error?: undefined } | { error: string }> {
-  if (!validId(workspaceId)) return BAD_REQUEST;
   try {
-    const project = await apiFetch<Project>(`/workspaces/${workspaceId}/projects`, {
+    const project = await apiFetch<Project>("/projects", {
       method: "POST",
       body: JSON.stringify({ name, timeline }),
     });
@@ -91,15 +94,13 @@ export async function createProject(
 
 /** The "New project" form on /edit: creates an empty project and opens it. */
 export async function createProjectAndOpen(formData: FormData): Promise<void> {
-  const workspaceId = Number(formData.get("workspaceId"));
   const aspect = String(formData.get("aspect") ?? "16:9");
   const result = await createProject(
-    workspaceId,
     "Untitled project",
     emptyTimeline(aspect === "9:16" || aspect === "1:1" ? aspect : "16:9"),
   );
-  if (result.error !== undefined) redirect(`/edit?workspace=${workspaceId}&error=create`);
-  redirect(`/edit/${result.project.id}?workspace=${workspaceId}`);
+  if (result.error !== undefined) redirect("/edit?error=create");
+  redirect(`/edit/${result.project.id}`);
 }
 
 export type SaveResult =
@@ -111,14 +112,13 @@ export type SaveResult =
  * if the project was saved elsewhere since, nothing is saved and `conflict` is set.
  */
 export async function saveProject(
-  workspaceId: number,
   projectId: number,
   version: number,
   changes: { name?: string; timeline?: Timeline },
 ): Promise<SaveResult> {
-  if (!validId(workspaceId, projectId)) return BAD_REQUEST;
+  if (!validId(projectId)) return BAD_REQUEST;
   try {
-    const project = await apiFetch<Project>(`/workspaces/${workspaceId}/projects/${projectId}`, {
+    const project = await apiFetch<Project>(`/projects/${projectId}`, {
       method: "PATCH",
       body: JSON.stringify({ version, ...changes }),
     });
@@ -129,11 +129,11 @@ export async function saveProject(
   }
 }
 
-/** Deletes a project. Members can delete their own; admins and owners anyone's (the API enforces this). */
-export async function deleteProject(workspaceId: number, projectId: number): Promise<{ error?: string }> {
-  if (!validId(workspaceId, projectId)) return BAD_REQUEST;
+/** Deletes one of the user's projects. Its exported videos stay in their galleries. */
+export async function deleteProject(projectId: number): Promise<{ error?: string }> {
+  if (!validId(projectId)) return BAD_REQUEST;
   try {
-    await apiSend(`/workspaces/${workspaceId}/projects/${projectId}`, { method: "DELETE" });
+    await apiSend(`/projects/${projectId}`, { method: "DELETE" });
     return {};
   } catch (err) {
     return { error: errorMessages(err, "Could not delete the project.").join(" ") };
@@ -164,7 +164,8 @@ function renderError(err: unknown, fallback: string): { error: string; ended?: b
 }
 
 /**
- * Starts an export of the project as last saved. The browser then renders
+ * Starts an export of the project as last saved, into `workspaceId`'s
+ * gallery (any workspace the user is a member of). The browser then renders
  * the returned timeline (export-button.tsx), reporting progress, and
  * uploads the video.
  */
@@ -269,27 +270,24 @@ export async function listUploads(
 }
 
 /**
- * Fresh URLs for media used by a timeline, keyed by mediaKey. Media that's
- * gone (deleted, or not finished) is left out. Called when a project opens,
- * and again before stored links expire.
+ * Fresh URLs for media used by a timeline, keyed by mediaKey. The media may
+ * be from any of the user's workspaces (the API checks membership); media
+ * that's gone, unfinished, or in a workspace they've left is left out.
+ * Called when a project opens, and again before stored links expire.
  */
-export async function resolveSources(workspaceId: number, refs: MediaRef[]): Promise<Record<string, string>> {
-  if (!validId(workspaceId)) return {};
-  const unique = new Map(refs.filter((r) => validId(r.id)).map((r) => [mediaKey(r), r]));
-  const entries = await Promise.all(
-    [...unique].map(async ([key, ref]) => {
-      try {
-        if (ref.type === "upload") {
-          const upload = await apiFetch<Upload>(`/workspaces/${workspaceId}/uploads/${ref.id}`);
-          return [key, upload.url] as const;
-        }
-        const g = await apiFetch<Generation>(`/workspaces/${workspaceId}/generations/${ref.id}`);
-        return [key, (g.mediaType === "image" ? g.imageUrls : g.videoUrls)[ref.index] ?? null] as const;
-      } catch (err) {
-        if (err instanceof ApiError && err.status === 404) return [key, null] as const;
-        throw err;
-      }
-    }),
-  );
-  return Object.fromEntries(entries.filter((e): e is readonly [string, string] => typeof e[1] === "string"));
+export async function resolveSources(refs: MediaRef[]): Promise<Record<string, string>> {
+  // Only well-formed refs, once each, so a stray one can't fail the whole request.
+  const media = [
+    ...new Map(
+      refs
+        .filter((r) => validId(r.id) && (r.type === "upload" || (Number.isInteger(r.index) && r.index >= 0 && r.index < 50)))
+        .map((r) => [mediaKey(r), r.type === "upload" ? { type: r.type, id: r.id } : { type: r.type, id: r.id, index: r.index }]),
+    ).values(),
+  ];
+  if (media.length === 0) return {};
+  const { sources } = await apiFetch<{ sources: Record<string, string> }>("/projects/media", {
+    method: "POST",
+    body: JSON.stringify({ media }),
+  });
+  return sources;
 }

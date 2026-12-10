@@ -58,6 +58,12 @@ interface Saved {
   name: string;
 }
 
+/** One of the user's workspaces: where media is browsed from and exports are saved to. */
+export interface EditorWorkspace {
+  id: number;
+  name: string;
+}
+
 function mediaOf(timeline: Timeline): MediaRef[] {
   return [...timeline.clips.map((c) => c.media), ...timeline.audio.map((a) => a.media)];
 }
@@ -66,9 +72,24 @@ function mediaOf(timeline: Timeline): MediaRef[] {
  * The video editor: media library, preview (Remotion Player), inspector and
  * timeline. Every change is an immutable Timeline, so undo is a stack of
  * them; changes are saved automatically a moment after the last one.
+ *
+ * The project belongs to the user, not a workspace: the media panel switches
+ * between their workspaces (clips can mix media from several), and that
+ * choice is also where Export starts.
  */
-export function Editor({ project, initialSources }: { project: Project; initialSources: Record<string, string> }) {
-  const workspaceId = project.workspaceId;
+export function Editor({
+  project,
+  initialSources,
+  workspaces,
+  initialWorkspaceId,
+}: {
+  project: Project;
+  initialSources: Record<string, string>;
+  workspaces: EditorWorkspace[];
+  /** The workspace the media panel opens on; null if the user has none. */
+  initialWorkspaceId: number | null;
+}) {
+  const [workspaceId, setWorkspaceId] = useState(initialWorkspaceId);
   const [history, setHistory] = useState<History>({ past: [], present: project.timeline, future: [] });
   const timeline = history.present;
   const [name, setName] = useState(project.name);
@@ -252,7 +273,7 @@ export function Editor({ project, initialSources }: { project: Project; initialS
       if (savingRef.current) return false;
       savingRef.current = true;
       setSaving(true);
-      const result = await saveProject(workspaceId, project.id, base.version, {
+      const result = await saveProject(project.id, base.version, {
         ...(t !== base.timeline && { timeline: t }),
         ...(n !== base.name && { name: n }),
       });
@@ -266,7 +287,7 @@ export function Editor({ project, initialSources }: { project: Project; initialS
       setSaved({ version: result.project.version, timeline: t, name: n });
       return true;
     },
-    [workspaceId, project.id],
+    [project.id],
   );
 
   // Autosave a moment after the last change. A conflict stops it: saving
@@ -291,12 +312,12 @@ export function Editor({ project, initialSources }: { project: Project; initialS
   // Media links can be presigned for an hour; long sessions need fresh ones.
   useEffect(() => {
     const timer = setInterval(() => {
-      resolveSources(workspaceId, mediaOf(timelineRef.current))
+      resolveSources(mediaOf(timelineRef.current))
         .then((fresh) => setSources((s) => ({ ...s, ...fresh })))
         .catch(() => {});
     }, REFRESH_SOURCES_MS);
     return () => clearInterval(timer);
-  }, [workspaceId]);
+  }, []);
 
   useEffect(() => {
     if (!notice) return;
@@ -362,7 +383,7 @@ export function Editor({ project, initialSources }: { project: Project; initialS
     <div className="flex h-dvh flex-col bg-zinc-950 text-zinc-100 [color-scheme:dark]">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-white/10 px-2 sm:px-3">
         <Link
-          href={{ pathname: "/edit", query: { workspace: workspaceId } }}
+          href="/edit"
           aria-label="All projects"
           title="All projects"
           className="flex size-8 shrink-0 items-center justify-center rounded-md text-zinc-400 transition hover:bg-white/10 hover:text-white"
@@ -418,7 +439,8 @@ export function Editor({ project, initialSources }: { project: Project; initialS
           ))}
         </select>
         <ExportButton
-          workspaceId={workspaceId}
+          workspaces={workspaces}
+          defaultWorkspaceId={workspaceId}
           projectId={project.id}
           aspect={timeline.aspect}
           disabled={timelineDuration(timeline) === 0 || saving || Boolean(saveError?.conflict)}
@@ -429,7 +451,7 @@ export function Editor({ project, initialSources }: { project: Project; initialS
       {saveError?.conflict && (
         <div className="flex flex-wrap items-center gap-3 border-b border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm text-amber-200">
           <span className="flex-1">
-            This project was changed in another tab or by a teammate, so this tab stopped saving. Reload to get the
+            This project was changed in another tab, so this tab stopped saving. Reload to get the
             latest version (changes made here since are lost).
           </span>
           <button
@@ -447,7 +469,13 @@ export function Editor({ project, initialSources }: { project: Project; initialS
           aria-label="Media"
           className={`${sidePanel} left-0 border-r border-white/10 ${panel === "media" ? "flex" : "hidden"}`}
         >
-          <MediaPanel workspaceId={workspaceId} onAdd={addMedia} adding={adding > 0} />
+          <MediaPanel
+            workspaces={workspaces}
+            workspaceId={workspaceId}
+            onWorkspaceChange={setWorkspaceId}
+            onAdd={addMedia}
+            adding={adding > 0}
+          />
         </aside>
 
         <section aria-label="Preview" className="flex min-w-0 flex-1 flex-col">

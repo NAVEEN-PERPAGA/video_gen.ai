@@ -6,14 +6,14 @@ import { deleteProject } from "@/app/edit/actions";
 import { TrashIcon } from "@/app/generate/icons";
 
 /** Deletes a project after confirming, then refreshes the list. Its exported videos stay in the gallery. */
-export function DeleteProjectButton({ workspaceId, projectId, name }: { workspaceId: number; projectId: number; name: string }) {
+export function DeleteProjectButton({ projectId, name }: { projectId: number; name: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   function remove() {
     if (!window.confirm(`Delete "${name}"? Videos you exported from it stay in the studio.`)) return;
     startTransition(async () => {
-      const result = await deleteProject(workspaceId, projectId);
+      const result = await deleteProject(projectId);
       if (result.error) window.alert(result.error);
       else router.refresh();
     });

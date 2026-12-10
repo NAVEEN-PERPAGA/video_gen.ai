@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { listUploads } from "@/app/edit/actions";
 import { type Generation, listGenerations } from "@/app/generate/actions";
@@ -38,70 +39,100 @@ function uploadItem(u: Upload): LibraryItem | null {
   return { ref: { type: "upload", id: u.id }, kind: u.kind, url: u.url, label: u.fileName };
 }
 
+/** A loaded list of one workspace's media; `cursor` fetches the next page. */
+interface Page {
+  workspaceId: number;
+  items: LibraryItem[];
+  cursor: number | null;
+}
+
 /**
- * The workspace's media: its generations and its uploads, plus an upload
- * button. Clicking an item adds it to the timeline (videos and images to the
- * main track, audio at the playhead).
+ * One workspace's media at a time: its generations and its uploads, plus an
+ * upload button (into that workspace). A switcher picks the workspace, since
+ * a project can use media from any of the user's workspaces. Clicking an
+ * item adds it to the timeline (videos and images to the main track, audio
+ * at the playhead).
  */
 export function MediaPanel({
+  workspaces,
   workspaceId,
+  onWorkspaceChange,
   onAdd,
   adding,
 }: {
-  workspaceId: number;
+  workspaces: { id: number; name: string }[];
+  /** The workspace shown; null if the user has none. */
+  workspaceId: number | null;
+  onWorkspaceChange: (id: number) => void;
   onAdd: (item: LibraryItem) => void;
   adding: boolean;
 }) {
   const [tab, setTab] = useState<"generations" | "uploads">("generations");
-  const [generations, setGenerations] = useState<{ items: LibraryItem[]; cursor: number | null } | null>(null);
-  const [uploads, setUploads] = useState<{ items: LibraryItem[]; cursor: number | null } | null>(null);
+  // Keyed by workspace, so switching shows "Loading…" instead of the last workspace's items.
+  const [generationPage, setGenerations] = useState<Page | null>(null);
+  const [uploadPage, setUploads] = useState<Page | null>(null);
+  const generations = generationPage?.workspaceId === workspaceId ? generationPage : null;
+  const uploads = uploadPage?.workspaceId === workspaceId ? uploadPage : null;
   const [error, setError] = useState<string | null>(null);
   const [loadingMore, startLoadingMore] = useTransition();
-  /** Uploads in progress: file name and share done. */
+  /** Uploads in progress: file name and share done. They carry on if the workspace is switched. */
   const [uploading, setUploading] = useState<{ key: string; name: string; progress: number }[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const aborts = useRef(new Set<AbortController>());
 
   useEffect(() => {
+    if (workspaceId === null) return;
     let cancelled = false;
     void listGenerations(workspaceId).then((page) => {
       if (cancelled) return;
       if (page.error !== undefined) setError(page.error);
-      else setGenerations({ items: page.generations.flatMap(generationItems), cursor: page.nextCursor });
+      else setGenerations({ workspaceId, items: page.generations.flatMap(generationItems), cursor: page.nextCursor });
     });
     void listUploads(workspaceId).then((page) => {
       if (cancelled) return;
       if (page.error !== undefined) setError(page.error);
-      else setUploads({ items: page.uploads.map(uploadItem).filter((i) => i !== null), cursor: page.nextCursor });
+      else setUploads({ workspaceId, items: page.uploads.map(uploadItem).filter((i) => i !== null), cursor: page.nextCursor });
     });
-    const pending = aborts.current;
     return () => {
       cancelled = true;
-      for (const abort of pending) abort.abort();
     };
   }, [workspaceId]);
 
+  // Leaving the editor stops uploads in progress (switching workspace doesn't).
+  useEffect(() => {
+    const pending = aborts.current;
+    return () => {
+      for (const abort of pending) abort.abort();
+    };
+  }, []);
+
+  /** Appends the next page, unless the workspace was switched meanwhile. */
   function loadMore() {
     startLoadingMore(async () => {
       if (tab === "generations" && generations?.cursor != null) {
-        const page = await listGenerations(workspaceId, generations.cursor);
+        const page = await listGenerations(generations.workspaceId, generations.cursor);
         if (page.error !== undefined) return setError(page.error);
-        setGenerations((g) => ({
-          items: [...(g?.items ?? []), ...page.generations.flatMap(generationItems)],
-          cursor: page.nextCursor,
-        }));
+        setGenerations((g) =>
+          g?.workspaceId === generations.workspaceId
+            ? { ...g, items: [...g.items, ...page.generations.flatMap(generationItems)], cursor: page.nextCursor }
+            : g,
+        );
       } else if (tab === "uploads" && uploads?.cursor != null) {
-        const page = await listUploads(workspaceId, uploads.cursor);
+        const page = await listUploads(uploads.workspaceId, uploads.cursor);
         if (page.error !== undefined) return setError(page.error);
-        setUploads((u) => ({
-          items: [...(u?.items ?? []), ...page.uploads.map(uploadItem).filter((i) => i !== null)],
-          cursor: page.nextCursor,
-        }));
+        setUploads((u) =>
+          u?.workspaceId === uploads.workspaceId
+            ? { ...u, items: [...u.items, ...page.uploads.map(uploadItem).filter((i) => i !== null)], cursor: page.nextCursor }
+            : u,
+        );
       }
     });
   }
 
+  /** Uploads into the workspace shown when they were picked, and adds each to the timeline. */
   async function upload(files: FileList) {
+    if (workspaceId === null) return;
+    const target = workspaceId;
     setTab("uploads");
     await Promise.all(
       [...files].map(async (file) => {
@@ -111,7 +142,7 @@ export function MediaPanel({
         setUploading((list) => [...list, { key, name: file.name, progress: 0 }]);
         let uploadId: number | undefined;
         try {
-          const done = await uploadFile(workspaceId, file, {
+          const done = await uploadFile(target, file, {
             signal: abort.signal,
             onCreated: (id) => (uploadId = id),
             onProgress: (progress) =>
@@ -119,11 +150,11 @@ export function MediaPanel({
           });
           const item = uploadItem(done);
           if (item) {
-            setUploads((u) => ({ items: [item, ...(u?.items ?? [])], cursor: u?.cursor ?? null }));
+            setUploads((u) => (u?.workspaceId === target ? { ...u, items: [item, ...u.items] } : u));
             onAdd(item);
           }
         } catch (err) {
-          if (uploadId !== undefined) deleteUpload(workspaceId, uploadId);
+          if (uploadId !== undefined) deleteUpload(target, uploadId);
           if (!abort.signal.aborted) setError(err instanceof Error ? err.message : "The upload failed.");
         } finally {
           aborts.current.delete(abort);
@@ -133,10 +164,39 @@ export function MediaPanel({
     );
   }
 
+  if (workspaceId === null) {
+    return (
+      <p className="p-6 text-center text-xs leading-relaxed text-zinc-400">
+        Create a workspace in the{" "}
+        <Link href="/generate" className="underline hover:text-white">
+          studio
+        </Link>{" "}
+        to generate or upload media for your projects.
+      </p>
+    );
+  }
+
   const list = tab === "generations" ? generations : uploads;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <div className="border-b border-white/10 p-2">
+        <label htmlFor="media-workspace" className="mb-1 block text-[11px] font-medium text-zinc-500">
+          Media from workspace
+        </label>
+        <select
+          id="media-workspace"
+          value={workspaceId}
+          onChange={(e) => onWorkspaceChange(Number(e.target.value))}
+          className="h-8 w-full cursor-pointer rounded-md border border-white/15 bg-zinc-900 px-2 text-xs"
+        >
+          {workspaces.map((ws) => (
+            <option key={ws.id} value={ws.id}>
+              {ws.name}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className="flex items-center gap-1 border-b border-white/10 p-2">
         {(["generations", "uploads"] as const).map((t) => (
           <button

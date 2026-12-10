@@ -112,7 +112,7 @@ export async function WorkspaceShell({
           {signedIn ? (
             <>
               <Link
-                href={active ? { pathname: "/edit", query: { workspace: active.id } } : "/edit"}
+                href="/edit"
                 className="hidden h-8 shrink-0 items-center rounded-md px-3 text-sm font-medium text-zinc-600 transition hover:bg-black/[0.04] hover:text-foreground sm:flex dark:text-zinc-400 dark:hover:bg-white/[0.06]"
               >
                 Editor
@@ -161,6 +161,7 @@ export async function WorkspaceShell({
             workspaceId={active?.id ?? null}
             initial={generations}
             signedIn={signedIn}
+            userId={auth?.claims.sub ?? null}
             preset={preset}
             setup={composerSetup}
             openGenerationId={typeof open === "string" && /^\d+$/.test(open) ? Number(open) : null}

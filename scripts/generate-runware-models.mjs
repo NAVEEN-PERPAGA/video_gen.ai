@@ -25,6 +25,12 @@ const SKIP = new Set([
  *
  * perSecond      tier -> rate; "*" = same rate at every resolution
  * videoInput     rates instead of perSecond when inputs.video is sent (edit/extend)
+ * videoInputKinds  input kinds billed at the videoInput rate (default: just "video")
+ * videoInputLabel  breakdown line for the videoInput rate (default "Video input rate")
+ * bySetting      perSecond/videoInput tables picked by a setting's value (e.g.
+ *                FLUX 3.1 Video's `mode: "fast"`); values not listed use the defaults
+ * tierPixels     output pixels per tier, for tiers missing from (or named
+ *                differently to) the shared table in lib/runware/pricing.ts
  * draft          rates when settings.draft is on
  * perInputImage  surcharge per input image (after `free` images) of `kinds`
  * inputVideoPerSecond  extra per second of uploaded video (length unknown up front);
@@ -57,6 +63,23 @@ const PRICING = {
     draft: { perSecond: 0.04, videoInput: 0.06 },
     note: "Finalising a draft (draft cache) has no published price.",
   },
+  // Quality mode (the default); fast mode is a little cheaper. Any reference
+  // image, video or audio switches to the "References" rates.
+  "bfl-flux-3-1-video": {
+    perSecond: { "720p": 0.12, "1080p": 0.22, "2K": 0.28, "4K": 0.41 },
+    videoInput: { "720p": 0.13, "1080p": 0.23, "2K": 0.3, "4K": 0.44 },
+    videoInputKinds: ["referenceImages", "referenceVideos", "referenceAudios"],
+    videoInputLabel: "Reference rate",
+    bySetting: {
+      setting: "mode",
+      rates: { fast: { "720p": 0.1, "1080p": 0.2, "2K": 0.26, "4K": 0.39 } },
+      videoInput: { fast: { "720p": 0.11, "1080p": 0.21, "2K": 0.28, "4K": 0.42 } },
+    },
+    // The `resolution` values are lowercase ("2k", "4k").
+    tierPixels: { "2k": 2560 * 1440, "4k": 3840 * 2160 },
+    promo: { factor: 0.5, until: "2026-12-23", label: "50% off until 23 Dec" },
+    checked: "2026-12-10",
+  },
   "bytedance-seedance-2-5": {
     perSecond: { "480p": 0.102, "720p": 0.23, "1080p": 0.614 },
     videoInput: { "480p": 0.131, "720p": 0.295, "1080p": 0.734 },
@@ -77,6 +100,20 @@ const PRICING = {
   },
   // Published flat per-second rates; the extend example (720p, 10s, $0.70) shows no video-input surcharge.
   "google-gemini-omni-flash-1-2": { perSecond: { "360p": 0.02, "720p": 0.07, "1080p": 0.1, "4K": 0.21 } },
+  // Reference images, videos or audios switch to the reference rates; each
+  // second of reference video is billed again at the output's tier rate, and
+  // reference images after the first two cost extra.
+  "heygen-video-1-0": {
+    perSecond: { "480p": 0.02, "768p": 0.035, "1080p": 0.075, "2K": 0.075 },
+    videoInput: { "480p": 0.025, "768p": 0.05, "1080p": 0.08, "2K": 0.095 },
+    videoInputKinds: ["referenceImages", "referenceVideos", "referenceAudios"],
+    videoInputLabel: "Reference rate",
+    inputVideoPerSecond: { "480p": 0.025, "768p": 0.05, "1080p": 0.08, "2K": 0.095 },
+    perInputImage: { price: 0.04, free: 2, kinds: ["referenceImages"] },
+    // The `resolution` value is lowercase "2k", and its sizes are larger than a 16:9 2K frame.
+    tierPixels: { "2k": 2856 * 1632, "2K": 2856 * 1632 },
+    checked: "2026-12-10",
+  },
   "klingai-video-4-0": {
     perSecond: { "720p": 0.157, "1080p": 0.235 },
     // Reference videos are billed at the video-input rate too (see the reference-to-video example).
@@ -184,6 +221,12 @@ const RULES = {
     "With frame images or a video, safety tolerance is at most 2.",
     PRESET,
   ],
+  "bfl-flux-3-1-video": [
+    PAIR,
+    "A first frame can't be combined with reference images, videos or audios.",
+    RES_XOR,
+    PRESET,
+  ],
   "bytedance-seedance-2-0-mini": [
     PAIR,
     "Without frame images, reference images or reference videos, pick an exact size.",
@@ -221,6 +264,17 @@ const RULES = {
     "With an input video, don't pick an exact size.",
     "When extending a video (input video plus a duration), reference images can't be used.",
     "With 2 frame images, reference media or an input video, duration is at most 10s.",
+    PRESET,
+  ],
+  "heygen-video-1-0": [
+    PAIR,
+    RES_XOR,
+    "With a first frame, don't pick an exact size: it follows the image.",
+    "A first frame can't be combined with reference images, videos or audios.",
+    "A resolution preset needs a first frame, reference image or reference video.",
+    "Reference audio needs a reference image or reference video.",
+    "With reference media, duration is at most 15s.",
+    "With prompt enhancement disabled or on ultra quality, duration is at most 15s.",
     PRESET,
   ],
   "klingai-video-4-0": [
@@ -345,6 +399,10 @@ const offByDefault = (key) => (task) => {
 
 const ADJUST = {
   "klingai-video-4-0-flash": offByDefault("preserveAudio"),
+  // FLUX 3.1 Video renders 720p when no size is sent (per its docs), so "Auto" can be priced.
+  "bfl-flux-3-1-video": (task) => {
+    task.properties.resolution.default = "720p";
+  },
 };
 
 generate({

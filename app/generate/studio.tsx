@@ -50,6 +50,7 @@ export function Studio({
   workspaceId,
   initial,
   signedIn,
+  userId,
   preset,
   setup,
   openGenerationId,
@@ -57,6 +58,8 @@ export function Studio({
   workspaceId: number | null;
   initial: GenerationsPage | null;
   signedIn: boolean;
+  /** The signed-in user's id: editor projects are theirs alone, so only their own exports link back to one. */
+  userId: string | null;
   /** The composer's starting model and settings on a tool page. */
   preset?: ComposerPreset;
   /** The composer as the user left it in this workspace. */
@@ -275,7 +278,7 @@ export function Studio({
       const clip = isImage ? imageClip(media) : videoClip(media, info.duration);
       // Project names are one line, without control characters (the API checks).
       const name = (promptOf(generation) ?? "").replace(/\s+/g, " ").trim().slice(0, 60) || "Untitled project";
-      const result = await createProject(workspaceId, name, { ...emptyTimeline(aspectFor(info)), clips: [clip] });
+      const result = await createProject(name, { ...emptyTimeline(aspectFor(info)), clips: [clip] });
       if (result.error !== undefined) {
         setError(result.error);
         return;
@@ -394,6 +397,7 @@ export function Studio({
           onDelete={() => remove(generations[openIndex])}
           deleting={deletingIds.includes(generations[openIndex].id)}
           workspaceId={workspaceId}
+          userId={userId}
           onOpenInEditor={(index) => openInEditor(generations[openIndex], index)}
           openingInEditor={openingInEditor}
           onExtend={(index) => extend(generations[openIndex], index)}
@@ -752,6 +756,7 @@ function GenerationViewer({
   onDelete,
   deleting,
   workspaceId,
+  userId,
   onOpenInEditor,
   openingInEditor,
   onExtend,
@@ -768,6 +773,7 @@ function GenerationViewer({
   onDelete: () => void;
   deleting: boolean;
   workspaceId: number | null;
+  userId: string | null;
   /** Opens the shown output (by index) in the video editor. */
   onOpenInEditor: (index: number) => void;
   openingInEditor: boolean;
@@ -969,8 +975,8 @@ function GenerationViewer({
                 Extend video
               </button>
             )}
-            {/* An editor export goes back to its project; anything else starts a new one. */}
-            {g.videoMetadata?.project && workspaceId !== null ? (
+            {/* Your own editor export goes back to its project (projects are private); anything else starts a new one. */}
+            {g.videoMetadata?.project && workspaceId !== null && g.createdBy !== null && g.createdBy === userId ? (
               <Link
                 href={`/edit/${g.videoMetadata.project.id}?workspace=${workspaceId}`}
                 className="flex items-center justify-center gap-1.5 rounded-md bg-indigo-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400"

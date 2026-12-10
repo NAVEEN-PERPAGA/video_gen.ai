@@ -14,15 +14,23 @@ export interface ModelPricing {
   /** Image models: price per generated image. */
   perImage?: Record<string, number>;
   /**
-   * perImage tables picked by a setting's value, e.g. FLUX 3.1's cheaper
-   * `mode: "fast"`. A value not listed (or the setting left unset) uses perImage.
+   * Rate tables picked by a setting's value, e.g. FLUX 3.1's cheaper
+   * `mode: "fast"`: `rates` replaces perImage (images) or perSecond (video),
+   * and `videoInput` replaces videoInput. A value not listed (or the setting
+   * left unset) uses the defaults.
    */
-  bySetting?: { setting: string; rates: Record<string, Record<string, number>> };
+  bySetting?: {
+    setting: string;
+    rates: Record<string, Record<string, number>>;
+    videoInput?: Record<string, Record<string, number>>;
+  };
   /** Output pixels per tier, when the model's tiers differ from TIER_PIXELS (FLUX 3.1's 4K is ~16 MP). */
   tierPixels?: Record<string, number>;
   videoInput?: Record<string, number>;
   /** Input kinds billed at the videoInput rate (default: just "video"). */
   videoInputKinds?: string[];
+  /** Breakdown line for the videoInput rate, e.g. FLUX 3.1 Video's "Reference rate". */
+  videoInputLabel?: string;
   draft?: { perSecond: number; videoInput?: number };
   perInputImage?: { price: number; free: number; kinds: string[] };
   /** Extra per second of input video: one rate, or by tier when it follows the output's tier (HappyWan). */
@@ -132,18 +140,24 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
     return { approximate: true, breakdown, notes: ["Finalising a draft has no published price."] };
   }
 
-  // Which rate table applies: draft preview, video input (edit/extend), or normal.
+  // Which rate table applies: draft preview, video input (edit/extend), or normal,
+  // each possibly swapped for a setting's own table (bySetting).
+  const setting = pickedSetting(model, v, pricing);
+  const perSecond = (setting && pricing.bySetting!.rates[setting]) || pricing.perSecond;
+  const videoInput = (setting && pricing.bySetting!.videoInput?.[setting]) || pricing.videoInput;
+  if (setting) breakdown.push(`${setting[0].toUpperCase()}${setting.slice(1)} ${pricing.bySetting!.setting}`);
+
   const hasVideoInput = (pricing.videoInputKinds ?? ["video"]).some((k) => count(k) > 0);
   const draft = v.settings.draft === true && pricing.draft;
   let rates: Record<string, number>;
   if (draft) {
     rates = { "*": hasVideoInput ? (pricing.draft!.videoInput ?? pricing.draft!.perSecond) : pricing.draft!.perSecond };
     breakdown.push(hasVideoInput ? "Draft preview, video input" : "Draft preview");
-  } else if (hasVideoInput && pricing.videoInput) {
-    rates = pricing.videoInput;
-    breakdown.push("Video input rate");
+  } else if (hasVideoInput && videoInput) {
+    rates = videoInput;
+    breakdown.push(pricing.videoInputLabel ?? "Video input rate");
   } else {
-    rates = pricing.perSecond!;
+    rates = perSecond;
   }
 
   const tier = billedTier(model, v, rates);
@@ -204,6 +218,17 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
 }
 
 /**
+ * The value of the setting that picks a bySetting table (sent or default), when
+ * the model has a table for it; otherwise undefined and the default rates apply.
+ */
+function pickedSetting(model: RunwareModel, v: ComposerValues, pricing: ModelPricing): string | undefined {
+  const by = pricing.bySetting;
+  if (!by) return undefined;
+  const value = String(v.settings[by.setting] ?? model.input.settings?.properties?.[by.setting]?.default ?? "");
+  return value in by.rates ? value : undefined;
+}
+
+/**
  * Image models: a price per image by size tier (from the table the settings
  * pick), plus any per-input-image surcharge, less any promo.
  */
@@ -216,13 +241,9 @@ function estimateImageCost(
   now: Date,
 ): CostEstimate {
   const breakdown: string[] = [];
-  const by = pricing.bySetting;
-  const settingValue = by
-    ? String(v.settings[by.setting] ?? model.input.settings?.properties?.[by.setting]?.default ?? "")
-    : "";
-  const picked = by?.rates[settingValue];
-  const rates = picked ?? pricing.perImage!;
-  if (picked) breakdown.push(`${settingValue[0].toUpperCase()}${settingValue.slice(1)} ${by!.setting}`);
+  const setting = pickedSetting(model, v, pricing);
+  const rates = setting ? pricing.bySetting!.rates[setting] : pricing.perImage!;
+  if (setting) breakdown.push(`${setting[0].toUpperCase()}${setting.slice(1)} ${pricing.bySetting!.setting}`);
 
   const tier = billedTier(model, v, rates);
   const factor = promoActive(pricing.promo, now) ? pricing.promo!.factor : 1;
