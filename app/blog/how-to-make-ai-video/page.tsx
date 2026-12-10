@@ -35,7 +35,7 @@ export default function HowToMakeAiVideo() {
       <Section title="The quick answer">
         <Paragraphs
           items={[
-            "To make an AI video, describe a scene in writing (or upload a photo), choose a video model, set the shape and length, and generate. Watch what comes back, adjust the prompt, and join your best clips into the finished video. Here's the whole process in six steps:",
+            "To make an AI video, describe a scene in writing (or upload a photo), choose a video model, set the shape and length, and generate. Watch what comes back, tweak the prompt, and join your best clips into the finished video. Your first clip will probably take a few tries. That's normal, and it gets quicker fast. Here's the whole process in six steps:",
           ]}
         />
         <ol className="flex list-decimal flex-col gap-2 pl-5 leading-7 text-zinc-700 marker:font-semibold dark:text-zinc-300">
@@ -98,7 +98,7 @@ export default function HowToMakeAiVideo() {
         />
         <Paragraphs
           items={[
-            "On [VideoGenEditor](/) all of these share one prompt box, so switching models keeps your prompt and attachments. For a look at the wider market, see the [best free AI video generators](/blog/best-free-ai-video-generators).",
+            "On [VideoGenEditor](/) all of these share one prompt box. Switching models keeps your prompt and attachments, and you can send one prompt to up to four models at once, which is the quickest way to learn what each one is good at. For a look at the wider market, see the [best free AI video generators](/blog/best-free-ai-video-generators).",
           ]}
         />
       </Section>
@@ -117,7 +117,7 @@ export default function HowToMakeAiVideo() {
       <Section title="Step 5: Generate, review and iterate">
         <Paragraphs
           items={[
-            "Treat your first generation as a draft. Watch it for three things: is the motion what you asked for, do faces and objects stay consistent, and does anything weird show up (extra fingers, melting objects, garbled text)? Then change one thing at a time. Tighten the wording, simplify the action, or try another model. Making two or three versions of a shot and keeping the best is normal, even for professionals.",
+            "Treat your first generation as a draft. Watch it for three things: is the motion what you asked for, do faces and objects stay consistent, and does anything weird show up (extra fingers, melting objects, garbled text)? Then change one thing at a time. Tighten the wording, simplify the action, or try another model. If you change everything at once, you won't know what fixed it. Making two or three versions of a shot and keeping the best is normal, even for professionals.",
           ]}
         />
       </Section>
@@ -125,7 +125,7 @@ export default function HowToMakeAiVideo() {
       <Section title="Step 6: Extend, edit and assemble">
         <Paragraphs
           items={[
-            "When a clip is almost right, you don't need to start over. The [AI video extender](/ai-video-extender) continues a shot that ends too soon, and the [AI video editor](/ai-video-editor) changes the sky, the style or an object while keeping the motion. Last, bring your clips into any video editor, put them in order, and add music, a voice-over and captions.",
+            "When a clip is almost right, you don't need to start over. The [AI video extender](/ai-video-extender) continues a shot that ends too soon, and the [AI video editor](/ai-video-editor) changes the sky, the style or an object while keeping the motion. Last, bring your clips into the [timeline editor](/edit) (or any video editor you like), put them in order, add music, a voice-over and captions, and export.",
           ]}
         />
       </Section>
@@ -153,7 +153,9 @@ export default function HowToMakeAiVideo() {
           </li>
           <li>Ask for small movements: “a soft smile, a slow blink, a slight turn toward the camera, a gentle breeze”.</li>
           <li>Keep clips short (5 or 6 seconds) and make a couple of versions of each photo.</li>
-          <li>In your editor, arrange the clips with the still photos and a song that means something to the family.</li>
+          <li>
+            In the <Link href="/edit" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">timeline editor</Link>, arrange the clips with the still photos and a song that means something to the family.
+          </li>
         </ol>
         <Paragraphs
           items={[
@@ -168,7 +170,7 @@ export default function HowToMakeAiVideo() {
             "Cramming a whole story into one prompt. Split it into shots.",
             "Vague prompts like “a cool video of a city”. Say who or what, what happens, and where the camera is.",
             "Describing a character differently from shot to shot. Copy the description exactly, or use a reference image.",
-            "Asking for paragraphs of on-screen text. Add captions in your editor instead.",
+            "Asking for paragraphs of on-screen text. Add captions in the editor instead.",
             "Rendering every draft at full resolution. Draft small, then render the keeper.",
           ]}
         />

@@ -6,7 +6,7 @@ import { SiteFooter } from "@/app/site-footer";
 
 export const metadata: Metadata = {
   title: "AI Video Guides",
-  description: "Practical guides to making videos with AI: writing prompts, choosing a model, free options, and step-by-step walkthroughs.",
+  description: "Hands-on guides to making videos with AI: prompts that work, picking the right model, free options and step-by-step walkthroughs.",
   alternates: { canonical: "/blog" },
 };
 

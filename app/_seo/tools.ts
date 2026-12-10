@@ -9,10 +9,14 @@ import { TIERS } from "@/lib/plans";
  * [text](/path) in any string becomes an internal link.
  *
  * Keep the claims true to the product: model names, inputs and limits come
- * from data/video/models; images and videos upload from the device, audio is attached by URL.
- * Generating always costs credits, so only sign-up is ever called free.
+ * from data/video/models; images and videos upload from the device, audio is
+ * attached to a generation by URL (the timeline editor at /edit takes audio
+ * uploads). Generating always costs credits, so only sign-up is ever called free.
  *
- * Voice: plain and specific. Short sentences, real examples, honest about limits.
+ * Voice: write like a person who uses the tool, talking to someone about to.
+ * Open with the reader's situation, not "Our X generator…". Use real examples,
+ * say what we'd pick and why, be honest about limits, and vary the rhythm.
+ * Avoid filler ("seamless", "unleash", "game-changer") and stacked "X, not Y" lines.
  */
 
 const LTX_23_FAST = "lightricks:ltx@2.3-fast";
@@ -32,78 +36,81 @@ const MODEL_BULLETS = modelPages.map((m) => `[${m.name}](/models/${m.slug}) (${m
 /** One answer about cost, shared by every page, so it's changed in one place. */
 const PRICING_FAQ = {
   q: "Is it free?",
-  a: `Signing up is free, and so is looking around: every model, setting and tool is open before you pay anything. Generating a video costs credits, and the price depends on the model, the length and the resolution. The estimate sits next to the Generate button, so you always see it before you commit. A quick 3-second test at 360p on Gemini Omni Flash costs about ${QUICK_TEST}.`,
+  a: `Signing up is free, and you can open every model, setting and tool before you spend anything. Generating costs credits, and the price depends on the model, the length and the resolution. You'll always see the estimate next to the Generate button first, so there are no surprises. A quick 3-second test at 360p on Gemini Omni Flash costs about ${QUICK_TEST}.`,
 };
 
 export const home: ToolContent = {
   path: "/",
-  title: "AI Video Generator – Seedance, Wan, Gemini & More",
+  title: "AI Video Generator – Seedance, Kling, Wan, Gemini & More",
   description:
-    "Make AI videos from text, photos or a song. Try Seedance, Wan, LTX, MiniMax and Gemini side by side, see each clip's price first, and keep the best take.",
+    "Make AI videos from a prompt, a photo or a song. Send one idea to Seedance, Kling, Wan and Gemini at once, see every price first, and keep the best take.",
   h1: "One AI Video Generator, Every Top Model",
   intro:
-    "VideoGenEditor is an AI video generator that puts the best video models in one browser tab. Describe a shot, drop in a photo or attach a song, and you get back a clip with real motion, camera moves and, on most models, sound. Not sure which model suits the idea? Run the same prompt through a few and keep the one you like. You'll see what each clip costs before you press Generate.",
+    "Type what you want to see, drop in a photo or attach a song, and our AI video generator hands you back a clip with real motion, real camera work and, on most models, sound. The catch with most tools is that you're stuck with one model. Here, Seedance, Kling, Wan, Gemini, MiniMax and more share a single prompt box, so you can send the same idea to up to four of them at once and keep whichever take you like best. You see what every clip costs before you press Generate.",
   preset: {},
   howTo: {
     title: "How to make an AI video in three steps",
     steps: [
       {
         title: "Describe the shot",
-        body: "Say what happens, where, and how the camera sees it: “a cyclist rides through a puddle on a wet city street at dusk, low tracking shot.” One scene per clip works best.",
+        body: "Write it the way you'd brief someone holding the camera: “a cyclist rides through a puddle on a wet city street at dusk, low tracking shot.” One scene per clip gives the best results.",
       },
       {
-        title: "Add a photo or audio (optional)",
-        body: "Upload a picture to animate, add reference images to keep a character or product looking the same, or attach a track by URL to drive the visuals.",
+        title: "Add a photo or a track (optional)",
+        body: "Upload a picture to animate, add reference images so a character or product looks the same in every shot, or attach a song by URL and let it shape the visuals.",
       },
       {
-        title: "Pick a model and generate",
-        body: "Choose the model, the shape and the length, check the price next to the button, and generate. The finished clip lands in your workspace gallery.",
+        title: "Pick a model, or a few",
+        body: "Choose the model, the shape and the length. Can't decide? Add up to three more models and they all get the same prompt. Check the price, press Generate, and the clips land in your gallery.",
       },
     ],
   },
   sections: [
     {
-      title: "Why use more than one AI video model?",
+      title: "Why one video model is never enough",
       paragraphs: [
-        "Every video model has its own strengths. One keeps a face steady through a 30-second scene, another is great with fast camera work, another renders in 4K. Most AI video makers give you one model and a subscription. Here you switch models from the same prompt box and your prompt and attachments come with you, so comparing two models takes a click, not two accounts.",
+        "Every video model has its own personality. Seedance holds a face steady through a 30-second scene. HappyWan runs to 45 seconds in one go. Kling lets you plan a shot with up to 10 keyframes. Gemini Omni Flash goes all the way to 4K. None of them wins every shot, and the leader changes every few months.",
+        "Most AI video apps pick one for you and charge a monthly fee. We'd rather you had all of them. Switch models and your prompt and attachments come along, or run the same prompt on several at once and compare the results side by side. Here's everything in the studio right now:",
       ],
       bullets: MODEL_BULLETS,
     },
     {
       title: "What you can make",
       paragraphs: [
-        "Got a script? [Text to video AI](/text-to-video) turns it into scenes, one shot at a time. Got a photo? The [AI image to video](/image-to-video) generator brings it to life. Already filmed something? Change it with a sentence in the [AI video editor](/ai-video-editor), or keep it going past the last frame with the [AI video extender](/ai-video-extender).",
-        "Musicians can build visuals around a track with the [AI music video generator](/ai-music-video-generator), or put the words on screen with the [lyric video generator](/lyric-video-generator). If you sell something, the [AI UGC video generator](/ai-ugc-video-generator) turns a product photo into creator-style ads for TikTok, Reels and Shorts.",
+        "Have a script? [Text to video AI](/text-to-video) turns it into scenes, one shot at a time. Have a photo? The [AI image to video](/image-to-video) generator brings it to life. Already filmed something? Change it with a sentence in the [AI video editor](/ai-video-editor), or keep it rolling past the last frame with the [AI video extender](/ai-video-extender).",
+        "Musicians can build visuals around a track with the [AI music video generator](/ai-music-video-generator) or put the words on screen with the [lyric video generator](/lyric-video-generator). Selling something? The [AI UGC video generator](/ai-ugc-video-generator) turns a product photo into creator-style ads for TikTok, Reels and Shorts. When the clips are ready, cut them together in the [timeline editor](/edit) and export an MP4 without leaving the site.",
       ],
     },
     {
-      title: "What's different here",
+      title: "The small things that make a difference",
       bullets: [
-        "You see the price first. Every model shows an estimate for your exact settings before you generate, so credits don't quietly disappear.",
-        "Failed generations aren't charged.",
-        "It fits wherever you post: 16:9 for YouTube, 9:16 for TikTok, Reels and Shorts, 1:1 for feeds, and more depending on the model.",
-        "Sound comes in the same pass. Many models generate ambience and sound effects along with the picture.",
-        "Workspaces keep each client or project separate, and you can invite teammates as admins or members.",
-        "Nothing to install. It runs in the browser, so you don't need a powerful GPU.",
+        "You see the price first. Every model shows an estimate for your exact settings before you generate, so credits never quietly disappear.",
+        "Failed generations cost nothing.",
+        "Credits never expire, so a quiet month doesn't waste your money.",
+        "Every common shape: 16:9 for YouTube, 9:16 for TikTok, Reels and Shorts, 1:1 for feeds, and more depending on the model.",
+        "Sound in the same pass. Many models generate ambience, sound effects and short lines of dialogue along with the picture.",
+        "A built-in timeline editor for trimming, ordering, captions and music, so the whole video gets made in one place.",
+        "Workspaces keep each client or project separate, and you can invite teammates.",
+        "Nothing to install and no GPU needed. It all runs in your browser.",
       ],
     },
     {
       title: "Tips for better AI videos",
       paragraphs: [
-        "Write your prompt the way a director briefs a camera operator: “A slow dolly-in on a ceramic mug on a sunlit kitchen table, steam rising, shallow depth of field, warm morning light.” Name the camera move, the light and the style. Ask for one action per clip. If you need a sequence, make each shot on its own and cut them together.",
-        "Draft cheaply. Test the idea at 360p or 720p, and only render the final at 1080p or 4K once the shot works. Our guide on [how to make an AI video](/blog/how-to-make-ai-video) goes into more detail.",
+        "The prompts that work best read like a note to a camera operator: “A slow dolly-in on a ceramic mug on a sunlit kitchen table, steam rising, shallow depth of field, warm morning light.” Name the camera move, the light and the look. Give each clip one action. If you need a sequence, make the shots separately and cut them together afterwards.",
+        "Draft cheaply. Test the idea at 360p or 720p, and only render the final at 1080p or 4K once you're happy with the shot. Our guide on [how to make an AI video](/blog/how-to-make-ai-video) goes into more detail.",
       ],
     },
   ],
   models: {
     title: "AI video models compared",
     intro:
-      "Every model in the studio side by side: the longest clip it makes in one go, its top resolution, its lowest price per second and what you can start from. Higher resolutions cost more, and the composer always shows the exact estimate for your settings.",
+      "All the models in the studio, side by side: the longest clip each makes in one go, its top resolution, its lowest price per second and what you can start from. Higher resolutions cost more, and the composer always shows the exact estimate for your settings.",
   },
   useCases: {
     title: "What people make with it",
     items: [
-      { title: "Social clips", body: "Vertical videos for TikTok, Reels and YouTube Shorts, with no shoot and no stock footage." },
+      { title: "Social clips", body: "Vertical videos for TikTok, Reels and YouTube Shorts, without a shoot or a stock footage bill." },
       { title: "Ads and product videos", body: "A product photo becomes a moving ad. The [AI UGC video generator](/ai-ugc-video-generator) is set up for exactly that." },
       { title: "Music visuals", body: "Music videos, visualizers and lyric videos built around your own track." },
       { title: "Storyboards and pitches", body: "Show a client what a scene will look like before anyone books a camera." },
@@ -113,11 +120,11 @@ export const home: ToolContent = {
     PRICING_FAQ,
     {
       q: "What is the best AI video generator?",
-      a: "Honestly, it depends on the shot. Seedance 2.5 is great for long, consistent scenes. LTX-2.5 Fast is quick and cheap for drafts. Gemini Omni Flash goes all the way to 4K. Since they're all here, the practical answer is to run your prompt through two or three and keep the best. For the wider market, see our [best free AI video generators](/blog/best-free-ai-video-generators) roundup.",
+      a: "It really depends on the shot. Seedance 2.5 is great for long, consistent scenes. LTX-2.5 Fast is quick and cheap for drafts. Gemini Omni Flash goes all the way to 4K. Since they're all here, the practical answer is to send your prompt to two or three at once and keep the best. For the wider market, see our roundup of the [best free AI video generators](/blog/best-free-ai-video-generators).",
     },
     {
       q: "How long can an AI video be?",
-      a: "Most models make 5 to 20 seconds per generation. Seedance 2.5 goes up to 30 seconds in a single clip and [HappyWan](/models/happywan) up to 45, and the [AI video extender](/ai-video-extender) can keep any clip going. For anything longer, make several shots and edit them together.",
+      a: "Most models make 5 to 20 seconds per generation. Seedance 2.5 goes up to 30 seconds in a single clip and [HappyWan](/models/happywan) up to 45, and the [AI video extender](/ai-video-extender) can keep any clip going. For anything longer, make several shots and join them in the [timeline editor](/edit), which handles videos up to 10 minutes.",
     },
     {
       q: "Can I use AI-generated videos commercially?",
@@ -133,11 +140,11 @@ export const home: ToolContent = {
     },
     {
       q: "Can I make 4K AI videos?",
-      a: "Yes. Gemini Omni Flash 1.2 and LTX-2.5 Fast go up to 4K, LTX-2.3 Fast up to 2K and MiniMax H3 up to 1440p. Most other models top out at 720p or 1080p. 4K costs more per second, so it's worth drafting at a lower resolution first.",
+      a: "Yes. Gemini Omni Flash 1.2, LTX-2.5 Fast and [FLUX 3.1 Video](/models/flux-3-1-video) go up to 4K, LTX-2.3 Fast and [HeyGen Video 1.0](/models/heygen-video-1-0) up to 2K and MiniMax H3 up to 1440p. Most other models top out at 720p or 1080p. 4K costs more per second, so it's worth drafting at a lower resolution first.",
     },
     {
       q: "Is VideoGenEditor an alternative to Sora or Veo?",
-      a: "Sort of. Those are single models from single companies. VideoGenEditor gives you Seedance (ByteDance), Kling, Wan (Alibaba), Gemini Omni Flash (Google), MiniMax, LTX, FLUX and Grok in one place, and you pay per clip instead of per subscription. If one model can't get a shot right, you try another without signing up anywhere new. Our [best free AI video generators](/blog/best-free-ai-video-generators) guide covers how the others compare.",
+      a: "In a way. Those are single models from single companies. VideoGenEditor gives you Seedance (ByteDance), Kling, Wan (Alibaba), Gemini Omni Flash (Google), MiniMax, LTX, FLUX and Grok in one place, and you pay per clip instead of per subscription. If one model can't get a shot right, you try another without signing up anywhere new. Our [best free AI video generators](/blog/best-free-ai-video-generators) guide covers how the others compare.",
     },
     {
       q: "Do I need to install anything?",
@@ -149,12 +156,12 @@ export const home: ToolContent = {
 
 export const imageToVideo: ToolContent = {
   path: "/image-to-video",
-  title: "Image to Video AI – Animate Any Photo Online",
+  title: "Image to Video AI – Bring Any Photo to Life Online",
   description:
-    "Turn a photo into video with AI. Upload a picture, say how it should move, and animate it with Seedance, MiniMax, Grok or Gemini, right in your browser.",
-  h1: "AI Image to Video Generator: Bring Any Photo to Life",
+    "Turn a photo into a video with AI. Upload a picture, say how it should move, and watch it come alive with Seedance, MiniMax, Grok or Gemini in your browser.",
+  h1: "AI Image to Video: Bring Any Photo to Life",
   intro:
-    "Upload a photo and our AI image to video generator turns it into a moving clip. Tell it what should move (a slow zoom, hair catching the wind, a product turning on a table) and the model animates the picture while keeping it recognisably yours. Portraits, product shots, landscapes, artwork and old family photos all work.",
+    "There's something a little magical about watching a still photo take a breath. Upload a picture, tell our AI image to video generator what should move (a slow zoom, hair catching the wind, a product turning on a table) and you get back a short clip that still looks like your photo. Portraits, product shots, landscapes, artwork and old family pictures all work.",
   preset: {
     placeholder: "Upload a photo (drop it here or use +), then describe how it should move…",
   },
@@ -171,41 +178,44 @@ export const imageToVideo: ToolContent = {
       },
       {
         title: "Generate and download",
-        body: "Pick a model and a length, check the price, and generate. The video keeps your photo's shape unless you choose another size.",
+        body: "Pick a model and a length, check the price, and generate. The video keeps your photo's shape unless you choose a different one.",
       },
     ],
   },
   sections: [
     {
-      title: "Choose where the video starts and ends",
+      title: "Choose where the video starts and where it ends",
       paragraphs: [
-        "Most image-to-video tools only take a starting picture. Several models here also take a last frame, so you can upload two images and let the AI fill in the movement between them: a before-and-after, day turning into night, a box opening to show what's inside. Other models take reference images instead, which keep a character, outfit or product the same while the scene around it changes.",
+        "Most image-to-video tools only take a starting picture. Several models here also take a last frame, so you can upload two images and let the AI work out the movement in between: a before-and-after, day turning into night, a box opening to show what's inside. Other models take reference images instead, which keep a character, outfit or product the same while the scene around it changes.",
       ],
     },
     {
       title: "Which model to use for image to video",
+      paragraphs: [
+        "Each one animates a little differently, and you can run the same photo through several at once to see which you prefer. Here's where we'd start:",
+      ],
       bullets: [
         "LTX-2.5 Fast for quick, cheap tests of an idea, with clips of 6 to 20 seconds.",
         "Seedance 2.5 when faces, products and small details have to stay true to the photo, even in longer shots.",
         "MiniMax H3 Max for expressive, cinematic motion from a single first frame.",
         "Grok Imagine Video 1.5, which is built for image-to-video and gives lively movement from one picture.",
-        "Gemini Omni Flash 1.2 for start-to-end frame interpolation and output up to 4K.",
+        "Gemini Omni Flash 1.2 for start-to-end frame transitions and output up to 4K.",
       ],
     },
     {
       title: "Tips for better results",
       bullets: [
         "Start with a sharp, well-lit photo. The AI can't add detail that isn't there.",
-        "Describe the motion, not the picture. The model can already see the photo, so spend your words on what changes.",
+        "Spend your words on what changes. The model can already see the photo, so there's no need to describe it.",
         "Match the shape to where you'll post. Vertical photos make good 9:16 Reels and Shorts.",
         "For portraits, small movements look most natural: a blink, a breath, a slight turn of the head.",
         "Want the shot to keep going? Send the result to the [AI video extender](/ai-video-extender).",
       ],
     },
     {
-      title: "Photo to video AI vs. a slideshow",
+      title: "How is this different from a slideshow?",
       paragraphs: [
-        "A slideshow pans and zooms across still images. Photo to video AI draws new frames, so people blink and turn, water flows and the camera moves through the scene. Starting from words instead? Try [text to video AI](/text-to-video). Want the motion to follow a song? Use the [AI music video generator](/ai-music-video-generator).",
+        "A slideshow pans and zooms across a still image. Photo to video AI draws brand-new frames, so people blink and turn, water flows and the camera moves through the scene. Starting from words instead? Try [text to video AI](/text-to-video). Want the motion to follow a song? Use the [AI music video generator](/ai-music-video-generator).",
       ],
     },
   ],
@@ -215,7 +225,7 @@ export const imageToVideo: ToolContent = {
       { title: "Portraits and old photos", body: "Gentle, natural motion for family photos, often for [an AI tribute video](/blog/how-to-make-ai-video)." },
       { title: "Product shots", body: "Turn a packshot into a rotating hero clip for a store page or an ad." },
       { title: "Art and illustrations", body: "Animate paintings, character art and AI images without losing their style." },
-      { title: "Real estate and travel", body: "Add a slow camera glide and drifting clouds to still photos of places." },
+      { title: "Real estate and travel", body: "Add a slow camera glide and drifting clouds to photos of places." },
     ],
   },
   faqs: [
@@ -248,10 +258,10 @@ export const textToVideo: ToolContent = {
   path: "/text-to-video",
   title: "Text to Video AI – Turn Any Script Into Video",
   description:
-    "Type a prompt or paste a script and text to video AI turns it into a scene, with sound on many models. Compare Seedance, Wan, LTX, MiniMax and Gemini.",
-  h1: "Text to Video AI: Turn a Script Into Video",
+    "Type a prompt or paste a script and text to video AI turns it into a scene, often with sound. Try Seedance, Kling, Wan, LTX and Gemini side by side.",
+  h1: "Text to Video AI: From a Few Words to a Finished Scene",
   intro:
-    "Write a sentence or paste a script, and text to video AI builds the scene: the characters, the setting, the camera moves and, on many models, the sound. Try the same prompt on a few leading video models and keep the take that looks most like the one in your head.",
+    "If you can picture it, you can probably type it. Write a sentence or paste a script, and text to video AI builds the scene: the characters, the setting, the camera moves and, on many models, the sound. Send the same prompt to a few leading models at once and keep the take that looks most like the one in your head.",
   preset: {
     placeholder: "Describe the scene: who, what happens, where, camera move, lighting, style…",
   },
@@ -264,11 +274,11 @@ export const textToVideo: ToolContent = {
       },
       {
         title: "Choose the format",
-        body: "Pick a model, the shape (16:9, 9:16, 1:1 and more) and the length. If the model can generate audio, turn it on.",
+        body: "Pick a model, the shape (16:9, 9:16, 1:1 and more) and the length. If the model can generate audio, switch it on.",
       },
       {
         title: "Generate and refine",
-        body: "Check the price and press Generate. Not quite right? Change a few words or try another model.",
+        body: "Check the price and press Generate. Not quite right? Change a few words or try another model. Your prompt stays put.",
       },
     ],
   },
@@ -276,13 +286,13 @@ export const textToVideo: ToolContent = {
     {
       title: "From script to video, one shot at a time",
       paragraphs: [
-        "A video model makes one continuous shot per generation, usually 5 to 20 seconds, and up to 45 with HappyWan. So to turn a full script into a video, break it into shots the way a storyboard artist would: a wide establishing shot, a close-up, a reaction. Give each shot its own prompt, copy your character descriptions word for word between them, and cut the clips together in your editor.",
+        "A video model makes one continuous shot per generation, usually 5 to 20 seconds, and up to 45 with HappyWan. So to turn a full script into a video, break it down the way a storyboard artist would: a wide establishing shot, a close-up, a reaction. Give each shot its own prompt, copy your character descriptions word for word between them, and line the clips up in the [timeline editor](/edit).",
         "To keep a character or product looking the same from shot to shot, add a reference image. Seedance 2.5, Wan 3.0 and MiniMax H3 all use reference images to hold faces, outfits and objects steady.",
       ],
     },
     {
       title: "How to write a text to video prompt",
-      paragraphs: ["A good prompt answers a handful of questions. Here's one built up piece by piece:"],
+      paragraphs: ["A good prompt answers a handful of questions. Here's one, built up piece by piece:"],
       bullets: [
         "Who or what: a few specific details go a long way (“a red-haired cyclist in a yellow rain jacket”).",
         "What happens: one clear movement (“rides through a puddle, water splashing”).",
@@ -295,7 +305,7 @@ export const textToVideo: ToolContent = {
     {
       title: "Which model suits your text",
       paragraphs: [
-        "Test the idea cheaply first, with LTX-2.5 Fast or a 360p run on Gemini Omni Flash, then run the prompt that works on a higher-end model. Seedance 2.5 handles long, multi-part instructions well and holds a scene together. Wan 3.0 can also read a document or a web page as context, which helps when you're turning an article into an explainer. Gemini Omni Flash 1.2 goes up to 4K when you need every detail.",
+        "Test the idea cheaply first, with LTX-2.5 Fast or a 360p run on Gemini Omni Flash, then take the prompt that works to a higher-end model. Seedance 2.5 handles long, multi-part instructions well and holds a scene together. Wan 3.0 can also read a document or a web page as context, which helps when you're turning an article into an explainer. Gemini Omni Flash 1.2 goes up to 4K when you need every detail.",
         "Would you rather start from a picture? Use the [AI image to video](/image-to-video) generator. Need to change a clip afterwards? Open it in the [AI video editor](/ai-video-editor).",
       ],
     },
@@ -317,7 +327,7 @@ export const textToVideo: ToolContent = {
     },
     {
       q: "Can I turn a whole script into a video?",
-      a: "Yes, shot by shot. Each generation is one continuous clip, so split the script into scenes, generate each one, and edit them together. Keep character descriptions identical, or use a reference image, so people look the same throughout.",
+      a: "Yes, shot by shot. Each generation is one continuous clip, so split the script into scenes, generate each one, and put them in order in the [timeline editor](/edit). Keep character descriptions identical, or use a reference image, so people look the same throughout.",
     },
     {
       q: "Does the AI add sound?",
@@ -338,7 +348,7 @@ export const lyricVideo: ToolContent = {
     "Make a lyric video with AI. Attach your song, describe the look and the line to show, and get visuals that move with the music, sized for YouTube or Reels.",
   h1: "AI Lyric Video Generator: Visuals That Move With Your Song",
   intro:
-    "Our lyric video generator turns your song into visuals that move with the music. Attach the track, describe the look, and write the lyric you want on screen. The AI generates a clip with your audio as an input, in the right shape for YouTube, Spotify Canvas, TikTok or Reels.",
+    "Your song is out, or nearly out, and it needs a lyric video. Hiring an animator takes weeks; this takes an afternoon. Attach the track, describe the look and write the line you want on screen, and the lyric video generator makes a clip that moves with your music, shaped for YouTube, Spotify Canvas, TikTok or Reels.",
   preset: {
     modelId: LTX_23_FAST,
     placeholder:
@@ -357,7 +367,7 @@ export const lyricVideo: ToolContent = {
       },
       {
         title: "Go section by section",
-        body: "Make one clip per lyric line or section, then line the clips up with your track in any editor.",
+        body: "Make one clip per lyric line or section, then line them up under the full song in the [timeline editor](/edit).",
       },
     ],
   },
@@ -365,13 +375,13 @@ export const lyricVideo: ToolContent = {
     {
       title: "Visuals that feel like your song",
       paragraphs: [
-        "A good lyric video matches the song's energy: slow, dreamy imagery for a ballad, fast cuts and bold colour for a drop. Because your audio goes into the model, the motion follows the music instead of just sitting on top of it. The audio is also merged into the finished clip and trimmed to its length, so each clip already plays with your track.",
+        "A good lyric video matches the song's energy: slow, dreamy imagery for a ballad, fast cuts and bold colour for a drop. Because your audio goes into the model, the motion follows the music instead of just sitting on top of it. The audio is also merged into the finished clip and trimmed to its length, so every clip already plays with your track.",
       ],
     },
     {
       title: "Getting clean text on screen",
       paragraphs: [
-        "Video models can write short text on screen, but they do best with a few words at a time. Put the exact words in quotes, keep each clip to one short line, and describe the lettering (“bold sans-serif”, “handwritten neon”). For long verses, it's easier to generate the background here and add the full lyrics as captions in your editor. That's what a lot of artists do, and it keeps every word readable.",
+        "Video models can write short text on screen, but they do best with a few words at a time. Put the exact words in quotes, keep each clip to one short line, and describe the lettering (“bold sans-serif”, “handwritten neon”). For long verses, it's easier to generate the background here and add the lyrics as captions in the [timeline editor](/edit). Plenty of artists work this way, and it keeps every word readable.",
       ],
       bullets: [
         "Quote the exact lyric: “the text ‘hold on’ appears in the sky”.",
@@ -392,7 +402,7 @@ export const lyricVideo: ToolContent = {
     {
       title: "Pair it with a full music video",
       paragraphs: [
-        "Want scenes rather than words? The [AI music video generator](/ai-music-video-generator) uses the same audio-to-video approach for performance shots and story scenes. You can also animate your cover art with the [AI image to video](/image-to-video) tool and use that as the lyric video background.",
+        "Want scenes rather than words? The [AI music video generator](/ai-music-video-generator) uses the same audio-to-video approach for performance shots and story scenes. You can also animate your cover art with the [AI image to video](/image-to-video) tool and use it as the background for your lyrics.",
       ],
     },
   ],
@@ -409,11 +419,11 @@ export const lyricVideo: ToolContent = {
     PRICING_FAQ,
     {
       q: "How do I make a lyric video with AI?",
-      a: "Attach your song by URL, describe the visuals and the lyric line to show (in quotes), choose a model that takes audio, such as LTX-2.3 Fast, and generate. Repeat for each section of the song and join the clips.",
+      a: "Attach your song by URL, describe the visuals and the lyric line to show (in quotes), choose a model that takes audio, such as LTX-2.3 Fast, and generate. Repeat for each section of the song, then join the clips under the full track in the [timeline editor](/edit).",
     },
     {
       q: "Can the AI write out all my lyrics accurately?",
-      a: "Short lines come out best. For full verses, generate the visuals here and add the lyrics as captions in your editor, so the timing and spelling are exactly right.",
+      a: "Short lines come out best. For full verses, generate the visuals here and add the lyrics as captions in the editor, so the timing and spelling are exactly right.",
     },
     {
       q: "How much of my song can I use?",
@@ -421,7 +431,7 @@ export const lyricVideo: ToolContent = {
     },
     {
       q: "Can I upload an MP3 file?",
-      a: "Not yet. For now audio is attached by URL, for example a link to the file in your cloud storage.",
+      a: "Not into the generator yet: there, audio is attached by URL, such as a link to the file in your cloud storage. The [timeline editor](/edit) does take uploads (MP3, WAV, M4A and more), so you can drop in the full song there and lay your clips over it.",
     },
   ],
   related: ["/ai-music-video-generator", "/image-to-video", "/text-to-video", "/"],
@@ -434,7 +444,7 @@ export const musicVideo: ToolContent = {
     "Make a music video from your track with AI. Attach the song, describe the scenes, and get visuals generated around your audio. See each clip's price first.",
   h1: "AI Music Video Generator: Make a Video From Your Song",
   intro:
-    "This AI music video generator makes visuals from your audio. Attach a track, describe the world you're picturing (a neon city, a desert road, an animated dreamscape) and the model generates video with your music as an input, with the song already on the clip. Build a full music video scene by scene, without a crew or a production budget.",
+    "Most songs never get a music video because the budget isn't there. This AI music video generator changes the math. Attach a track, describe the world you're picturing (a neon city, a desert road, an animated dreamscape) and the model generates video with your music as an input, song already on the clip. Build the full video scene by scene, no crew required.",
   preset: {
     modelId: LTX_23_FAST,
     placeholder: "Attach your track with + (audio URL), then describe the scene and the mood…",
@@ -452,15 +462,15 @@ export const musicVideo: ToolContent = {
       },
       {
         title: "Generate and assemble",
-        body: "Make a clip for each section and line them up on your timeline. Need a shot to last longer? Use the [AI video extender](/ai-video-extender).",
+        body: "Make a clip for each section and line them up under the song in the [timeline editor](/edit). Need a shot to last longer? Use the [AI video extender](/ai-video-extender).",
       },
     ],
   },
   sections: [
     {
-      title: "Video made from your audio, not cut to it",
+      title: "Generated from your audio, frame by frame",
       paragraphs: [
-        "Plenty of tools cut stock footage to a beat. An audio-to-video model is different: it generates new frames with your track as an input. LTX-2.3 Fast takes a single audio file and merges it with the video it makes. Wan 3.0, MiniMax H3 and Seedance 2.5 take reference audio alongside reference images and videos, which helps when you also want the artist to look the same in every scene.",
+        "Plenty of tools cut stock footage to a beat. An audio-to-video model works differently: it generates new frames with your track as an input. LTX-2.3 Fast takes a single audio file and merges it with the video it makes. Wan 3.0, MiniMax H3 and Seedance 2.5 take reference audio alongside reference images and videos, which helps when you also want the artist to look the same in every scene.",
       ],
     },
     {
@@ -476,13 +486,13 @@ export const musicVideo: ToolContent = {
     {
       title: "Keeping a full-length video coherent",
       paragraphs: [
-        "Plan it like a director would. Write a one-line idea for each part of the song, and reuse the same character, colours and style words in every prompt. Upload a reference image of the artist or the main character so faces stay consistent. Make two or three versions of each section and keep the strongest. For words on screen, use the [lyric video generator](/lyric-video-generator).",
+        "Plan it like a director would. Write a one-line idea for each part of the song, and reuse the same character, colours and style words in every prompt. Upload a reference image of the artist or the main character so faces stay consistent. Make two or three versions of each section and keep the strongest. Then drop the full song into the [timeline editor](/edit), lay the clips over it and export. For words on screen, use the [lyric video generator](/lyric-video-generator).",
       ],
     },
     {
       title: "Looking for a free AI music video generator?",
       paragraphs: [
-        "Free tools usually add a watermark, cap the resolution or tie you to one model. We don't give videos away either, to be upfront about it. But signing up is free, you can try several leading models, and you'll see each clip's price before you make it, so your money only goes on the shots you want. For a wider comparison, see our guide to the [best free AI video generators](/blog/best-free-ai-video-generators).",
+        "Free tools usually add a watermark, cap the resolution or tie you to one model. We'll be straight with you: we don't give videos away either. But signing up is free, you can try several leading models, and you see each clip's price before you make it, so your money only goes on the shots you actually want. For a wider comparison, see our guide to the [best free AI video generators](/blog/best-free-ai-video-generators).",
       ],
     },
   ],
@@ -503,11 +513,15 @@ export const musicVideo: ToolContent = {
     },
     {
       q: "Which model should I use?",
-      a: "Start with LTX-2.3 Fast. It takes an audio file directly and it's fast and cheap. For scenes with recurring characters, try Wan 3.0, MiniMax H3 or Seedance 2.5 with reference audio and a reference image.",
+      a: "Start with LTX-2.3 Fast. It takes an audio file directly, and it's fast and cheap. For scenes with recurring characters, try Wan 3.0, MiniMax H3 or Seedance 2.5 with reference audio and a reference image.",
     },
     {
       q: "How long can each clip be?",
       a: "Audio-driven clips use up to 30 seconds of audio at a time. Clip length depends on the model; LTX-2.3 Fast makes clips of up to 20 seconds.",
+    },
+    {
+      q: "Can I put the whole song under the video?",
+      a: "Yes. Upload the full track (MP3, WAV, M4A and more) to the [timeline editor](/edit), arrange your clips over it, and export the finished video as an MP4.",
     },
     {
       q: "Do I own the music video?",
@@ -521,10 +535,10 @@ export const videoExtender: ToolContent = {
   path: "/ai-video-extender",
   title: "AI Video Extender – Make Any Video Longer",
   description:
-    "Make a video longer with AI. Add seconds past the last frame that match the scene, light and motion. Works on AI clips and real footage alike.",
+    "Clip ends too soon? Make a video longer with AI. Add new seconds past the last frame that match the scene, light and motion. Works on real footage too.",
   h1: "AI Video Extender: Make Any Clip Longer",
   intro:
-    "Our AI video extender picks up where your clip ends. Give it a video and a line about what happens next, and the model generates new footage that matches the scene, the lighting and the motion, so a 5-second shot can become 10, 20 or more. It works on AI-generated clips and on footage you filmed yourself.",
+    "We've all had a clip that ends a beat too early. The AI video extender picks up right where your footage stops. Give it a video and a line about what happens next, and the model generates new footage that matches the scene, the lighting and the motion, so a 5-second shot can become 10, 20 or more. It works on AI-generated clips and on footage you filmed yourself.",
   preset: {
     modelId: SEEDANCE_25,
     settings: { operation: "extend" },
@@ -559,7 +573,7 @@ export const videoExtender: ToolContent = {
       ],
     },
     {
-      title: "When a video lengthener helps",
+      title: "When a video lengthener saves the day",
       bullets: [
         "A generated clip ends before the movement does.",
         "Your B-roll is a few seconds shorter than the voice-over.",
@@ -569,9 +583,9 @@ export const videoExtender: ToolContent = {
       ],
     },
     {
-      title: "Tips for seamless extensions",
+      title: "Tips for smooth extensions",
       paragraphs: [
-        "Describe a continuation, not a new scene. The smoothest extensions keep the camera moving the same way at the same speed. Big changes, like a new location or a hard cut, work better as a separate shot made with [text to video AI](/text-to-video). Extend in small steps and check each one. It's much easier to steer a story a few seconds at a time than in one long jump.",
+        "Describe what happens next in the same scene. The smoothest extensions keep the camera moving the same way at the same speed. Big changes, like a new location or a hard cut, work better as a separate shot made with [text to video AI](/text-to-video). Extend in small steps and check each one. Steering a story a few seconds at a time is far easier than doing it in one long jump.",
       ],
     },
   ],
@@ -613,7 +627,7 @@ export const videoEditor: ToolContent = {
     "Edit video by describing the change. Swap the sky, restyle a scene, add a sign or remove a distraction, right in your browser with Seedance, Wan and Gemini.",
   h1: "AI Video Editor: Edit Videos by Describing the Change",
   intro:
-    "This AI video editor changes footage based on a sentence. Attach a clip and say what to change (“make it snow”, “turn it into an anime scene”, “add a neon sign that reads OPEN”) and the model edits the video while leaving the rest of the shot alone. There's no timeline, masking or keyframing to learn, and it all runs online in your browser.",
+    "Some edits used to mean hours of masking and a VFX budget. With this AI video editor, they take a sentence. Attach a clip and say what to change (“make it snow”, “turn it into an anime scene”, “add a neon sign that reads OPEN”) and the model edits the video while leaving the rest of the shot alone. There's nothing to keyframe and nothing to install.",
   preset: {
     modelId: SEEDANCE_25,
     settings: { operation: "edit" },
@@ -657,13 +671,13 @@ export const videoEditor: ToolContent = {
     {
       title: "How to add text to a video with AI",
       paragraphs: [
-        "Describe the text and where it should sit in the scene: “Add the words ‘Grand Opening’ in gold letters on the shop window.” AI-rendered text works best for short phrases of two to six words. For subtitles and long captions, a regular caption tool is still more accurate. Use AI edits for text that should look like it's part of the world.",
+        "Describe the text and where it should sit in the scene: “Add the words ‘Grand Opening’ in gold letters on the shop window.” AI-rendered text works best for short phrases of two to six words. For subtitles and long captions, use the caption track in the [timeline editor](/edit) instead. Save AI edits for text that should look like part of the world.",
       ],
     },
     {
-      title: "Is this the right AI video editor for you?",
+      title: "Prompt edits and a timeline, side by side",
       paragraphs: [
-        "It won't replace your regular editor. If you need precise cuts, multi-track timelines and colour grading, keep using it, and come here for the jobs that used to need VFX: replacing skies, restyling shots, adding objects. Starting from nothing? Generate footage first with [text to video AI](/text-to-video) or the [AI image to video](/image-to-video) tool.",
+        "Prompt editing is for the jobs that used to need VFX: replacing skies, restyling shots, adding objects. For everything else, there's a regular [timeline editor](/edit) built in, where you trim and reorder clips, add captions and music, and export an MP4 in 16:9, 9:16 or 1:1. If you need multi-track compositing or colour grading, keep your pro editor for that. Starting from nothing? Generate footage first with [text to video AI](/text-to-video) or the [AI image to video](/image-to-video) tool.",
       ],
     },
   ],
@@ -688,11 +702,11 @@ export const videoEditor: ToolContent = {
     },
     {
       q: "Can I add text to a video?",
-      a: "Yes. Put the text in quotes and say where it should appear. Short phrases come out best; for long subtitles, use a caption tool.",
+      a: "Yes, two ways. For text that's part of the scene, like a sign or a title on a wall, put the words in quotes in your prompt and say where they go. For subtitles and captions, use the [timeline editor](/edit).",
     },
     {
       q: "Is there a length limit for editing?",
-      a: "It depends on the model. Most edits work on short clips, so split longer footage into shots and edit them one at a time.",
+      a: "It depends on the model. Most AI edits work on short clips, so split longer footage into shots, edit them one at a time, and join them again in the timeline editor.",
     },
   ],
   related: ["/ai-video-extender", "/text-to-video", "/image-to-video", "/ai-ugc-video-generator"],
@@ -702,10 +716,10 @@ export const ugcVideo: ToolContent = {
   path: "/ai-ugc-video-generator",
   title: "AI UGC Video Generator – Creator-Style Ads From a Photo",
   description:
-    "Make UGC-style video ads with AI. Turn a product photo and a short brief into 9:16 creator-style clips for TikTok, Reels and Shorts, with no shoot needed.",
-  h1: "AI UGC Video Generator for Ads",
+    "Make UGC-style video ads with AI. Turn a product photo and a short brief into 9:16 creator-style clips for TikTok, Reels and Shorts. No shoot, no shipping.",
+  h1: "AI UGC Video Generator for Ads That Look Real",
   intro:
-    "Our AI UGC video generator turns a product photo and a short brief into ads that look like a creator made them: unboxings, try-ons, reactions and demos, in vertical 9:16 for TikTok, Instagram Reels and YouTube Shorts. You can test a dozen ad ideas in an afternoon without booking creators or shipping product.",
+    "The ads that win on TikTok rarely look like ads. They look like someone filmed them on a phone. Our AI UGC video generator turns a product photo and a short brief into exactly that kind of clip: unboxings, try-ons, reactions and demos, in vertical 9:16 for TikTok, Instagram Reels and YouTube Shorts. Test a dozen hooks in an afternoon without booking creators or shipping product.",
   preset: {
     modelId: SEEDANCE_25,
     placeholder:
@@ -732,7 +746,7 @@ export const ugcVideo: ToolContent = {
     {
       title: "Why use AI for UGC video ads",
       paragraphs: [
-        "UGC works because it looks real and belongs in the feed. But hiring creators for every test is slow and expensive. With an AI video ad generator you can try dozens of hooks, settings and audiences first, then put real budget behind the ideas that win. Seedance 2.5 is especially good for ads: it follows detailed instructions, keeps your product consistent from a reference image, and makes clips of up to 30 seconds.",
+        "UGC works because it feels real and belongs in the feed. The problem is volume: you need lots of hooks to find a winner, and hiring a creator for every test is slow and expensive. With AI you can try dozens of hooks, settings and audiences first, then put real budget behind the ideas that work. Seedance 2.5 is our pick for ads: it follows detailed briefs, keeps your product consistent from a reference image, and makes clips of up to 30 seconds.",
       ],
     },
     {
@@ -788,7 +802,7 @@ export const ugcVideo: ToolContent = {
     },
     {
       q: "Can the person in the video speak?",
-      a: "Models with native audio can generate background sound and short spoken lines you describe in the prompt. For an exact script, add a voice-over in your editor.",
+      a: "Yes. Models with native audio generate background sound and spoken lines you write in the prompt. [HeyGen Video 1.0](/models/heygen-video-1-0) is built for exactly this: put the line in quotes and the person says it, lips in sync. For a long, exact script, record a voice-over and add it in the [timeline editor](/edit).",
     },
   ],
   related: ["/image-to-video", "/ai-video-editor", "/text-to-video", "/"],

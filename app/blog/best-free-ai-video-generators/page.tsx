@@ -23,8 +23,8 @@ const tools: {
     bestFor: "Comparing many top models in one place",
     free: "Free sign-up; each clip's cost is shown before you generate",
     about: [
-      "Full disclosure: this one is ours, so weigh our opinion accordingly. Instead of one model, [VideoGenEditor](/) puts Seedance 2.5, Wan 3.0, LTX-2.5, MiniMax H3, Gemini Omni Flash, FLUX 3 Video and more behind one prompt box. You can run the same idea through several of them and keep whichever result you like best.",
-      "It handles [text to video](/text-to-video), [image to video](/image-to-video) and audio-driven [music videos](/ai-music-video-generator), and has an [AI video editor](/ai-video-editor) and a [video extender](/ai-video-extender) for footage you already have.",
+      "Full disclosure: this one is ours, so take our opinion with that in mind. Instead of one model, [VideoGenEditor](/) puts Seedance 2.5, Kling 4.0, Wan 3.0, LTX-2.5, MiniMax H3, Gemini Omni Flash, FLUX 3 Video and more behind one prompt box. You can send the same idea to up to four of them at once and keep whichever result you like best.",
+      "It handles [text to video](/text-to-video), [image to video](/image-to-video) and audio-driven [music videos](/ai-music-video-generator), has an [AI video editor](/ai-video-editor) and a [video extender](/ai-video-extender) for footage you already have, and a [timeline editor](/edit) to cut everything together and export.",
     ],
     watchOut:
       "It isn't a free-forever generator. Signing up and looking around costs nothing, but every clip is paid for. The upside is that you see the price before you generate, and a short 360p test costs a few cents.",

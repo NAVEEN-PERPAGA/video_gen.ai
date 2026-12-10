@@ -16,15 +16,19 @@ export const metadata = companyMetadata(
 const FAQS: Faq[] = [
   {
     q: "How do credits work?",
-    a: "Credits are dollars in your account. Each generation uses credits based on the model, length, resolution and settings you choose, and the estimated cost is shown before you generate. If a generation fails, you aren't charged.",
+    a: "Think of credits as dollars in your account: one credit buys one dollar of generation. Each clip uses credits based on the model, length, resolution and settings you pick, and you see the estimate before you press Generate. If a generation fails, you aren't charged.",
   },
   {
     q: "What's the difference between monthly and one-time?",
-    a: "Monthly plans add the plan's credits every month until you cancel. One-time purchases add the same credits once, with no subscription.",
+    a: "Monthly plans add the plan's credits every month until you cancel. One-time purchases add the same credits once, with no subscription. Monthly suits regular creators; one-time suits a single project.",
   },
   {
     q: "Do unused credits expire?",
-    a: "No. Unused credits stay in your account and roll over, including after you cancel.",
+    a: "Never. Unused credits stay in your account and roll over, even after you cancel.",
+  },
+  {
+    q: "Do I get fewer models on a cheaper plan?",
+    a: "No. Every plan works with every image and video model and every tool, including the timeline editor. Bigger plans simply give you more credits each month.",
   },
   {
     q: "Can I cancel or change my plan?",
@@ -60,8 +64,9 @@ export default function PricingPage() {
         <header className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Simple pricing for every model</h1>
           <p className="text-zinc-600 dark:text-zinc-400">
-            Pick a plan for monthly credits, or buy credits once. Every plan works with
-            every image and video model, and you see the cost before each generation.
+            Pay for what you make, not for a seat. Pick a plan for monthly credits or buy
+            credits once. Every plan works with every model, you see the cost before each
+            generation, and your credits never expire.
           </p>
         </header>
 

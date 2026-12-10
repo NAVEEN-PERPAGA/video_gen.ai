@@ -46,10 +46,10 @@ const EXAMPLES: { label: string; prompt: string; model?: string; mode?: "image" 
 ];
 
 const PROMISES = [
-  { title: "See the price first", body: "An estimate for your exact settings sits next to the button." },
-  { title: "Failed clips are free", body: "If a generation fails, you aren't charged for it." },
-  { title: "Credits never expire", body: "Pay per clip, not per seat. Unused credits roll over." },
-  { title: `Plans from $${LOWEST_PLAN}`, body: "Monthly, or a one-time top-up when you need it." },
+  { title: "See the price first", body: "Every clip's cost sits right next to the button, before you click." },
+  { title: "Failed clips are free", body: "If a generation fails, it costs you nothing." },
+  { title: "Credits never expire", body: "Pay for the clips you make. Whatever you don't use rolls over." },
+  { title: `Plans from $${LOWEST_PLAN}`, body: "Subscribe monthly, or top up once when you need more." },
 ];
 
 /** Every organisation with a model in the studio and a logo to show, video makers first. */
@@ -60,19 +60,19 @@ const MAKERS = [...new Set([...videoModels, ...imageModels].map((m) => m.organis
 const WORKFLOW = [
   {
     title: "Generate",
-    body: `${videoModels.length} video models and ${imageModels.length} image models behind one prompt box. Start from text, a photo, a clip or a song, and try the same prompt on another model in a click.`,
+    body: `${videoModels.length} video models and ${imageModels.length} image models behind one prompt box. Start from text, a photo, a clip or a song, and send the same prompt to up to four models at once.`,
     href: "/generate",
     cta: "Open the studio",
   },
   {
     title: "Edit on a timeline",
-    body: `Cut your clips together in the [timeline editor](/edit): trim, reorder, add captions and music, in 16:9, 9:16 or 1:1, up to ${LIMITS.durationSeconds / 60} minutes long.`,
+    body: `Bring your best takes into the [timeline editor](/edit). Trim and reorder them, add captions and your own music, in 16:9, 9:16 or 1:1, up to ${LIMITS.durationSeconds / 60} minutes long.`,
     href: "/edit",
     cta: "Open the editor",
   },
   {
     title: "Export and post",
-    body: "Render the finished cut to MP4 and download it, sized for YouTube, TikTok, Reels or Shorts.",
+    body: "Export the finished cut as an MP4, ready for YouTube, TikTok, Reels or Shorts. It renders right in your browser, so there's no render queue to wait in.",
     href: "/ai-video-editor",
     cta: "More on editing",
   },
@@ -217,7 +217,7 @@ function Makers() {
   return (
     <section aria-labelledby="makers" className="flex flex-col items-center gap-4 pt-10 text-center">
       <h2 id="makers" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-        Models from the labs leading AI video and images
+        Models from the labs behind the best AI video and images
       </h2>
       <ul className="flex flex-wrap justify-center gap-x-6 gap-y-3">
         {MAKERS.map((org) => {
@@ -281,7 +281,7 @@ function Showcase({ clips }: { clips: ShowcaseClip[] }) {
 
 function Workflow() {
   return (
-    <Section id="workflow" title="From prompt to finished video, in one place">
+    <Section id="workflow" title="From first idea to finished video, all in one tab">
       <ol className="grid gap-4 md:grid-cols-3">
         {WORKFLOW.map((w, i) => (
           <li key={w.title} className="flex flex-col gap-3 rounded-xl border border-black/10 p-5 dark:border-white/15">
@@ -308,7 +308,7 @@ function Illustrations() {
       art: imageToVideoArt,
       alt: "A photo of a hiker at a mountain lake turned into a video of her raising her arms at sunset",
       title: "Bring a photo to life",
-      body: "Upload a picture and say how it should move. The [image to video](/image-to-video) models keep it recognisably yours.",
+      body: "Upload a picture and tell it how to move. The [image to video](/image-to-video) models animate it and keep it looking like your photo.",
     },
     {
       art: videoToVideoArt,
@@ -343,8 +343,8 @@ function Pricing() {
   return (
     <Section id="pricing" title="Simple pricing, paid in credits">
       <p className="max-w-3xl leading-7 text-zinc-700 dark:text-zinc-300">
-        Every plan adds its price in credits to your wallet each month, and one credit is one dollar of generation.
-        Buy a one-time top-up instead if you&apos;d rather not subscribe. Credits never expire.
+        Every plan unlocks every model. It adds its price in credits to your wallet each month, and one credit buys
+        one dollar of generation. Rather not subscribe? Buy a one-time top-up instead. Either way, credits never expire.
       </p>
       <ul className="grid gap-4 sm:grid-cols-3">
         {TIERS.map((t) => (
@@ -386,7 +386,8 @@ function ClosingCta() {
         Make your first clip
       </h2>
       <p className="max-w-xl text-zinc-700 dark:text-zinc-300">
-        Describe a shot, pick a model and see the price before you generate. Sign-up is free.
+        Got an idea in your head? Type it below, pick a model and see the price before you generate. Signing up is
+        free.
       </p>
       <div className="flex w-full justify-center text-left">
         <PromptBox id="prompt-end" modes placeholder={home.preset.placeholder} />

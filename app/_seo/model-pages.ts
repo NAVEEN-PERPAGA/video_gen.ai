@@ -56,6 +56,8 @@ const H3_FAST = "minimax:h3@fast";
 const H3_HIGHSPEED = "minimax:h3@highspeed";
 const H3_LITE = "minimax:h3@lite";
 const FLUX = "bfl:flux@3-video";
+const FLUX_31 = "bfl:flux@3.1-video";
+const HEYGEN = "heygen:video@1.0";
 const HAPPYHORSE = "alibaba:happyhorse@1.1";
 const HAPPYWAN = "alibaba:happywan@0";
 const HAPPYWAN_PRIME = "alibaba:happywan@prime";
@@ -85,6 +87,20 @@ const klingFlashVideoInput = usd(pricing(KLING_FLASH).videoInput!["720p"]);
 const happywanVideoInput = usd((pricing(HAPPYWAN).inputVideoPerSecond as Record<string, number>)["720p"]);
 // HappyWan Prime bills input video at 60% of the output's tier rate.
 const happywanPrimeVideoInput = usd((pricing(HAPPYWAN_PRIME).inputVideoPerSecond as Record<string, number>)["720p"]);
+// FLUX 3.1 Video: fast mode has its own, slightly lower rates; any reference switches to the reference rates.
+const flux31Fast = (tier: string) => usd(pricing(FLUX_31).bySetting!.rates.fast[tier]);
+const flux31Reference = (tier: string) => usd(pricing(FLUX_31).videoInput![tier]);
+/** FLUX 3.1 Video's launch discount, while it lasts at build time; the line drops out once the generator removes it or it ends. */
+const flux31Promo = pricing(FLUX_31).promo;
+const flux31PromoLine =
+  flux31Promo && new Date() <= new Date(`${flux31Promo.until}T23:59:59`)
+    ? [`Launch offer: ${flux31Promo.label}. The price table shows the regular rates, and the composer applies the discount to your estimate.`]
+    : [];
+// HeyGen Video 1.0: references switch to the reference rates, reference images after the free ones cost extra,
+// and each second of reference video is billed again at the tier's rate.
+const heygenReference = (tier: string) => usd(pricing(HEYGEN).videoInput![tier]);
+const heygenImages = pricing(HEYGEN).perInputImage!;
+const heygenVideoInput = (tier: string) => usd((pricing(HEYGEN).inputVideoPerSecond as Record<string, number>)[tier]);
 
 export const modelPages: ModelPage[] = [
   {
@@ -988,7 +1004,7 @@ export const modelPages: ModelPage[] = [
   {
     id: FLUX,
     slug: "flux-3-video",
-    updated: "2026-11-27",
+    updated: "2026-12-10",
     name: "FLUX 3 Video",
     maker: "Black Forest Labs",
     title: "FLUX 3 Video AI Generator – Text, Titles & Drafts",
@@ -1034,11 +1050,75 @@ export const modelPages: ModelPage[] = [
       },
     ],
     alternatives: [
+      { slug: "flux-3-1-video", why: "The newer FLUX: up to 4K, big reference sets, and cheaper at 720p." },
       { slug: "gemini-omni-flash-1-2", why: "Cheap 360p drafts and 4K finals." },
       { slug: "seedance-2-5", why: "Longer clips and precise edits." },
-      { slug: "happyhorse-1-1", why: "Cinematic shot logic and close-up performances." },
     ],
     tools: ["/text-to-video", "/image-to-video", "/ai-video-editor", "/lyric-video-generator"],
+  },
+  {
+    id: FLUX_31,
+    slug: "flux-3-1-video",
+    updated: "2026-12-10",
+    name: "FLUX 3.1 Video",
+    maker: "Black Forest Labs",
+    title: "FLUX 3.1 Video AI Generator – 4K Clips With Sound",
+    description:
+      "Use FLUX 3.1 Video from Black Forest Labs online: 5 to 20 second clips with sound, up to 4K, with image, video and audio references. Specs, prices, tips.",
+    h1: "FLUX 3.1 Video: Black Forest Labs' Reference-Driven Model, Up to 4K",
+    summary: "Clips with sound up to 4K, image, video and audio references, and edits or motion transfer from a reference clip.",
+    intro:
+      "FLUX 3.1 Video is the newest video model from Black Forest Labs, the team behind FLUX. Where FLUX 3 Video is about titles and drafts, 3.1 is about keeping things recognisable. Give it photos of a person or a product, a clip whose motion you like, or a piece of audio, and it builds a 5 to 20 second shot around them, with sound, at anything from 720p to 4K. It can also take a reference clip and change it from your prompt, or carry its movement over to a new subject.",
+    audio: true,
+    strengths: [
+      ...flux31PromoLine,
+      "Output at 720p, 1080p, 2K or 4K, in eight shapes from an ultra-wide ~21:9 to a tall ~9:21.",
+      "Up to 8 reference images, 8 reference videos and 8 audio clips, called image 1, video 1 and audio 1 in the prompt.",
+      "A reference video can be edited from the prompt, or lend its motion and timing to a new subject.",
+      "Sound with every clip, generated in the same pass as the picture.",
+      `A fast mode that costs a little less (${flux31Fast("720p")} a second at 720p instead of ${rate(FLUX_31, "720p")}).`,
+      "Clips of 5 to 20 seconds, or let the model pick the length from your prompt, and up to 4 variations per run.",
+    ],
+    bestFor: [
+      { title: "Product videos", body: "Photos of the product as references keep the label and shape right. See the [AI UGC video generator](/ai-ugc-video-generator)." },
+      { title: "Virtual try-on", body: "A person and an outfit from separate photos, put together in one moving shot." },
+      { title: "Motion transfer", body: "Take the movement from one clip, like a dance or a camera move, and give it to a new character." },
+      { title: "4K finals", body: "Render the keeper at 2K or 4K once the shot works at 720p." },
+    ],
+    limits: [
+      `4K adds up: ${rate(FLUX_31, "4K")} a second, so a 10-second 4K clip is about ${clip(FLUX_31, "4K", 10)}. Work it out at 720p (${rate(FLUX_31, "720p")} a second) first.`,
+      `Any reference image, video or audio switches to the reference rate, which is slightly higher (${flux31Reference("720p")} a second at 720p).`,
+      "A first frame is the only frame option, and it can't be combined with reference images, videos or audio.",
+      "There's no draft mode or multi-keyframe control. For those, use [FLUX 3 Video](/models/flux-3-video).",
+    ],
+    prompt: {
+      text: "The woman from image 1 walks down a sunlit Paris street wearing the jacket from image 2, then stops, turns to the camera and smiles. Handheld tracking shot, warm late-afternoon light, café chatter and footsteps on cobblestones.",
+      note: "Name each reference in the prompt by its number, in the order you attached them. Try it in fast mode at 720p, then switch to quality mode and a higher resolution for the final.",
+    },
+    faqs: [
+      {
+        q: "What's the difference between FLUX 3.1 Video and FLUX 3 Video?",
+        a: `FLUX 3.1 goes up to 4K (FLUX 3 stops at 1080p), takes up to 8 reference images, videos and audio clips, and costs less at 720p (${rate(FLUX_31, "720p")} a second against ${rate(FLUX, "720p")}). [FLUX 3 Video](/models/flux-3-video) keeps its draft mode, up to 10 keyframes and multi-shot cuts in one generation.`,
+      },
+      {
+        q: "How much does FLUX 3.1 Video cost?",
+        a: `${rate(FLUX_31, "720p")} a second at 720p, ${rate(FLUX_31, "1080p")} at 1080p, ${rate(FLUX_31, "2K")} at 2K and ${rate(FLUX_31, "4K")} at 4K, so a 5-second 720p clip is about ${clip(FLUX_31, "720p", 5)}. Fast mode is a little cheaper, and references switch to slightly higher reference rates. The composer shows the estimate for your exact settings.`,
+      },
+      {
+        q: "Does FLUX 3.1 Video make sound?",
+        a: "Yes, every clip comes with audio generated alongside the picture. Describe the sounds you want in the prompt, or attach reference audio to steer it.",
+      },
+      {
+        q: "Can FLUX 3.1 Video edit an existing clip?",
+        a: "Yes. Attach the clip as a reference video and describe the change, such as “make it snow, keep everything else the same”. Or describe a new subject and the model carries the clip's motion and timing over to it.",
+      },
+    ],
+    alternatives: [
+      { slug: "flux-3-video", why: "Draft mode, up to 10 keyframes and clean on-screen text." },
+      { slug: "gemini-omni-flash-1-2", why: "Another route to 4K, with 360p drafts and scene extension." },
+      { slug: "seedance-2-5", why: "Longer clips, bigger reference sets and an extend mode." },
+    ],
+    tools: ["/text-to-video", "/image-to-video", "/ai-video-editor", "/ai-ugc-video-generator"],
   },
   {
     id: HAPPYHORSE,
@@ -1323,6 +1403,69 @@ export const modelPages: ModelPage[] = [
       { slug: "minimax-h3-lite", why: "Cheaper still, for 480p and 768p clips." },
     ],
     tools: ["/text-to-video", "/image-to-video", "/ai-video-editor"],
+  },
+  {
+    id: HEYGEN,
+    slug: "heygen-video-1-0",
+    updated: "2026-12-10",
+    name: "HeyGen Video 1.0",
+    maker: "HeyGen",
+    title: "HeyGen Video 1.0 AI Generator – Talking Clips Online",
+    description: `Use HeyGen Video 1.0 online: 5 to 30 second clips with dialogue, ambience and sound effects in one pass, from ${rate(HEYGEN, "480p")}/s, up to 2K. Specs and prices.`,
+    h1: "HeyGen Video 1.0: AI Video Where People Actually Talk",
+    summary: "Clips of 5 to 30 seconds with dialogue and sound in the same pass, from 480p drafts to 2K, at low prices.",
+    intro:
+      "HeyGen Video 1.0 is HeyGen's first video generation model, and it's built for people who talk. Write the line in quotes and it generates the whole shot, the person, the setting, the voice, the ambience and the sound effects, in one pass, with the mouth already in sync. There's no separate lip-sync step to run afterwards. Clips run 5 to 30 seconds, and the prices are some of the lowest in the studio.",
+    audio: true,
+    strengths: [
+      "Dialogue, ambience and sound effects generated with the picture, with no separate lip-sync step.",
+      `Low prices: ${rate(HEYGEN, "480p")} a second at 480p and ${rate(HEYGEN, "768p")} at 768p.`,
+      `2K costs the same as 1080p (${rate(HEYGEN, "2K")} a second), so the sharper final costs nothing extra.`,
+      "Clips of 5 to 30 seconds, or Auto, which sets the length from the dialogue in quotes (at least 8 seconds).",
+      "A first frame, or up to 9 reference images, 3 reference videos and 3 audio clips.",
+      "Automatic prompt rewriting at four levels, from off to ultra quality, plus a seed for repeatable results.",
+    ],
+    bestFor: [
+      { title: "Presenter shots", body: "Someone talking to camera about a product, a lesson or an announcement." },
+      { title: "Creator-style ads", body: "A person reacting to and talking about your product. See the [AI UGC video generator](/ai-ugc-video-generator)." },
+      { title: "Training and explainers", body: "Short spoken clips for onboarding, how-tos and internal updates." },
+      { title: "Social video", body: "Talking clips for Reels, Shorts and TikTok at 480p or 768p prices." },
+    ],
+    limits: [
+      "1080p and 2K come in 16:9 and 9:16 only. The other shapes (~21:9, 4:3, 1:1 and 3:4) stop at 768p.",
+      "With reference media, a clip is at most 15 seconds, and the same goes when prompt rewriting is off or set to ultra quality.",
+      `References switch to higher reference rates (${heygenReference("768p")} a second at 768p), reference images after the first ${heygenImages.free} cost ${usd(heygenImages.price)} each, and each second of reference video is billed again (${heygenVideoInput("768p")} at 768p).`,
+      "A first frame can't be combined with references, and reference audio needs a reference image or video to go with it.",
+      "Without a first frame or a reference, pick an exact size rather than a resolution preset.",
+    ],
+    prompt: {
+      text: "A friendly barista in a busy coffee shop leans on the counter, looks into the camera and says “Okay, here's the secret: we steam the milk twice.” Espresso machine hissing, cups clinking, soft indie music in the background. Medium close-up, warm morning light.",
+      note: "Put every spoken line in quotes, and set the length to Auto so the clip runs as long as the dialogue needs. Draft at 480p, then render the keeper at 1080p or 2K for the same price either way.",
+    },
+    faqs: [
+      {
+        q: "Can HeyGen Video 1.0 make people talk?",
+        a: "Yes, and it's what the model is built for. Write the dialogue in quotes and it generates the voice and the matching lip movement in the same pass as the picture, along with ambience and sound effects.",
+      },
+      {
+        q: "How much does HeyGen Video 1.0 cost?",
+        a: `${rate(HEYGEN, "480p")} a second at 480p, ${rate(HEYGEN, "768p")} at 768p, and ${rate(HEYGEN, "1080p")} at both 1080p and 2K, so a 10-second 768p clip is about ${clip(HEYGEN, "768p", 10)}. Reference images, videos and audio switch to slightly higher rates, with small extra charges for more than ${heygenImages.free} reference images and for reference video. The composer shows the estimate for your exact settings.`,
+      },
+      {
+        q: "How long can a HeyGen Video 1.0 clip be?",
+        a: "Between 5 and 30 seconds. With reference media, or with prompt rewriting off or on ultra quality, the limit is 15 seconds. For a longer video, make several clips and join them in the [timeline editor](/edit).",
+      },
+      {
+        q: "Is this the same as a HeyGen avatar?",
+        a: "No. This is HeyGen's video generation model: it creates the whole shot from your prompt, a first frame or references, the person included. It doesn't use a saved avatar.",
+      },
+    ],
+    alternatives: [
+      { slug: "grok-imagine-video-1-5", why: "Talking characters from a still, with preset voices." },
+      { slug: "seedance-2-0-mini", why: "Another low-cost model with sound and references." },
+      { slug: "happyhorse-1-1", why: "Close-up performances and multi-character scenes." },
+    ],
+    tools: ["/text-to-video", "/image-to-video", "/ai-ugc-video-generator"],
   },
 ];
 

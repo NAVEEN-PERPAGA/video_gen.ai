@@ -46,7 +46,7 @@ const FAQS: Faq[] = [
   },
   {
     q: "Can I switch models without starting over?",
-    a: "Yes. In the studio your prompt and attachments carry over when you change models, so comparing two models takes one click.",
+    a: "Yes. In the studio your prompt and attachments carry over when you change models. Better still, you can add up to three more models to a generation and they all run the same prompt, so you compare the results side by side.",
   },
 ];
 
@@ -73,9 +73,10 @@ export default function ModelsIndex() {
         <header className="flex max-w-3xl flex-col gap-4">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI Video Models, Compared</h1>
           <p className="text-lg leading-8 text-zinc-700 dark:text-zinc-300">
-            Every AI video model in the studio, side by side. Each one is good at something different: some hold a scene
-            together for 30 seconds, some render in 4K, some build a video around your song. Compare them here, open a
-            model for its full specs, prices and prompt tips, or just try the same prompt on a few.
+            There&apos;s no single best AI video model, only the best one for the shot in front of you. Some hold a scene
+            together for 30 seconds or more, some render in 4K, some build a video around your song. Here they all are,
+            side by side. Open any model for its full specs, prices and prompt tips, or skip the reading and send the
+            same prompt to a few of them at once.
           </p>
         </header>
 
@@ -126,7 +127,8 @@ export default function ModelsIndex() {
                 "Need a long, consistent scene or an ad? [Seedance 2.5](/models/seedance-2-5) or [Wan 3.0](/models/wan-3-0).",
                 "Animating a photo? [MiniMax H3 Max](/models/minimax-h3-max) or [Grok Imagine Video 1.5](/models/grok-imagine-video-1-5). See [AI image to video](/image-to-video).",
                 "Making a music video? [LTX-2.3 Fast](/models/ltx-2-3-fast) builds the video around your track.",
-                "Need 4K? [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2) or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
+                "Need 4K? [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2), [LTX-2.5 Fast](/models/ltx-2-5-fast) or [FLUX 3.1 Video](/models/flux-3-1-video).",
+                "Need someone to talk on camera? [HeyGen Video 1.0](/models/heygen-video-1-0) generates the dialogue and lip sync with the picture.",
                 "Need text on screen? [FLUX 3 Video](/models/flux-3-video) renders titles cleanly.",
               ]}
             />
