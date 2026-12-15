@@ -65,6 +65,7 @@ const GROK = "xai:grok-imagine@video-1.5";
 const GROK_LITE = "xai:grok-imagine@video-1.5-lite";
 const KLING = "klingai:kling-video@4.0";
 const KLING_FLASH = "klingai:kling-video@4.0-flash";
+const KLING_45 = "klingai:kling-video@4.5-preview";
 const PIXVERSE = "pixverse:pixverse@7";
 
 /** "$0.10" for a model's rate at a tier, per second. */
@@ -101,6 +102,12 @@ const flux31PromoLine =
 // and each second of reference video is billed again at the tier's rate.
 const heygenReference = (tier: string) => usd(pricing(HEYGEN).videoInput![tier]);
 const heygenImages = pricing(HEYGEN).perInputImage!;
+/** Kling 4.5 Preview's launch sale, while it lasts at build time, like FLUX 3.1's above. */
+const kling45Promo = pricing(KLING_45).promo;
+const kling45PromoLine =
+  kling45Promo && new Date() <= new Date(`${kling45Promo.until}T23:59:59`)
+    ? [`Launch offer: ${kling45Promo.label}. The price table shows the regular rates, and the composer applies the discount to your estimate.`]
+    : [];
 const heygenVideoInput = (tier: string) => usd((pricing(HEYGEN).inputVideoPerSecond as Record<string, number>)[tier]);
 
 export const modelPages: ModelPage[] = [
@@ -1404,6 +1411,71 @@ export const modelPages: ModelPage[] = [
       { slug: "minimax-h3-lite", why: "Cheaper still, for 480p and 768p clips." },
     ],
     tools: ["/text-to-video", "/image-to-video", "/ai-video-editor"],
+  },
+  {
+    id: KLING_45,
+    slug: "kling-4-5-preview",
+    updated: "2026-12-15",
+    name: "Kling 4.5 Preview",
+    maker: "Kling AI",
+    title: "Kling 4.5 Preview AI Video Generator – 45s Clips Online",
+    description: `Use Kling 4.5 Preview online: 3 to 45 second clips with native sound, from text or a first and last frame. Drafts at 480p from ${rate(KLING_45, "480p")}/s, finals at 1080p.`,
+    h1: "Kling 4.5 Preview: 45-Second Clips From a Story Outline",
+    summary: "An early look at Kling's next model: clips up to 45 seconds with sound, from text or first and last frames.",
+    intro:
+      "Kling 4.5 Preview is an early release of Kling AI's next video model. It's made for longer stories: a single generation runs up to 45 seconds, long enough for a setup, a build-up and a turn, and you can hand it a loose outline and let it work out the shots, camera moves and action. It generates sound with the picture and comes at two price points: a 480p pass to check the idea cheaply, and 1080p for the final.",
+    audio: true,
+    strengths: [
+      "Clips of 3 to 45 seconds in one generation, or Auto, where the length comes from your prompt (30 seconds if it doesn't say).",
+      "Very long prompts, up to 52,000 characters, so a full scene outline fits.",
+      "A first frame, a last frame, or both, to fix where the clip starts and lands.",
+      "Native sound in every clip, with nothing to switch on.",
+      `A cheap 480p tier (${rate(KLING_45, "480p")} a second) for testing prompts and motion before the 1080p render.`,
+      "Six shapes from wide ~21:9 to vertical ~9:16. With text only and no size, it reads the aspect ratio from the prompt, or uses 16:9.",
+    ],
+    bestFor: [
+      { title: "Narrative scenes", body: "Short stories with a beginning, middle and end, written as an outline rather than a single shot." },
+      { title: "Planned transitions", body: "Give the opening and closing frames and let the model find the path between them. See [AI image to video](/image-to-video)." },
+      { title: "Long B-roll", body: "Slow reveals and walkthroughs that need half a minute or more to breathe." },
+      { title: "Draft-then-final work", body: "Try several 480p versions of a scene, then run the winner at 1080p." },
+    ],
+    limits: [
+      "It's a preview: an early release, so its results and options may change before the final model.",
+      "No reference images, reference videos or input video. For those, use [Kling VIDEO 4.0](/models/kling-video-4-0).",
+      "480p or 1080p only, with no 720p in between.",
+      `1080p costs about ${(perSecond(KLING_45, "1080p") / perSecond(KLING_45, "480p")).toFixed(1)} times 480p (${rate(KLING_45, "1080p")} against ${rate(KLING_45, "480p")} a second), so a 45-second 1080p clip is about ${clip(KLING_45, "1080p", 45)}.`,
+      "Running a 480p draft again at 1080p is a new generation in the studio, so the final can differ from the draft.",
+      "With frame images, use a resolution preset or Auto rather than an exact size, and write a prompt unless you start from a frame image.",
+      ...kling45PromoLine,
+    ],
+    prompt: {
+      text: "A young baker opens her shop before dawn. She switches on the lights, kneads dough as the ovens warm, and slides the first trays in. Customers start to gather at the window, and at sunrise she flips the sign to Open as the bell above the door rings. Warm interior light, the hum of the ovens, a quiet street waking up outside.",
+      note: "Write the scene as a sequence of beats, set the length to Auto or around 30 seconds, and run it at 480p first. With frame images, refer to them as <<<image_1>>> and <<<image_2>>>, in the order you add them.",
+    },
+    faqs: [
+      {
+        q: "What's the difference between Kling 4.5 Preview and Kling VIDEO 4.0?",
+        a: "Kling 4.5 Preview is an early release of Kling's next model. It runs longer (up to 45 seconds against 30) and handles story-length prompts, but takes only a first and last frame. Kling VIDEO 4.0 adds reference images and videos, up to 10 keyframes, video editing and a 720p tier.",
+      },
+      {
+        q: "How much does Kling 4.5 Preview cost?",
+        a: `${rate(KLING_45, "480p")} a second at 480p and ${rate(KLING_45, "1080p")} at 1080p, so a 10-second clip is about ${clip(KLING_45, "480p", 10)} at 480p or ${clip(KLING_45, "1080p", 10)} at 1080p. The composer shows the estimate for your exact settings, launch discounts included.`,
+      },
+      {
+        q: "How long can a Kling 4.5 Preview clip be?",
+        a: "Between 3 and 45 seconds, 10 by default. Choose Auto and it takes the length from your prompt, or 30 seconds if the prompt doesn't name one.",
+      },
+      {
+        q: "Does Kling 4.5 Preview generate sound?",
+        a: "Yes. Every clip comes with audio generated alongside the picture, so describe the sounds you want in the prompt.",
+      },
+    ],
+    alternatives: [
+      { slug: "kling-video-4-0", why: "References, up to 10 keyframes, video editing and a 720p tier." },
+      { slug: "pixverse-v7", why: "Clips up to 60 seconds, mixed references, and 1080p for less per second." },
+      { slug: "happywan", why: "Clips up to 45 seconds, plus editing and extending your own footage." },
+    ],
+    tools: ["/text-to-video", "/image-to-video"],
   },
   {
     id: HEYGEN,

@@ -127,6 +127,13 @@ const PRICING = {
     videoInputKinds: ["video", "referenceVideos"],
     checked: "2026-12-08",
   },
+  // Launch-week sale: Runware's sale rates are 20% off both tiers (its blurb says 25% off 480p,
+  // but the listed 480p sale price is $0.0528, 20% off $0.066).
+  "klingai-video-4-5-preview": {
+    perSecond: { "480p": 0.066, "1080p": 0.246 },
+    promo: { factor: 0.8, until: "2026-12-21", label: "20% off until 21 Dec" },
+    checked: "2026-12-15",
+  },
   "lightricks-ltx-2-3-fast": { perSecond: { "720p": 0.03, "1080p": 0.06, "2K": 0.12 } },
   "lightricks-ltx-2-5-fast": { perSecond: { "720p": 0.09, "1080p": 0.13, "2K": 0.19, "4K": 0.3 } },
   "minimax-h3": {
@@ -302,6 +309,16 @@ const RULES = {
     "With an exact size, a prompt is required.",
     "Keeping the input audio needs an input video or a reference video.",
   ],
+  // The draftId rules stay (see OMIT_INPUTS) so the sentences line up with allOf.
+  "klingai-video-4-5-preview": [
+    PAIR,
+    RES_XOR,
+    "With frame images, don't pick an exact size: use a resolution preset or Auto.",
+    "When rendering a draft at 1080p, don't send a prompt, duration or frame images.",
+    PRESET,
+    "Rendering a draft needs the 1080p resolution.",
+    "Enter a prompt, or add a frame image.",
+  ],
   "lightricks-ltx-2-3-fast": [PAIR],
   "lightricks-ltx-2-5-fast": [
     PAIR,
@@ -397,10 +414,13 @@ const FIELD_ORDER = [
 // that the composer's flat asset lists can't express yet.
 // Gemini Omni Flash 1.2's videoId edits an earlier Runware output by its
 // outputs.videoId, which we don't store; edits go through inputs.video instead.
+// Kling 4.5 Preview's draftId renders a 480p draft at 1080p from the draft's
+// outputs.draftId, which we don't store either; a 1080p run starts afresh.
 const OMIT_INPUTS = {
   "klingai-video-4-0": ["elements"],
   "klingai-video-4-0-flash": ["elements"],
   "google-gemini-omni-flash-1-2": ["videoId"],
+  "klingai-video-4-5-preview": ["draftId"],
 };
 
 /**

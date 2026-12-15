@@ -12,6 +12,7 @@ import googleGeminiOmniFlash12 from "./google-gemini-omni-flash-1-2.json";
 import heygenVideo10 from "./heygen-video-1-0.json";
 import klingaiVideo40Flash from "./klingai-video-4-0-flash.json";
 import klingaiVideo40 from "./klingai-video-4-0.json";
+import klingaiVideo45Preview from "./klingai-video-4-5-preview.json";
 import lightricksLtx23Fast from "./lightricks-ltx-2-3-fast.json";
 import lightricksLtx25Fast from "./lightricks-ltx-2-5-fast.json";
 import minimaxH3Fast from "./minimax-h3-fast.json";
@@ -39,6 +40,7 @@ export const runwareModels = [
   heygenVideo10,
   klingaiVideo40Flash,
   klingaiVideo40,
+  klingaiVideo45Preview,
   lightricksLtx23Fast,
   lightricksLtx25Fast,
   minimaxH3Fast,
@@ -67,6 +69,7 @@ export {
   heygenVideo10,
   klingaiVideo40Flash,
   klingaiVideo40,
+  klingaiVideo45Preview,
   lightricksLtx23Fast,
   lightricksLtx25Fast,
   minimaxH3Fast,
