@@ -9,7 +9,7 @@ Next.js 16 (App Router, React 19, Tailwind 4, TypeScript) frontend for videogene
 - `npm run dev` / `npm start`: port **3001** (the backend uses 3000)
 - `npm run build`, `npm run lint` (ESLint 9 flat config, `eslint-config-next`)
 - No test suite. Verify with `npm run lint` and `npm run build`.
-- `node scripts/generate-runware-models.mjs` and `node scripts/generate-runware-image-models.mjs` regenerate model files (see below).
+- `node scripts/generate-runware-models.mjs`, `node scripts/generate-runware-image-models.mjs` and `node scripts/generate-fal-models.mjs` regenerate model files (see below).
 
 Env (`.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `API_URL` (backend, server-side only), optional `NEXT_PUBLIC_SITE_URL`.
 
@@ -50,8 +50,10 @@ Env (`.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHA
   4. Add the org logo to `organisationLogos` in `lib/runware/models.ts` if the org is new.
   5. Optionally write an SEO page entry in `app/_seo/model-pages.ts`.
 - The backend has its own model registry (`SERVER_FIELDS`, etc.), so check whether node_scalable needs the model too.
+- **fal models** (`provider: "fal"`, e.g. Magi-2 `sand-ai:magi@2`): fal has one endpoint per input mode, but the model file still describes a single Runware-shaped task, so the composer, `request.ts`, `pricing.ts` and credit holds treat it like any other model. `scripts/generate-fal-models.mjs` builds it from `data/video/schemas/fal/<model>/*.json` (rules, prices and copy live in the script) and lists the endpoints under `fal.endpoints`. node_scalable (`generations.falRequest.ts`) picks the endpoint from the task's inputs and maps the fields; copy the JSON to its `models/video/fal/`. Width × height stand for fal's `aspect_ratio`. The model tray shows a "fal" tag on these models.
+- **Upscalers** (`capabilities: ["upscale"]`, `isUpscaler()`, `upscaleModels` in `lib/runware/models.ts`): the fal ByteDance upscaler (`bytedance:upscaler@video`) comes from the same generator, writes `data/video/models/upscale_fal/`, and takes `inputs.video` and no prompt. It stays out of `videoModels` (so out of SEO pages and compare), but the composer opens it from the gallery's "Upscale" action or with an uploaded video. It's billed per second of the input video (fal's `duration`), at the tier's rate times the `fpsFactors`. Scale factors (`2×` …) are charged at the 4K rate (`tierAliases`).
 - Model ids are Runware AIR ids, e.g. `bytedance:seedance@2.5`.
-- `data/video/schemas/runware_ai/index.ts` + `parseRunwareSchema.ts` and the `upscale_*` folders aren't imported by the app.
+- `data/video/schemas/runware_ai/index.ts` + `parseRunwareSchema.ts` and `upscale_runware/` aren't imported by the app.
 
 ## Conventions
 

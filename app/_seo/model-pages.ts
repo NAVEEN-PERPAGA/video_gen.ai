@@ -67,6 +67,7 @@ const KLING = "klingai:kling-video@4.0";
 const KLING_FLASH = "klingai:kling-video@4.0-flash";
 const KLING_45 = "klingai:kling-video@4.5-preview";
 const PIXVERSE = "pixverse:pixverse@7";
+const MAGI = "sand-ai:magi@2";
 
 /** "$0.10" for a model's rate at a tier, per second. */
 const rate = (id: string, tier: string) => usd(perSecond(id, tier));
@@ -1600,6 +1601,69 @@ export const modelPages: ModelPage[] = [
       { slug: "happywan", why: "Clips up to 45 seconds, plus editing and extending footage you already have." },
       { slug: "seedance-2-5", why: "Reference-heavy clips up to 30 seconds, with edit and extend modes." },
       { slug: "heygen-video-1-0", why: "Talking-to-camera clips, with 2K for far less per second." },
+    ],
+    tools: ["/text-to-video", "/image-to-video", "/ai-music-video-generator"],
+  },
+  {
+    id: MAGI,
+    slug: "magi-2",
+    updated: "2026-12-15",
+    name: "Magi-2",
+    maker: "Sand AI",
+    title: "Magi-2 AI Video Generator – 1080p Clips up to 30s",
+    description: `Use Sand AI's Magi-2 online: 4 to 30 second 1080p clips with optional sound, from text, first and last frames or mixed references, at ${rate(MAGI, "1080p")}/s.`,
+    h1: "Magi-2: 1080p AI Video From Text, Frames or References",
+    summary: "1080p clips of 4 to 30 seconds with optional sound, from text, first and last frames, or reference images, videos and audio.",
+    intro:
+      "Magi-2 is Sand AI's video model. Every clip comes out at 1080p and can run anywhere from 4 to 30 seconds, in six shapes from wide 21:9 to vertical 9:16. It works three ways: from a prompt alone, from a starting image (with the frame it should end on, if you have one), or guided by a mix of reference images, videos and audio clips. Sound is generated with the picture unless you switch it off, and every clip is billed at the same rate per second.",
+    audio: true,
+    strengths: [
+      "Clips of 4 to 30 seconds, chosen to the second.",
+      "Every clip at 1080p, in six shapes: 21:9, 16:9, 4:3, 1:1, 3:4 and 9:16.",
+      "A first frame, with an optional last frame, to fix where the shot starts and where it lands.",
+      "Up to 10 reference images, 5 reference videos and 5 reference audio clips, in any mix.",
+      `One rate of ${rate(MAGI, "1080p")} a second, and reference media isn't billed.`,
+      "A synchronized soundtrack, on by default, plus optional prompt rewriting and a seed to come back to a result you liked.",
+    ],
+    bestFor: [
+      { title: "One idea, every format", body: "Vertical 9:16 for Reels and Shorts, square for feeds and 21:9 for a cinematic banner, all at full HD. See [AI text to video](/text-to-video)." },
+      { title: "Photos with a planned ending", body: "Give the first frame and, if you like, the last one, then describe the motion between them. See [AI image to video](/image-to-video)." },
+      { title: "Products and characters", body: "Show a product, a character or a location in reference images, and add a reference video of the movement you're after." },
+      { title: "Clips cut to sound", body: "Attach a voice line, music or effects as reference audio to guide the clip. See the [AI music video generator](/ai-music-video-generator)." },
+    ],
+    limits: [
+      "1080p only, with no cheaper low-resolution tier for drafts. For cheap test runs, try [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2) at 360p.",
+      "Frame images and reference media can't be combined in one generation, and a last frame needs a first frame to go with it.",
+      "There's no input video to edit or extend. For that, use [Seedance 2.5](/models/seedance-2-5) or [HappyWan](/models/happywan).",
+      "Reference videos must be MP4 or MOV and reference audio WAV or MP3, each 2 to 30 seconds long and 30 seconds in total per type. Audio is added by link rather than uploaded.",
+      `One video per generation, and a prompt is required unless you start from a frame or references. A full 30 seconds costs about ${clip(MAGI, "1080p", 30)}.`,
+    ],
+    prompt: {
+      text: "Slow push-in on a street-food stall at night in the rain. The cook tosses noodles in a flaming wok, steam rising into the neon light, while customers huddle under the awning. Cut to a close-up of the sizzling pan, then a wide shot of the busy street. Sizzling oil, rain drumming on the canvas roof, distant traffic.",
+      note: "Leave Audio on for the sizzle and the rain, and pick 16:9 at around 10 seconds. From a first frame, the prompt only needs to describe the motion. With references, say what each one shows, such as \"the cook from the reference image\".",
+    },
+    faqs: [
+      {
+        q: "What can Magi-2 start from?",
+        a: "A text prompt alone, a first frame (with an optional last frame), or up to 10 reference images, 5 reference videos and 5 reference audio clips. Frames and references can't be mixed in one generation; the studio sends each kind of request to the right mode for you.",
+      },
+      {
+        q: "How much does Magi-2 cost?",
+        a: `A flat ${rate(MAGI, "1080p")} a second at 1080p, so a 5-second clip is about ${clip(MAGI, "1080p", 5)} and a full 30 seconds about ${clip(MAGI, "1080p", 30)}. Reference media isn't billed, and failed generations aren't charged.`,
+      },
+      {
+        q: "Does Magi-2 generate sound?",
+        a: "Yes. A soundtrack synchronized with the picture is on by default, so describe the sounds you want in the prompt, or switch Audio off for a silent clip.",
+      },
+      {
+        q: "Which aspect ratios does Magi-2 support?",
+        a: "21:9, 16:9, 4:3, 1:1, 3:4 and 9:16, all at 1080p. Pick one in the size menu; when you start from a first frame, choose the shape that matches your image.",
+      },
+    ],
+    alternatives: [
+      { slug: "pixverse-v7", why: "Clips up to 60 seconds, from 480p to 2K, with mixed references." },
+      { slug: "seedance-2-5", why: "Reference-heavy clips up to 30 seconds, plus edit and extend modes." },
+      { slug: "kling-video-4-0", why: "References, up to 10 keyframes, video editing and a 720p tier." },
     ],
     tools: ["/text-to-video", "/image-to-video", "/ai-music-video-generator"],
   },

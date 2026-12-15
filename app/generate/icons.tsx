@@ -228,6 +228,12 @@ export const TextIcon = (p: P) => (
     <path d="M5 7V5h14v2M12 5v14M9 19h6" />
   </Icon>
 );
+/** Two arrows pointing out to opposite corners: make bigger (upscale). */
+export const UpscaleIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M14 4.5h5.5V10M19.5 4.5 13 11M10 19.5H4.5V14M4.5 19.5 11 13" />
+  </Icon>
+);
 export const DownloadIcon = (p: P) => (
   <Icon {...p}>
     <path d="M12 4.5v11M7.5 11 12 15.5 16.5 11" />

@@ -119,7 +119,17 @@ export function ModelPicker({
                     }`}
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{m.name}</span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="truncate text-sm font-medium">{m.name}</span>
+                        {m.provider === "fal" && (
+                          <span
+                            title="Runs on fal"
+                            className="shrink-0 rounded-full bg-amber-400/15 px-1.5 py-px text-[10px] font-semibold tracking-wide text-amber-200 ring-1 ring-amber-300/25"
+                          >
+                            fal
+                          </span>
+                        )}
+                      </span>
                       <span className="mt-1 flex flex-wrap gap-1">
                         {m.capabilities.map((c) => (
                           <span

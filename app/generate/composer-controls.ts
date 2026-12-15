@@ -1,7 +1,7 @@
 import type { DropdownOption } from "@/app/generate/dropdown";
 import { canExtend } from "@/lib/runware/extend";
 import type { FieldSchema, RunwareModel } from "@/lib/runware/models";
-import { choices, type ComposerValues, fpsOptions, humanize, numberOptions, sizeOptions } from "@/lib/runware/request";
+import { choiceLabel, choices, type ComposerValues, fpsOptions, numberOptions, sizeOptions } from "@/lib/runware/request";
 
 /**
  * The composer's pick-one controls, shared by its toolbar and the preview card
@@ -66,12 +66,19 @@ export function settingOptions(field: FieldSchema, defaultText: string): Dropdow
       { value: "false", label: "Off" },
     ];
   }
-  return [{ value: "", label: defaultText }, ...choices(field).map((c) => ({ value: String(c), label: humanize(String(c)) }))];
+  return [
+    { value: "", label: defaultText },
+    ...choices(field).map((c) => ({
+      value: String(c),
+      label: choiceLabel(field, c),
+      description: field.oneOf?.find((b) => b.const === c)?.description,
+    })),
+  ];
 }
 
 /** What a list setting's first option says: its default, or Auto. */
 export function settingDefaultText(field: FieldSchema) {
-  return field.default !== undefined ? `Default · ${humanize(String(field.default))}` : "Auto";
+  return field.default !== undefined ? `Default · ${choiceLabel(field, field.default)}` : "Auto";
 }
 
 /** A control's choices on `model`, empty when the model doesn't have it. */

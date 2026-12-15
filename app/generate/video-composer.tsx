@@ -68,8 +68,10 @@ import { ModelPicker, OrgLogo } from "@/app/generate/model-picker";
 import { deleteUpload, uploadFile } from "@/app/generate/upload-file";
 import {
   defaultModelIds,
+  defaultUpscalerId,
   type FieldSchema,
   getModel,
+  isUpscaler,
   type MediaType,
   modelsByOrganisation,
   type RunwareModel,
@@ -82,6 +84,7 @@ import {
   assetLimit,
   autoAdjust,
   checkValues,
+  choiceLabel,
   choices,
   type ComposerValues,
   humanize,
@@ -338,6 +341,7 @@ function combineCosts(runs: { model: RunwareModel; cost: CostEstimate | null }[]
 }
 
 function modeLabel(model: RunwareModel, v: ComposerValues) {
+  if (isUpscaler(model)) return "Upscale video";
   if (isExtending(model, v)) return "Extend video";
   const kinds = assetKinds(model).filter((k) => v.assets[k.key]?.length);
   if (model.type === "image") {
@@ -379,6 +383,8 @@ export interface BatchRun {
 export interface ComposerHandle {
   /** Loads an earlier generation's video as the clip to extend, on an extend-capable model. */
   extend(video: { generationId: number; index: number; url: string; name?: string }): void;
+  /** Loads an earlier generation's video into the upscaler, as the video to upscale. */
+  upscale(video: { generationId: number; index: number; url: string; name?: string }): void;
   /** Sets one of the toolbar's controls, as picking that option there would (the preview card's menus). */
   setControl(control: ComposerControl, value: string): void;
   /** Switches the main model, as the toolbar's model picker does (the preview card's model menu). */
@@ -614,11 +620,11 @@ export function VideoComposer({
   /** The compared models (of the main model's type) and what each would be sent. */
   const compareRuns = useMemo(
     () =>
-      agentMode
+      agentMode || isUpscaler(model)
         ? []
         : compareIds.flatMap((id) => {
             const m = getModel(id);
-            return m?.type === model.type && m.value !== model.value
+            return m?.type === model.type && m.value !== model.value && !isUpscaler(m)
               ? [{ model: m, values: applyOverrides(m, compareValues(m, values, model), compareOverrides[id]) }]
               : [];
           }),
@@ -851,8 +857,8 @@ export function VideoComposer({
     lastModelIds.current[model.type] = model.value;
     setModelId(id);
     setValues((v) => carryOver(next, v, model));
-    // The new main model isn't also compared with itself.
-    updateCompareIds(compareIds.filter((i) => i !== id));
+    // The new main model isn't also compared with itself, and an upscaler isn't compared at all.
+    updateCompareIds(isUpscaler(next) ? [] : compareIds.filter((i) => i !== id));
     // Errors were about the old model; a generation in progress stays visible.
     setResult((r) => (r?.generation ? r : undefined));
     setNotice([]);
@@ -873,6 +879,20 @@ export function VideoComposer({
       setNotice([]);
       requestAnimationFrame(() => promptRef.current?.focus());
     },
+    upscale({ generationId, index, url, name }) {
+      // Stay on the chosen upscaler; the default one otherwise.
+      const next = isUpscaler(model) ? model : getModel(defaultUpscalerId)!;
+      if (next.value !== model.value) lastModelIds.current[model.type] = model.value;
+      // The video replaces whatever was attached; the upscaler's settings start from its defaults.
+      for (const items of Object.values(values.assets)) items.forEach(discardAsset);
+      const video: AssetItem = { id: newId(), value: url, name, generation: { id: generationId, index } };
+      setModelId(next.value);
+      setValues(autoAdjust(next, { ...initialValues(next), assets: { video: [video] } }));
+      updateCompareIds([]);
+      setAgentMode(false);
+      setResult((r) => (r?.generation ? r : undefined));
+      setNotice([]);
+    },
     setControl(control, value) {
       setValues((v) => applyControl(model, v, control, value));
     },
@@ -882,7 +902,12 @@ export function VideoComposer({
     },
     setMediaType: (type) => switchMediaType(type),
     setCompareModels: (ids) => {
-      const valid = ids.filter((id, i) => id !== model.value && getModel(id)?.type === model.type && ids.indexOf(id) === i);
+      const valid = isUpscaler(model)
+        ? []
+        : ids.filter((id, i) => {
+            const m = getModel(id);
+            return id !== model.value && m?.type === model.type && !isUpscaler(m) && ids.indexOf(id) === i;
+          });
       updateCompareIds(valid.slice(0, MAX_COMPARE_MODELS));
     },
     setCompareControl: (id, control, value) => {
@@ -912,7 +937,8 @@ export function VideoComposer({
     if (workspaceId === null) return;
     // Clear the prompt as soon as it's sent; put it back if sending fails and nothing new was typed.
     const sent = values.prompt;
-    update({ prompt: "" });
+    // An upscaler sends no prompt: keep the one typed for other models.
+    if (agentMode || model.input.positivePrompt) update({ prompt: "" });
     const restorePrompt = () => setValues((v) => (v.prompt ? v : { ...v, prompt: sent }));
     if (agentMode) {
       startTransition(async () => {
@@ -1073,7 +1099,9 @@ export function VideoComposer({
                     ? agent.session
                       ? "Ask for changes: brighter, another angle, a different background…"
                       : "Describe what you need, e.g. 2 moody product shots of a perfume bottle"
-                    : model.type === "image"
+                    : !input.positivePrompt
+                      ? "No prompt needed: attach a video to upscale, or pick one in the gallery"
+                      : model.type === "image"
                       ? "Describe the image: subject, style, composition, lighting…"
                       : isExtending(model, values)
                         ? "Describe what happens next, e.g. “the car drives into the tunnel…”"
@@ -1090,13 +1118,15 @@ export function VideoComposer({
                   <>
                     <ModelPicker model={model} onChange={selectModel} placement={docked ? "up" : "down"} />
 
-                    <ComparePicker
-                      model={model}
-                      values={values}
-                      ids={compareIds}
-                      onChange={updateCompareIds}
-                      placement={docked ? "up" : "down"}
-                    />
+                    {!isUpscaler(model) && (
+                      <ComparePicker
+                        model={model}
+                        values={values}
+                        ids={compareIds}
+                        onChange={updateCompareIds}
+                        placement={docked ? "up" : "down"}
+                      />
+                    )}
 
                     <SizeControl model={model} values={values} update={update} />
 
@@ -1168,7 +1198,7 @@ export function VideoComposer({
                           onChange={(v) => setValues((current) => applyControl(model, current, `setting:${key}`, v))}
                           options={settingOptions(
                             field,
-                            `${humanize(key)}: ${field.default ? humanize(String(field.default)) : "Auto"}`,
+                            `${humanize(key)}: ${field.default ? choiceLabel(field, field.default) : "Auto"}`,
                           )}
                         />
                       ),
@@ -1327,6 +1357,9 @@ function PromptInput({
   const [query, setQuery] = useState<{ start: number; end: number; query: string } | null>(null);
   const [active, setActive] = useState(0);
   const taggable = plain ? [] : taggableKinds(model);
+  // A model with no prompt (an upscaler): the box stays for Enter and pasted files, and shows
+  // nothing; the prompt typed for other models is kept for when one is picked again.
+  const noPrompt = !plain && !model.input.positivePrompt;
   const all = tagOptions(model, values);
   const options = query
     ? all.filter((o) => o.label.toLowerCase().replace(" ", "").startsWith(query.query) || o.media.startsWith(query.query))
@@ -1352,7 +1385,8 @@ function PromptInput({
     <div className="relative flex min-w-0 flex-1 flex-col">
       <textarea
         ref={textareaRef}
-        value={values.prompt}
+        value={noPrompt ? "" : values.prompt}
+        readOnly={noPrompt}
         onChange={(e) => {
           onChange(e.target.value);
           track(e.target);
@@ -1713,7 +1747,7 @@ function ComparePicker({
     () =>
       open
         ? new Map(
-            modelsByOrganisation(model.type).flatMap(([, models]) =>
+            modelsByOrganisation(model.type, { upscalers: false }).flatMap(([, models]) =>
               models.map((m) => [
                 m.value,
                 estimateCost(m, m.value === model.value ? values : compareValues(m, values, model)),
@@ -1746,7 +1780,7 @@ function ComparePicker({
             </p>
           </div>
           <div className="scroll-inset -mx-1.5 flex max-h-72 flex-col overflow-y-auto" role="group" aria-label="Models to compare">
-            {modelsByOrganisation(model.type).flatMap(([organisation, models]) =>
+            {modelsByOrganisation(model.type, { upscalers: false }).flatMap(([organisation, models]) =>
               models.map((m) => {
                 const main = m.value === model.value;
                 const on = main || selected.includes(m.value);

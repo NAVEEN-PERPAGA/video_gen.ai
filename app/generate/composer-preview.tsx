@@ -11,9 +11,9 @@ import {
 import { Dropdown, type DropdownOption } from "@/app/generate/dropdown";
 import { AlertIcon, ChevronDownIcon, MediaIcon, PaperclipIcon, PlusIcon, SparklesIcon, XIcon } from "@/app/generate/icons";
 import { CAPABILITY_LABELS, OrgLogo } from "@/app/generate/model-picker";
-import { type MediaType, modelsByOrganisation, type RunwareModel } from "@/lib/runware/models";
+import { isUpscaler, type MediaType, modelsByOrganisation, type RunwareModel } from "@/lib/runware/models";
 import { type CostEstimate, formatCost } from "@/lib/runware/pricing";
-import { assetKinds, type ComposerValues, humanize } from "@/lib/runware/request";
+import { assetKinds, choiceLabel, type ComposerValues, humanize } from "@/lib/runware/request";
 
 /** One setting as the preview card shows it, e.g. { label: "Duration", value: "5s" }. */
 export interface PreviewSetting {
@@ -54,7 +54,8 @@ export interface PreviewAttachSlot {
 
 /** One model's card: what that model would be sent, as the composer has it. */
 export interface PreviewCard {
-  model: { id: string; name: string; organisation: string; type: MediaType };
+  /** `upscaler`: it takes no models to compare with. */
+  model: { id: string; name: string; organisation: string; type: MediaType; upscaler: boolean };
   /** e.g. "Text to image", "Extend video". */
   mode: string;
   shape: PreviewShape;
@@ -200,7 +201,7 @@ function cardOf({ model, values, mode, cost, compared, overridden }: PreviewRun)
     const control = isToolbarSetting(model, key, field) ? (`setting:${key}` as const) : undefined;
     // A list setting left to the model still shows, so it can be picked here.
     if (value === undefined && !control) continue;
-    const shown = value === undefined ? "Auto" : typeof value === "boolean" ? (value ? "On" : "Off") : humanize(String(value));
+    const shown = value === undefined ? "Auto" : typeof value === "boolean" ? (value ? "On" : "Off") : choiceLabel(field, value);
     add(humanize(key), shown, control);
   }
   if (values.voices.length > 0) add("Voices", values.voices.map(humanize).join(", "));
@@ -222,7 +223,7 @@ function cardOf({ model, values, mode, cost, compared, overridden }: PreviewRun)
   if (values.checkContent) add("Content check", values.safetyMode ? humanize(values.safetyMode) : "On");
 
   return {
-    model: { id: model.value, name: model.name, organisation: model.organisation, type: model.type },
+    model: { id: model.value, name: model.name, organisation: model.organisation, type: model.type, upscaler: isUpscaler(model) },
     mode,
     shape,
     inputImage: shape.exact ? undefined : inputImageOf(model, values),
@@ -251,9 +252,12 @@ export function previewOf({
   return { agentMode, maxModels, cards: agentMode ? [] : runs.map(cardOf) };
 }
 
-/** Every model of a type, grouped by maker, with its capabilities underneath (as the model picker lists them). */
-function modelOptions(type: MediaType, disabled: string[] = []): DropdownOption[] {
-  return modelsByOrganisation(type).flatMap(([organisation, models]) =>
+/**
+ * Every model of a type, grouped by maker, with its capabilities underneath (as the model picker lists them).
+ * Models to compare with leave the upscalers out (`upscalers: false`).
+ */
+function modelOptions(type: MediaType, disabled: string[] = [], upscalers = true): DropdownOption[] {
+  return modelsByOrganisation(type, { upscalers }).flatMap(([organisation, models]) =>
     models.map((m) => ({
       value: m.value,
       label: m.name,
@@ -336,7 +340,7 @@ export function ComposerPreviewCards({
   const [main, ...compared] = preview.cards;
   const comparedIds = compared.map((c) => c.model.id);
   const selectedIds = preview.cards.map((c) => c.model.id);
-  const canAdd = Boolean(main && onCompareChange) && preview.cards.length < preview.maxModels;
+  const canAdd = Boolean(main && onCompareChange) && !main?.model.upscaler && preview.cards.length < preview.maxModels;
 
   return (
     <section
@@ -367,7 +371,7 @@ export function ComposerPreviewCards({
               modelMenu={
                 onCompareChange && {
                   // Any model not already on a card; picking one swaps this card's model.
-                  options: modelOptions(card.model.type, selectedIds.filter((id) => id !== card.model.id)),
+                  options: modelOptions(card.model.type, selectedIds.filter((id) => id !== card.model.id), false),
                   onChange: (id) => onCompareChange(comparedIds.map((c, j) => (j === i ? id : c))),
                 }
               }
@@ -376,7 +380,7 @@ export function ComposerPreviewCards({
           ))}
           {canAdd && (
             <AddModelTile
-              options={modelOptions(main.model.type, selectedIds)}
+              options={modelOptions(main.model.type, selectedIds, false)}
               more={preview.maxModels - preview.cards.length}
               onAdd={(id) => onCompareChange!([...comparedIds, id])}
             />

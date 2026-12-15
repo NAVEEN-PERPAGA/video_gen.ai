@@ -2,102 +2,276 @@
   "name": "ByteDance Video Upscaler",
   "organisation": "ByteDance",
   "provider": "fal",
-  "value": "fal-ai/bytedance-upscaler/upscale/video",
-  "endpointId": "fal-ai/bytedance-upscaler/upscale/video",
+  "value": "bytedance:upscaler@video",
   "href": "/models/video/bytedance/bytedance-upscaler",
   "paid": true,
-  "type": "video-upscale",
-  "description": "Enhance and upscale a video using BytePlus VOD.",
-  "schema": "https://fal.ai/models/fal-ai/bytedance-upscaler/upscale/video/api",
-  "input": {
-    "video_url": {
-      "type": "string",
-      "required": true,
-      "title": "Video Url",
-      "description": "The URL of the video to upscale.",
-      "examples": [
-        "https://storage.googleapis.com/falserverless/example_inputs/bytedance_video_upscaler_input.mp4"
-      ]
+  "type": "video",
+  "capabilities": [
+    "upscale"
+  ],
+  "description": "ByteDance's video upscaler sharpens and enlarges an existing video to 1080p, 2K, 4K, 6K or 8K, or by a scale factor, and can raise its frame rate up to 120 fps. Presets tune it for everyday footage, phone video, short drama, AI-generated clips or old film, and three quality tiers trade speed for detail.",
+  "schema": "https://fal.ai/models/fal-ai/bytedance-upscaler/upscale/video",
+  "fal": {
+    "endpoints": {
+      "video": "fal-ai/bytedance-upscaler/upscale/video"
+    }
+  },
+  "pricing": {
+    "perSecond": {
+      "1080p": 0.0072,
+      "2K": 0.0144,
+      "4K": 0.0288,
+      "6K": 0.0574,
+      "8K": 0.1148
     },
-    "target_resolution": {
+    "bySetting": {
+      "setting": "enhancementTier",
+      "rates": {
+        "pro": {
+          "1080p": 0.072,
+          "2K": 0.144,
+          "4K": 0.288,
+          "6K": 0.574,
+          "8K": 1.148
+        }
+      }
+    },
+    "fpsFactors": [
+      {
+        "above": 30,
+        "factor": 2
+      },
+      {
+        "above": 60,
+        "factor": 4
+      }
+    ],
+    "tierAliases": {
+      "1.5×": "4K",
+      "2×": "4K",
+      "3×": "4K",
+      "4×": "4K"
+    },
+    "source": "https://fal.ai/models/fal-ai/bytedance-upscaler/upscale/video",
+    "checked": "2026-12-15"
+  },
+  "required": [
+    "taskType",
+    "taskUUID",
+    "model"
+  ],
+  "rules": [
+    "Add a video to upscale.",
+    "10-bit and 12-bit output need the Pro tier."
+  ],
+  "conditions": [
+    {
+      "required": [
+        "inputs"
+      ],
+      "properties": {
+        "inputs": {
+          "required": [
+            "video"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "settings": {
+            "properties": {
+              "bitDepth": {
+                "enum": [
+                  "10",
+                  "12"
+                ]
+              }
+            },
+            "required": [
+              "bitDepth"
+            ]
+          }
+        },
+        "required": [
+          "settings"
+        ]
+      },
+      "then": {
+        "properties": {
+          "settings": {
+            "properties": {
+              "enhancementTier": {
+                "const": "pro"
+              }
+            },
+            "required": [
+              "enhancementTier"
+            ]
+          }
+        },
+        "required": [
+          "settings"
+        ]
+      }
+    }
+  ],
+  "input": {
+    "model": {
       "type": "string",
-      "title": "Target Resolution",
-      "default": "1080p",
+      "const": "bytedance:upscaler@video",
+      "description": "Model identifier."
+    },
+    "taskType": {
+      "type": "string",
+      "const": "upscale",
+      "description": "Identifier for the type of task being performed."
+    },
+    "taskUUID": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 identifier for tracking the task."
+    },
+    "resolution": {
+      "type": "string",
       "enum": [
         "1080p",
-        "2k",
-        "4k",
-        "6k",
-        "8k"
+        "2K",
+        "4K",
+        "6K",
+        "8K",
+        "1.5×",
+        "2×",
+        "3×",
+        "4×"
       ],
-      "description": "The target resolution of the video to upscale."
+      "default": "1080p",
+      "description": "Output size: a target resolution, or a scale factor applied to the input's own size (at most 4K, 3840×2160 pixels in total)."
     },
-    "target_fps": {
-      "type": "number",
-      "title": "Target Fps",
-      "default": 30,
-      "minimum": 24,
-      "maximum": 120,
-      "description": "The target frame rate of the enhanced video in frames per second."
-    },
-    "enhancement_preset": {
-      "type": "string",
-      "title": "Enhancement Preset",
-      "default": "general",
-      "enum": [
-        "general",
-        "ugc",
-        "short_series",
-        "aigc",
-        "old_film"
-      ],
-      "description": "The enhancement preset optimized for specific video scenarios. 'general' is a general-purpose template, 'ugc' targets user-generated short videos, 'short_series' is for short dramas, 'aigc' is for AI-generated content, and 'old_film' is for classic film restoration."
-    },
-    "enhancement_tier": {
-      "type": "string",
-      "title": "Enhancement Tier",
-      "default": "standard",
-      "enum": [
-        "fast",
-        "standard",
-        "pro"
-      ],
-      "description": "The enhancement quality tier. 'fast' provides essential upscaling with good speed, 'standard' uses adaptive algorithms for better visual texture, 'pro' uses large-model restoration for cinematic quality (longer processing time), and 10 times the cost of `standard` and `fast`."
-    },
-    "scale_ratio": {
-      "title": "Scale Ratio",
-      "description": "The scaling ratio for the output video resolution. When set, overrides target_resolution and scales the input resolution by this factor (e.g., 2.0 doubles the resolution). Range: 1.1 to 10.0. Please note that this is valid only up to 4k resolution, and trying to scale beyond 4k will result in an error. (4k is defined as having atotal pixel count of 3840x2160).",
-      "anyOf": [
-        {
-          "type": "number",
-          "minimum": 1.1,
-          "maximum": 10
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
-    "fidelity": {
-      "type": "string",
-      "title": "Fidelity",
-      "default": "high",
-      "enum": [
-        "high",
-        "medium"
-      ],
-      "description": "The enhancement intensity. 'high' applies mild enhancement while keeping visual texture close to the source video. 'medium' provides a balanced image quality enhancement."
-    },
-    "bit_depth": {
+    "fps": {
       "type": "integer",
-      "title": "Bit Depth",
-      "default": 8,
       "enum": [
-        8,
-        10,
-        12
+        24,
+        25,
+        30,
+        48,
+        50,
+        60,
+        90,
+        120
       ],
-      "description": "The color bit depth of the output video. 10-bit and 12-bit output require the Pro enhancement tier."
+      "default": 30,
+      "description": "The target frame rate of the enhanced video in frames per second. Above 30 fps doubles the price, above 60 fps quadruples it."
+    },
+    "settings": {
+      "type": "object",
+      "description": "Upscaling settings.",
+      "properties": {
+        "enhancementTier": {
+          "type": "string",
+          "default": "standard",
+          "oneOf": [
+            {
+              "const": "fast",
+              "title": "Fast",
+              "description": "Essential upscaling, quickest."
+            },
+            {
+              "const": "standard",
+              "title": "Standard",
+              "description": "Adaptive enhancement for better texture."
+            },
+            {
+              "const": "pro",
+              "title": "Pro",
+              "description": "Large-model restoration for cinematic quality: slower, and 10 times the price."
+            }
+          ],
+          "description": "Enhancement quality tier."
+        },
+        "enhancementPreset": {
+          "type": "string",
+          "default": "general",
+          "oneOf": [
+            {
+              "const": "general",
+              "title": "General",
+              "description": "All-purpose."
+            },
+            {
+              "const": "ugc",
+              "title": "User-generated (UGC)",
+              "description": "Short videos shot on phones."
+            },
+            {
+              "const": "short_series",
+              "title": "Short drama",
+              "description": "Short series and dramas."
+            },
+            {
+              "const": "aigc",
+              "title": "AI-generated (AIGC)",
+              "description": "Clips made by AI video models."
+            },
+            {
+              "const": "old_film",
+              "title": "Old film",
+              "description": "Restoring classic footage."
+            }
+          ],
+          "description": "What kind of footage to tune the enhancement for."
+        },
+        "fidelity": {
+          "type": "string",
+          "default": "high",
+          "oneOf": [
+            {
+              "const": "high",
+              "title": "High",
+              "description": "Mild enhancement that stays close to the source."
+            },
+            {
+              "const": "medium",
+              "title": "Medium",
+              "description": "Balanced enhancement."
+            }
+          ],
+          "description": "Enhancement intensity."
+        },
+        "bitDepth": {
+          "type": "string",
+          "default": "8",
+          "oneOf": [
+            {
+              "const": "8",
+              "title": "8-bit",
+              "description": "Standard colour."
+            },
+            {
+              "const": "10",
+              "title": "10-bit",
+              "description": "Needs the Pro tier."
+            },
+            {
+              "const": "12",
+              "title": "12-bit",
+              "description": "Needs the Pro tier."
+            }
+          ],
+          "description": "The color bit depth of the output video. 10-bit and 12-bit output require the Pro enhancement tier."
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "description": "Input assets for the task.",
+      "properties": {
+        "video": {
+          "type": "string",
+          "description": "The URL of the video to upscale. MP4, MOV, WebM, M4V or GIF."
+        }
+      }
     }
   }
 }

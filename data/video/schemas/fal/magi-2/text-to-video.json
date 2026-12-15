@@ -1,0 +1,469 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Queue OpenAPI for sand-ai/magi-2/text-to-video",
+        "version": "1.0.0",
+        "description": "The OpenAPI schema for the sand-ai/magi-2/text-to-video queue.",
+        "x-fal-metadata": {
+            "endpointId": "sand-ai/magi-2/text-to-video",
+            "category": "text-to-video",
+            "thumbnailUrl": "https://v3b.fal.media/files/b/0ab4a0bd/2GkkNddG8Olk-x-aPY8Yh.jpg",
+            "playgroundUrl": "https://fal.ai/models/sand-ai/magi-2/text-to-video",
+            "documentationUrl": "https://fal.ai/models/sand-ai/magi-2/text-to-video/api",
+            "about": "Text To Video"
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "apiKeyAuth": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "Authorization",
+                "description": "Fal Key"
+            }
+        },
+        "schemas": {
+            "QueueStatus": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "IN_QUEUE",
+                            "IN_PROGRESS",
+                            "COMPLETED"
+                        ]
+                    },
+                    "request_id": {
+                        "type": "string",
+                        "description": "The request id."
+                    },
+                    "response_url": {
+                        "type": "string",
+                        "description": "The response url."
+                    },
+                    "status_url": {
+                        "type": "string",
+                        "description": "The status url."
+                    },
+                    "cancel_url": {
+                        "type": "string",
+                        "description": "The cancel url."
+                    },
+                    "logs": {
+                        "type": "object",
+                        "description": "The logs.",
+                        "additionalProperties": true
+                    },
+                    "metrics": {
+                        "type": "object",
+                        "description": "The metrics.",
+                        "additionalProperties": true
+                    },
+                    "queue_position": {
+                        "type": "integer",
+                        "description": "The queue position."
+                    }
+                },
+                "required": [
+                    "status",
+                    "request_id"
+                ]
+            },
+            "Magi2TextToVideoInput": {
+                "type": "object",
+                "title": "TextToVideoInput",
+                "required": [
+                    "prompt"
+                ],
+                "properties": {
+                    "seed": {
+                        "anyOf": [
+                            {
+                                "type": "integer",
+                                "maximum": 4294967295,
+                                "minimum": 0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Seed",
+                        "description": "Random seed. Leave unset for a random seed."
+                    },
+                    "prompt": {
+                        "type": "string",
+                        "title": "Prompt",
+                        "examples": [
+                            "A slow camera push toward waves breaking against black volcanic rocks at golden hour, spray catching the light."
+                        ],
+                        "maxLength": 15000,
+                        "description": "Text prompt describing the video to generate.",
+                        "minLength": 1
+                    },
+                    "aspect_ratio": {
+                        "enum": [
+                            "21:9",
+                            "16:9",
+                            "4:3",
+                            "1:1",
+                            "3:4",
+                            "9:16"
+                        ],
+                        "title": "Aspect Ratio",
+                        "default": "16:9",
+                        "description": "Aspect ratio of the generated video.",
+                        "type": "string"
+                    },
+                    "enable_prompt_expansion": {
+                        "anyOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Enable Prompt Expansion",
+                        "description": "Let Sand AI rewrite the prompt. Leave unset for the model default."
+                    },
+                    "enable_safety_checker": {
+                        "title": "Enable Safety Checker",
+                        "default": true,
+                        "description": "Authorized callers may set false to request relaxed screening.",
+                        "type": "boolean"
+                    },
+                    "duration": {
+                        "type": "integer",
+                        "title": "Duration",
+                        "default": 5,
+                        "maximum": 30,
+                        "description": "Video duration in seconds.",
+                        "minimum": 4
+                    },
+                    "generate_audio": {
+                        "title": "Generate Audio",
+                        "default": true,
+                        "description": "Whether to generate a synchronized audio track.",
+                        "type": "boolean"
+                    }
+                },
+                "x-fal-order-properties": [
+                    "prompt",
+                    "duration",
+                    "generate_audio",
+                    "enable_prompt_expansion",
+                    "seed",
+                    "enable_safety_checker",
+                    "aspect_ratio"
+                ]
+            },
+            "Magi2TextToVideoOutput": {
+                "type": "object",
+                "title": "VideoOutput",
+                "required": [
+                    "video",
+                    "seed"
+                ],
+                "properties": {
+                    "seed": {
+                        "title": "Seed",
+                        "description": "The seed used for generation.",
+                        "type": "integer"
+                    },
+                    "video": {
+                        "$ref": "#/components/schemas/File",
+                        "description": "The generated video."
+                    }
+                },
+                "x-fal-order-properties": [
+                    "video",
+                    "seed"
+                ]
+            },
+            "File": {
+                "type": "object",
+                "title": "File",
+                "required": [
+                    "url"
+                ],
+                "properties": {
+                    "file_size": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "File Size",
+                        "examples": [
+                            4404019
+                        ],
+                        "description": "The size of the file in bytes."
+                    },
+                    "content_type": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Content Type",
+                        "examples": [
+                            "image/png"
+                        ],
+                        "description": "The mime type of the file."
+                    },
+                    "file_name": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "File Name",
+                        "examples": [
+                            "z9RV14K95DvU.png"
+                        ],
+                        "description": "The name of the file. It will be auto-generated if not provided."
+                    },
+                    "url": {
+                        "title": "Url",
+                        "description": "The URL where the file can be downloaded from.",
+                        "type": "string"
+                    }
+                },
+                "x-fal-order-properties": [
+                    "url",
+                    "content_type",
+                    "file_name",
+                    "file_size"
+                ]
+            }
+        }
+    },
+    "paths": {
+        "/sand-ai/magi-2/text-to-video/requests/{request_id}/status": {
+            "get": {
+                "parameters": [
+                    {
+                        "name": "request_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Request ID"
+                        }
+                    },
+                    {
+                        "name": "logs",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "number",
+                            "description": "Whether to include logs (`1`) in the response or not (`0`)."
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request status.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QueueStatus"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/sand-ai/magi-2/text-to-video/requests/{request_id}/cancel": {
+            "put": {
+                "parameters": [
+                    {
+                        "name": "request_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Request ID"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request was in the queue. fal removed it from the queue.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "OK"
+                                            ],
+                                            "description": "The result of the cancel request."
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": "OK"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "The request is in progress. fal sent a cancellation signal to the runner.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "CANCELLATION_REQUESTED"
+                                            ],
+                                            "description": "The result of the cancel request."
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": "CANCELLATION_REQUESTED"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The request is already complete.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ALREADY_COMPLETED"
+                                            ],
+                                            "description": "The result of the cancel request."
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": "ALREADY_COMPLETED"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The request was not found, or you do not have access to it.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "NOT_FOUND"
+                                            ],
+                                            "description": "The result of the cancel request."
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": "NOT_FOUND"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/sand-ai/magi-2/text-to-video": {
+            "post": {
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Magi2TextToVideoInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request status.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QueueStatus"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/sand-ai/magi-2/text-to-video/requests/{request_id}": {
+            "get": {
+                "parameters": [
+                    {
+                        "name": "request_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Request ID"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Result of the request.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Magi2TextToVideoOutput"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "servers": [
+        {
+            "url": "https://queue.fal.run"
+        }
+    ],
+    "security": [
+        {
+            "apiKeyAuth": []
+        }
+    ]
+}

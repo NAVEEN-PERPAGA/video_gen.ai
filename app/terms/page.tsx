@@ -31,7 +31,7 @@ export default function TermsPage() {
       <Clause
         title="3. The Service and AI models"
         paragraphs={[
-          "The Service lets you generate and edit videos using AI models built and operated by third parties (such as ByteDance, Alibaba, Google, Lightricks, MiniMax, Black Forest Labs and xAI) through providers such as Runware. We may add, change or remove models and features at any time.",
+          "The Service lets you generate and edit videos using AI models built and operated by third parties (such as ByteDance, Alibaba, Google, Lightricks, MiniMax, Black Forest Labs, xAI and Sand AI) through providers such as Runware and fal. We may add, change or remove models and features at any time.",
           "AI output is generated automatically and can be unexpected, inaccurate or imperfect. The same prompt may produce different results, and other users may receive similar results. Review every output before you rely on or publish it.",
         ]}
       />

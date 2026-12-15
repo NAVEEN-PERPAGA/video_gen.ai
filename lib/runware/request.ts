@@ -138,6 +138,11 @@ function mediaOf(key: string): MediaKind {
   return "text";
 }
 
+/** How a choice of `field` reads: its `title` when the schema gives one, else the value humanized. */
+export function choiceLabel(field: FieldSchema | undefined, value: unknown) {
+  return field?.oneOf?.find((b) => b.const === value)?.title ?? humanize(String(value));
+}
+
 /** String values an option list allows: `enum`, or `oneOf` consts/enums. */
 export function choices(field: FieldSchema | undefined): unknown[] {
   if (!field) return [];
@@ -214,7 +219,9 @@ export function sizeOptions(model: RunwareModel): SizeOption[] {
   for (const r of choices(input.resolution)) {
     options.push({ value: `res:${r}`, label: String(r), group: "Resolution · follows input aspect" });
   }
-  if (!model.required.includes("width")) {
+  // "Auto" sends no size. Without width/height (an upscaler), that's just the resolution's default, already listed.
+  const autoIsDefault = !input.width && input.resolution?.default !== undefined;
+  if (!model.required.includes("width") && !autoIsDefault) {
     options.push({ value: "auto", label: "Auto", group: "Resolution · follows input aspect" });
   }
   for (const r of model.resolutions ?? []) {
@@ -397,13 +404,15 @@ function assetProblems(model: RunwareModel, v: ComposerValues) {
       const inline = value.startsWith("data:");
       if (inline) inlineChars += value.length;
       // Images and documents also accept attached files; draft caches are opaque ids from a previous run.
+      // Only Runware resolves its own media UUIDs: fal models take URLs.
+      const takesUuid = kind.media !== "link" && model.provider === "runware";
       const ok =
         kind.media === "text" ||
         isUrl(value) ||
-        (kind.media !== "link" && UUID_RE.test(value)) ||
+        (takesUuid && UUID_RE.test(value)) ||
         (kind.media === "image" && value.startsWith("data:image/")) ||
         (kind.media === "document" && inline);
-      if (!ok) problems.push(`${kind.label} must be a URL${kind.media === "link" ? "" : " or a Runware UUID"}.`);
+      if (!ok) problems.push(`${kind.label} must be a URL${takesUuid ? " or a Runware UUID" : ""}.`);
     }
   }
   if (inlineChars > MAX_INLINE_CHARS) {

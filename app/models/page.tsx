@@ -129,6 +129,7 @@ export default function ModelsIndex() {
                 "Making a music video? [LTX-2.3 Fast](/models/ltx-2-3-fast) builds the video around your track.",
                 "Need 4K? [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2), [LTX-2.5 Fast](/models/ltx-2-5-fast) or [FLUX 3.1 Video](/models/flux-3-1-video).",
                 "Need one long take? [PixVerse V7](/models/pixverse-v7) runs up to 60 seconds in a single generation.",
+                "Need every clip at 1080p for one flat rate? [Magi-2](/models/magi-2) charges the same per second whatever you attach.",
                 "Need someone to talk on camera? [HeyGen Video 1.0](/models/heygen-video-1-0) generates the dialogue and lip sync with the picture.",
                 "Need text on screen? [FLUX 3 Video](/models/flux-3-video) renders titles cleanly.",
               ]}

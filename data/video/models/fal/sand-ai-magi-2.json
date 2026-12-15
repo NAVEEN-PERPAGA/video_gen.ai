@@ -1,0 +1,417 @@
+{
+  "name": "Magi-2",
+  "organisation": "Sand AI",
+  "provider": "fal",
+  "value": "sand-ai:magi@2",
+  "href": "/models/video/sand-ai/sand-ai-magi-2",
+  "paid": true,
+  "type": "video",
+  "capabilities": [
+    "text-to-video",
+    "image-to-video",
+    "video-to-video",
+    "audio-to-video",
+    "audio"
+  ],
+  "description": "Magi-2 is Sand AI's video generation model. It makes 1080p clips of 4 to 30 seconds in six aspect ratios, with an optional synchronized soundtrack, from a text prompt, from a first frame (and an optional last frame), or guided by up to 10 reference images, 5 reference videos and 5 reference audio clips.",
+  "schema": "https://fal.ai/models/sand-ai/magi-2/text-to-video",
+  "fal": {
+    "endpoints": {
+      "text": "sand-ai/magi-2/text-to-video",
+      "image": "sand-ai/magi-2/image-to-video",
+      "reference": "sand-ai/magi-2/reference-to-video"
+    }
+  },
+  "resolutions": [
+    {
+      "label": "1080p (21:9)",
+      "width": 2520,
+      "height": 1080
+    },
+    {
+      "label": "1080p (16:9)",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "label": "1080p (4:3)",
+      "width": 1440,
+      "height": 1080
+    },
+    {
+      "label": "1080p (1:1)",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "label": "1080p (3:4)",
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "label": "1080p (9:16)",
+      "width": 1080,
+      "height": 1920
+    }
+  ],
+  "pricing": {
+    "perSecond": {
+      "1080p": 0.1
+    },
+    "source": "https://fal.ai/models/sand-ai/magi-2/text-to-video",
+    "checked": "2026-12-15"
+  },
+  "required": [
+    "taskType",
+    "taskUUID",
+    "model",
+    "width",
+    "height",
+    "duration"
+  ],
+  "rules": [
+    "Width × height must be one of the supported sizes.",
+    "Frame images can't be combined with reference images, videos or audios.",
+    "Enter a prompt, or add a first frame or reference media.",
+    "Add a first frame: a last frame can't be used on its own."
+  ],
+  "conditions": [
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "width"
+            ]
+          },
+          {
+            "required": [
+              "height"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "oneOf": [
+          {
+            "properties": {
+              "width": {
+                "const": 2520
+              },
+              "height": {
+                "const": 1080
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1920
+              },
+              "height": {
+                "const": 1080
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1440
+              },
+              "height": {
+                "const": 1080
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1080
+              },
+              "height": {
+                "const": 1080
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1080
+              },
+              "height": {
+                "const": 1440
+              }
+            }
+          },
+          {
+            "properties": {
+              "width": {
+                "const": 1080
+              },
+              "height": {
+                "const": 1920
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "not": {
+        "allOf": [
+          {
+            "properties": {
+              "inputs": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "frameImages"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "inputs"
+            ]
+          },
+          {
+            "properties": {
+              "inputs": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "referenceImages"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "referenceVideos"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "referenceAudios"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "inputs"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "properties": {
+            "inputs": {
+              "anyOf": [
+                {
+                  "required": [
+                    "frameImages"
+                  ]
+                },
+                {
+                  "required": [
+                    "referenceImages"
+                  ]
+                },
+                {
+                  "required": [
+                    "referenceVideos"
+                  ]
+                },
+                {
+                  "required": [
+                    "referenceAudios"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "inputs"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "positivePrompt"
+        ]
+      }
+    },
+    {
+      "properties": {
+        "inputs": {
+          "properties": {
+            "frameImages": {
+              "contains": {
+                "not": {
+                  "type": "object",
+                  "required": [
+                    "frame"
+                  ],
+                  "properties": {
+                    "frame": {
+                      "const": "last"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "input": {
+    "model": {
+      "type": "string",
+      "const": "sand-ai:magi@2",
+      "description": "Model identifier."
+    },
+    "taskType": {
+      "type": "string",
+      "const": "videoInference",
+      "description": "Identifier for the type of task being performed."
+    },
+    "taskUUID": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 identifier for tracking the task."
+    },
+    "positivePrompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 15000,
+      "description": "Text prompt describing the video to generate. Optional with a first frame (it then describes the motion) or reference media."
+    },
+    "width": {
+      "type": "integer",
+      "default": 1920,
+      "description": "Width of the output; picks the aspect ratio."
+    },
+    "height": {
+      "type": "integer",
+      "default": 1080,
+      "description": "Height of the output; picks the aspect ratio."
+    },
+    "duration": {
+      "type": "integer",
+      "default": 5,
+      "minimum": 4,
+      "maximum": 30,
+      "description": "Video duration in seconds. Billed per requested second."
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295,
+      "description": "Random seed. Leave unset for a random seed."
+    },
+    "settings": {
+      "type": "object",
+      "description": "Generation settings.",
+      "properties": {
+        "audio": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to generate a synchronized audio track."
+        },
+        "promptExpansion": {
+          "type": "string",
+          "oneOf": [
+            {
+              "const": "on",
+              "description": "Sand AI rewrites the prompt before generating."
+            },
+            {
+              "const": "off",
+              "description": "The prompt is used as written."
+            }
+          ],
+          "description": "Whether Sand AI rewrites the prompt first. Unset leaves it to the model."
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "description": "Input assets for the task.",
+      "properties": {
+        "frameImages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "description": "Image used as the first frame of the video. Optional image used as the last frame of the video. Must include a first frame.",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Image input (URL)."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "description": "Image input (URL)."
+                  },
+                  "frame": {
+                    "oneOf": [
+                      {
+                        "const": "first",
+                        "description": "First frame of the video."
+                      },
+                      {
+                        "const": "last",
+                        "description": "Last frame of the video."
+                      }
+                    ],
+                    "description": "Target frame position for the image."
+                  }
+                },
+                "required": [
+                  "image"
+                ]
+              }
+            ]
+          }
+        },
+        "referenceImages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "description": "Up to 10 reference images.",
+          "items": {
+            "type": "string",
+            "description": "Image input (URL)."
+          }
+        },
+        "referenceVideos": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "description": "Up to 5 reference videos (MP4/MOV, 2-30 s each, 30 s combined).",
+          "items": {
+            "type": "string",
+            "description": "Video input (URL)."
+          }
+        },
+        "referenceAudios": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "description": "Up to 5 reference audio clips (WAV/MP3, 2-30 s each, 30 s combined).",
+          "items": {
+            "type": "string",
+            "description": "Audio input (URL)."
+          }
+        }
+      }
+    }
+  }
+}

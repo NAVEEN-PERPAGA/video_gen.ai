@@ -1,5 +1,5 @@
 import type { RunwareModel } from "./models";
-import type { ComposerValues } from "./request";
+import { type ComposerValues, humanize } from "./request";
 
 /**
  * Live cost estimate from the `pricing` block in each model file (published
@@ -26,6 +26,13 @@ export interface ModelPricing {
   };
   /** Output pixels per tier, when the model's tiers differ from TIER_PIXELS (FLUX 3.1's 4K is ~16 MP). */
   tierPixels?: Record<string, number>;
+  /**
+   * Size choices billed at another tier's rate: the upscaler's scale factors,
+   * whose output size depends on the input, at the 4K rate they're capped at.
+   */
+  tierAliases?: Record<string, string>;
+  /** Rate multipliers by frame rate: the highest `factor` whose `above` the fps exceeds applies. */
+  fpsFactors?: { above: number; factor: number }[];
   videoInput?: Record<string, number>;
   /** Input kinds billed at the videoInput rate (default: just "video"). */
   videoInputKinds?: string[];
@@ -87,6 +94,8 @@ function billedTier(model: RunwareModel, v: ComposerValues, rates: Record<string
   if (v.size.startsWith("res:")) {
     const res = v.size.slice(4);
     if (res in rates) return res;
+    const alias = model.pricing?.tierAliases?.[res];
+    if (alias && alias in rates) return alias;
     // e.g. FLUX 3.1's resolution "auto": the size isn't known until it runs.
     const pixels = tierPixels(model, res);
     return pixels === undefined ? null : tierForPixels(model, rates, pixels);
@@ -145,7 +154,7 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
   const setting = pickedSetting(model, v, pricing);
   const perSecond = (setting && pricing.bySetting!.rates[setting]) || pricing.perSecond;
   const videoInput = (setting && pricing.bySetting!.videoInput?.[setting]) || pricing.videoInput;
-  if (setting) breakdown.push(`${setting[0].toUpperCase()}${setting.slice(1)} ${pricing.bySetting!.setting}`);
+  if (setting) breakdown.push(settingLine(setting, pricing));
 
   const hasVideoInput = (pricing.videoInputKinds ?? ["video"]).some((k) => count(k) > 0);
   const draft = v.settings.draft === true && pricing.draft;
@@ -161,16 +170,30 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
   }
 
   const tier = billedTier(model, v, rates);
-  const tierRates = tier ? [rates[tier]] : Object.values(rates);
+  const fpsFactor = framesFactor(model, v, pricing);
+  const tierRates = (tier ? [rates[tier]] : Object.values(rates)).map((r) => r * fpsFactor);
   const rate: [number, number] = [Math.min(...tierRates), Math.max(...tierRates)];
   if (tier && tier !== "*") breakdown.push(`${tier} tier`);
   else if (!tier) notes.push("Size follows the input, so the price depends on its resolution.");
+  const chosen = v.size.startsWith("res:") ? v.size.slice(4) : undefined;
+  if (chosen && tier && pricing.tierAliases?.[chosen] === tier) {
+    notes.push(`${chosen} is charged at the ${tier} rate, since the output size depends on the input.`);
+  }
+  if (fpsFactor !== 1) breakdown.push(`${v.fps ?? model.input.fps?.default} fps ×${fpsFactor}`);
 
-  // Length in seconds; unknown for "auto" or when it follows an audio input.
+  // Length in seconds; unknown for "auto", when it follows an audio input, or for an upscale (the input's length).
   const followsAudio = count("audio") > 0 && model.value.startsWith("lightricks:ltx@2.5");
   const duration = v.duration ?? (model.input.duration?.default as number | "auto" | undefined);
   const seconds = typeof duration === "number" && !followsAudio ? duration : null;
-  if (seconds === null) notes.push(followsAudio ? "Length follows the audio." : "Length is chosen by the model.");
+  if (seconds === null) {
+    notes.push(
+      followsAudio
+        ? "Length follows the audio."
+        : model.input.duration
+          ? "Length is chosen by the model."
+          : "Billed per second of video: the length is the input video's.",
+    );
+  }
 
   // Per-image surcharges.
   let extras = 0;
@@ -217,6 +240,18 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
   return estimate;
 }
 
+/** "Fast mode", "Pro enhancement tier": the breakdown line for a bySetting table. */
+function settingLine(value: string, pricing: ModelPricing) {
+  return `${value[0].toUpperCase()}${value.slice(1)} ${humanize(pricing.bySetting!.setting).toLowerCase()}`;
+}
+
+/** The rate multiplier for the frame rate asked for (or the model's default), 1 without `fpsFactors`. */
+function framesFactor(model: RunwareModel, v: ComposerValues, pricing: ModelPricing): number {
+  const fps = v.fps ?? (model.input.fps?.default as number | undefined);
+  if (!pricing.fpsFactors || fps === undefined) return 1;
+  return Math.max(1, ...pricing.fpsFactors.filter((f) => fps > f.above).map((f) => f.factor));
+}
+
 /**
  * The value of the setting that picks a bySetting table (sent or default), when
  * the model has a table for it; otherwise undefined and the default rates apply.
@@ -243,7 +278,7 @@ function estimateImageCost(
   const breakdown: string[] = [];
   const setting = pickedSetting(model, v, pricing);
   const rates = setting ? pricing.bySetting!.rates[setting] : pricing.perImage!;
-  if (setting) breakdown.push(`${setting[0].toUpperCase()}${setting.slice(1)} ${pricing.bySetting!.setting}`);
+  if (setting) breakdown.push(settingLine(setting, pricing));
 
   const tier = billedTier(model, v, rates);
   const factor = promoActive(pricing.promo, now) ? pricing.promo!.factor : 1;

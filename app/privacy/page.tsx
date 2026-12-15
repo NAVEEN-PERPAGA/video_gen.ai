@@ -9,7 +9,7 @@ export const metadata = companyMetadata(
 
 /*
  * Keep this in step with the code: it describes Supabase auth (Google or
- * email sign-in), the node_scalable API, Runware as the model provider, and
+ * email sign-in), the node_scalable API, Runware and fal as the model providers, and
  * sign-in cookies only. Adding analytics, ads, payments or another provider
  * means updating the relevant sections (and LEGAL_UPDATED).
  */
@@ -64,7 +64,7 @@ export default function PrivacyPage() {
         bullets={[
           "Authentication and database providers (Supabase), which store your account and sign-in sessions.",
           "Google, if you choose to sign in with Google.",
-          "AI model providers: when you generate a video, your prompt, attachments and settings are sent to Runware and, for models run by their developer, to that developer (for example ByteDance, Alibaba, Google, Lightricks, MiniMax, Black Forest Labs or xAI), only to create the video.",
+          "AI model providers: when you generate a video, your prompt, attachments and settings are sent to Runware or fal (whichever runs the model you pick) and, for models run by their developer, to that developer (for example ByteDance, Alibaba, Google, Lightricks, MiniMax, Black Forest Labs, xAI or Sand AI), only to create the video.",
           "Hosting and infrastructure providers that run our website and servers.",
           "Other members of a workspace, who can see the videos, prompts and settings created in it.",
           "Authorities or other parties when required by law, or to protect the rights, safety and property of our users, the public or us.",

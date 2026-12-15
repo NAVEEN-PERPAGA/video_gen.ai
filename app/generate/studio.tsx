@@ -23,6 +23,7 @@ import {
   InfoIcon,
   ScissorsIcon,
   TrashIcon,
+  UpscaleIcon,
   XIcon,
 } from "@/app/generate/icons";
 import {
@@ -146,6 +147,19 @@ export function Studio({
     if (!url) return;
     setOpenId(null);
     composerRef.current?.extend({
+      generationId: generation.id,
+      index,
+      url,
+      name: promptOf(generation)?.slice(0, 40) || `Generation ${generation.id}`,
+    });
+  }
+
+  /** Closes the viewer (if open) and loads this output into the composer's upscaler. */
+  function upscale(generation: Generation, index: number) {
+    const url = generation.videoUrls[index];
+    if (!url) return;
+    setOpenId(null);
+    composerRef.current?.upscale({
       generationId: generation.id,
       index,
       url,
@@ -334,6 +348,7 @@ export function Studio({
                     setOpenId(g.id);
                   }}
                   onDelete={() => remove(g)}
+                  onUpscale={() => upscale(g, 0)}
                   deleting={deletingIds.includes(g.id)}
                 />
               ))}
@@ -401,6 +416,7 @@ export function Studio({
           onOpenInEditor={(index) => openInEditor(generations[openIndex], index)}
           openingInEditor={openingInEditor}
           onExtend={(index) => extend(generations[openIndex], index)}
+          onUpscale={(index) => upscale(generations[openIndex], index)}
           onOpenSource={(id) => setOpenId(id)}
           hasSource={(id) => generations.some((g) => g.id === id)}
         />
@@ -498,12 +514,15 @@ function GenerationTile({
   generation: g,
   onOpen,
   onDelete,
+  onUpscale,
   deleting,
 }: {
   generation: Generation;
   /** Opens the viewer on an output, by index. */
   onOpen: (index: number) => void;
   onDelete: () => void;
+  /** Loads its (first) video into the composer's upscaler. */
+  onUpscale: () => void;
   deleting: boolean;
 }) {
   // The media's real width / height once it loads; until then the requested size, else 16:9.
@@ -521,6 +540,7 @@ function GenerationTile({
       <GenerationCard generation={g} ratio={cardRatio} grid={grid} onRatio={setLoadedRatio} onOpen={onOpen} />
       <GenerationInfo generation={g} />
       <GenerationDownload generation={g} />
+      <GenerationUpscale generation={g} onUpscale={onUpscale} />
       {/* A sibling of the card, since a button can't sit inside another button. */}
       <button
         type="button"
@@ -738,6 +758,22 @@ function GenerationDownload({ generation: g }: { generation: Generation }) {
   );
 }
 
+/** An Upscale button over a finished video's card, left of its download button. */
+function GenerationUpscale({ generation: g, onUpscale }: { generation: Generation; onUpscale: () => void }) {
+  if (g.mediaType !== "video" || g.status !== "completed" || g.videoUrls.length === 0) return null;
+  return (
+    <button
+      type="button"
+      onClick={onUpscale}
+      aria-label="Upscale video"
+      title="Upscale"
+      className="absolute right-[4.5rem] bottom-1.5 z-20 flex size-7 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition duration-200 outline-none group-hover/card:-translate-y-1 group-hover/card:opacity-100 hover:bg-black/80 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60"
+    >
+      <UpscaleIcon className="size-3.5" />
+    </button>
+  );
+}
+
 const viewerButton =
   "flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white outline-none transition hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/50";
 
@@ -760,6 +796,7 @@ function GenerationViewer({
   onOpenInEditor,
   openingInEditor,
   onExtend,
+  onUpscale,
   onOpenSource,
   hasSource,
 }: {
@@ -779,6 +816,8 @@ function GenerationViewer({
   openingInEditor: boolean;
   /** Loads the shown video (by index) into the composer to extend it. */
   onExtend: (index: number) => void;
+  /** Loads the shown video (by index) into the composer's upscaler. */
+  onUpscale: (index: number) => void;
   /** Shows another generation in the viewer: the one this was made from. */
   onOpenSource: (generationId: number) => void;
   /** Whether a generation is loaded in the gallery (so it can be shown). */
@@ -803,6 +842,7 @@ function GenerationViewer({
   const extended =
     request?.settings?.operation === "extend" ||
     (isGeminiExtend(g.model) && request?.duration !== undefined);
+  const sourceLabel = g.videoMetadata?.taskType === "upscale" ? "Upscaled from" : extended ? "Extended from" : "Made from";
 
   useEffect(() => {
     dialogRef.current?.showModal();
@@ -946,7 +986,7 @@ function GenerationViewer({
             )}
             {source && (
               <>
-                <dt className="text-zinc-500">{extended ? "Extended from" : "Made from"}</dt>
+                <dt className="text-zinc-500">{sourceLabel}</dt>
                 <dd>
                   {hasSource(source.generationId) ? (
                     <button
@@ -973,6 +1013,17 @@ function GenerationViewer({
               >
                 <FilmIcon className="size-3.5" />
                 Extend video
+              </button>
+            )}
+            {!isImage && url && g.status === "completed" && (
+              <button
+                type="button"
+                onClick={() => onUpscale(outputs.indexOf(url))}
+                title="Sharpen and enlarge this video, up to 8K"
+                className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-white/10 px-3 py-2 text-xs font-semibold transition hover:bg-white/20"
+              >
+                <UpscaleIcon className="size-3.5" />
+                Upscale video
               </button>
             )}
             {/* Your own editor export goes back to its project (projects are private); anything else starts a new one. */}
