@@ -128,6 +128,7 @@ export default function ModelsIndex() {
                 "Animating a photo? [MiniMax H3 Max](/models/minimax-h3-max) or [Grok Imagine Video 1.5](/models/grok-imagine-video-1-5). See [AI image to video](/image-to-video).",
                 "Making a music video? [LTX-2.3 Fast](/models/ltx-2-3-fast) builds the video around your track.",
                 "Need 4K? [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2), [LTX-2.5 Fast](/models/ltx-2-5-fast) or [FLUX 3.1 Video](/models/flux-3-1-video).",
+                "Need one long take? [PixVerse V7](/models/pixverse-v7) runs up to 60 seconds in a single generation.",
                 "Need someone to talk on camera? [HeyGen Video 1.0](/models/heygen-video-1-0) generates the dialogue and lip sync with the picture.",
                 "Need text on screen? [FLUX 3 Video](/models/flux-3-video) renders titles cleanly.",
               ]}

@@ -65,6 +65,7 @@ const GROK = "xai:grok-imagine@video-1.5";
 const GROK_LITE = "xai:grok-imagine@video-1.5-lite";
 const KLING = "klingai:kling-video@4.0";
 const KLING_FLASH = "klingai:kling-video@4.0-flash";
+const PIXVERSE = "pixverse:pixverse@7";
 
 /** "$0.10" for a model's rate at a tier, per second. */
 const rate = (id: string, tier: string) => usd(perSecond(id, tier));
@@ -1466,6 +1467,69 @@ export const modelPages: ModelPage[] = [
       { slug: "happyhorse-1-1", why: "Close-up performances and multi-character scenes." },
     ],
     tools: ["/text-to-video", "/image-to-video", "/ai-ugc-video-generator"],
+  },
+  {
+    id: PIXVERSE,
+    slug: "pixverse-v7",
+    updated: "2026-12-15",
+    name: "PixVerse V7",
+    maker: "PixVerse",
+    title: "PixVerse V7 AI Video Generator – 60-Second Clips Online",
+    description: `Use PixVerse V7 online: one shot of up to 60 seconds from text, a first frame or mixed references, with optional sound, from ${rate(PIXVERSE, "480p")}/s up to 2K.`,
+    h1: "PixVerse V7: Minute-Long AI Video in One Generation",
+    summary: "Single clips of up to 60 seconds at up to 2K, with long timed prompts, mixed references and optional sound.",
+    intro:
+      "PixVerse V7 is PixVerse's newest video model, and its headline is length: one generation can run a full minute, far longer than most models in the studio allow. Instead of stitching short clips together, you write the whole scene in one prompt, with timestamps if you want to say when each action, cut or line lands, and get it back as a single take. Images, videos and audio clips can steer the characters, the camera and the pacing, and sound is one switch away.",
+    audio: true,
+    strengths: [
+      "Clips of 3 to 60 seconds in one generation, the longest of any model in the studio.",
+      "Prompts of up to 20,000 characters, with timestamps to place actions, cuts and dialogue.",
+      "Up to 30 reference images, 5 reference videos and 5 audio clips, mixed freely, each named in the prompt (@Image1, @Video1, @Audio1).",
+      "One rate per resolution: references and sound don't cost extra.",
+      "480p to 2K, in eight shapes from wide ~21:9 to vertical 9:16.",
+      "A first-frame image to set the opening shot, and up to 4 variations per run.",
+    ],
+    bestFor: [
+      { title: "Ads and product stories", body: "A full 30- or 60-second spot as one continuous take, timed beat by beat in the prompt." },
+      { title: "Short drama", body: "Scenes with recurring characters held steady by reference images, and dialogue placed with timestamps." },
+      { title: "Music videos", body: "Attach the track as reference audio to set the rhythm. See the [AI music video generator](/ai-music-video-generator)." },
+      { title: "Animating a still", body: "Start from a first frame and let the shot run for as long as it needs. See [AI image to video](/image-to-video)." },
+    ],
+    limits: [
+      "Only a first frame: no last frame or in-between keyframes, and a first frame can't be combined with references.",
+      "There's no input video to edit or extend. For that, use [Seedance 2.5](/models/seedance-2-5) or [HappyWan](/models/happywan).",
+      `2K costs nearly twice 1080p (${rate(PIXVERSE, "2K")} against ${rate(PIXVERSE, "1080p")} a second), so a full minute at 2K is about ${clip(PIXVERSE, "2K", 60)}.`,
+      "Without a first frame, reference image or reference video, pick an exact size: reference audio alone doesn't set the shape.",
+      "A prompt is required unless you start from a first frame, and there's no seed setting for repeating a result exactly.",
+    ],
+    prompt: {
+      text: "0–5s: A lighthouse keeper climbs a spiral staircase at dusk, lantern in hand, wind howling against the windows. 5–10s: He reaches the lamp room and strikes a match, and the great lens flares to life. 10–15s: Wide shot from the sea as the beam sweeps across the waves, gulls crying and a foghorn sounding in the distance.",
+      note: "Set the duration to match your last timestamp (15 seconds here) and turn on Audio for the wind, gulls and foghorn. With attachments, type @ in the prompt to name one, such as @Image1 for the first reference image.",
+    },
+    faqs: [
+      {
+        q: "How long can a PixVerse V7 video be?",
+        a: "Anywhere from 3 to 60 seconds in a single generation, 5 by default. For something longer still, make several clips and join them in the [timeline editor](/edit).",
+      },
+      {
+        q: "How much does PixVerse V7 cost?",
+        a: `${rate(PIXVERSE, "480p")} a second at 480p, ${rate(PIXVERSE, "720p")} at 720p, ${rate(PIXVERSE, "1080p")} at 1080p and ${rate(PIXVERSE, "2K")} at 2K. A 10-second 720p clip is about ${clip(PIXVERSE, "720p", 10)}, and a full minute at 1080p about ${clip(PIXVERSE, "1080p", 60)}. Reference media and sound don't change the rate.`,
+      },
+      {
+        q: "How do I point PixVerse V7 at a specific reference?",
+        a: "Each attachment gets a tag in the order you add it: @Image1, @Image2, @Video1, @Audio1 and so on. Type @ in the prompt box to pick one, then describe what it should do, for example \"@Image1 walks into the room from @Video1\".",
+      },
+      {
+        q: "Can I control when things happen in the clip?",
+        a: "Yes. Write timestamps in the prompt, such as \"0–5s\" and \"5–10s\", and PixVerse V7 times the actions, cuts and dialogue to them. It's the easiest way to plan a long take.",
+      },
+    ],
+    alternatives: [
+      { slug: "happywan", why: "Clips up to 45 seconds, plus editing and extending footage you already have." },
+      { slug: "seedance-2-5", why: "Reference-heavy clips up to 30 seconds, with edit and extend modes." },
+      { slug: "heygen-video-1-0", why: "Talking-to-camera clips, with 2K for far less per second." },
+    ],
+    tools: ["/text-to-video", "/image-to-video", "/ai-music-video-generator"],
   },
 ];
 

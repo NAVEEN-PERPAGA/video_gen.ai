@@ -1,11 +1,14 @@
 import type { RunwareModel } from "./models";
-import { type AssetKind, assetKinds, type ComposerValues } from "./request";
+import { type AssetKind, assetKinds, type ComposerValues, taggedItemKey } from "./request";
 
 /**
  * Prompt tags for reference media. Runware doesn't parse them: the model reads
  * the prompt text and matches "image 1" to the first `inputs.referenceImages`
  * entry, and so on. Each media type is numbered on its own, from one, in array
  * order — so removing an attachment shifts every tag after it.
+ *
+ * PixVerse V7 is the exception: each reference item names its own `tag`, so
+ * buildTask sends `{ image, tag: "@Image1" }` using the same numbering.
  *
  * The spelling is per model. Seedance documents `@Image1`; Wan and MiniMax use
  * `Image 1` (the MiniMax guides do, though its schema doesn't say), which also
@@ -22,7 +25,25 @@ const MEDIA_OF_NOUN: Record<string, TagMedia> = { image: "image", video: "video"
 export function tagStyle(model: RunwareModel): TagStyle {
   // Seedance 2.0 Mini's schema doesn't mention tags, but it's the same family.
   if (model.value.startsWith("bytedance:seedance@")) return "at";
+  // Item tags must start with "@" (buildTask sends the same "@Image1" the prompt uses).
+  if (takesItemTags(model)) return "at";
   return model.input.positivePrompt?.description?.includes("@Image1") ? "at" : "word";
+}
+
+/**
+ * Whether the model's reference items carry their own `tag` (PixVerse V7):
+ * then Runware, not just the model, matches prompt tags to the media.
+ */
+export function takesItemTags(model: RunwareModel) {
+  return Object.values(model.input.inputs?.properties ?? {}).some((field) => taggedItemKey(field) !== undefined);
+}
+
+/**
+ * Puts a space after every "@Image1"-style tag that isn't followed by one:
+ * PixVerse V7 wants each tag followed by a space, so "@Image1," wouldn't match.
+ */
+export function spaceAfterTags(prompt: string) {
+  return prompt.replace(/@(?:image|video|audio)\d+(?!\d)(?!\s)/gi, "$& ");
 }
 
 /** The reference arrays a prompt can point into (not frame images or single inputs). */

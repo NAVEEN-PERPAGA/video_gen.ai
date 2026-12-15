@@ -20,6 +20,7 @@ import minimaxH3Lite from "./minimax-h3-lite.json";
 import minimaxH3MaxTurbo from "./minimax-h3-max-turbo.json";
 import minimaxH3Max from "./minimax-h3-max.json";
 import minimaxH3 from "./minimax-h3.json";
+import pixverseV7 from "./pixverse-v7.json";
 import xaiGrokImagineVideo15Lite from "./xai-grok-imagine-video-1-5-lite.json";
 import xaiGrokImagineVideo15 from "./xai-grok-imagine-video-1-5.json";
 
@@ -46,6 +47,7 @@ export const runwareModels = [
   minimaxH3MaxTurbo,
   minimaxH3Max,
   minimaxH3,
+  pixverseV7,
   xaiGrokImagineVideo15Lite,
   xaiGrokImagineVideo15,
 ];
@@ -73,6 +75,7 @@ export {
   minimaxH3MaxTurbo,
   minimaxH3Max,
   minimaxH3,
+  pixverseV7,
   xaiGrokImagineVideo15Lite,
   xaiGrokImagineVideo15,
 };

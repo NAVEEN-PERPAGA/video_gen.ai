@@ -152,6 +152,12 @@ const PRICING = {
     perSecond: { "480p": 0.025, "768p": 0.04 },
     promo: { factor: 0.5, until: "2026-09-30", label: "50% off until 30 Sep" },
   },
+  // Published flat per-second rates; audio and reference media cost nothing extra
+  // (the 720p reference-to-video example with audio comes to $0.35 for 5s).
+  "pixverse-v7": {
+    perSecond: { "480p": 0.035, "720p": 0.07, "1080p": 0.14, "2K": 0.26 },
+    checked: "2026-12-15",
+  },
   "xai-grok-imagine-video-1-5": {
     perSecond: { "480p": 0.08, "720p": 0.14, "1080p": 0.25 },
     perInputImage: { price: 0.01, free: 0, kinds: ["frameImages", "referenceImages"] },
@@ -352,6 +358,16 @@ const RULES = {
     RES_XOR,
     "With frame images, use a resolution preset instead of an exact size.",
     "A resolution preset needs a frame image.",
+    PRESET,
+  ],
+  "pixverse-v7": [
+    PAIR,
+    "Without a first frame, reference images or reference videos, pick an exact size.",
+    "A first frame can't be combined with reference images, videos or audios.",
+    RES_XOR,
+    "With a first frame, don't pick an exact size: use a resolution preset or Auto.",
+    "Enter a prompt, or add a first frame.",
+    "A resolution preset needs a first frame, reference image or reference video to match.",
     PRESET,
   ],
   "xai-grok-imagine-video-1-5": [

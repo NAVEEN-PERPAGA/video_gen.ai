@@ -1,6 +1,7 @@
 import Ajv2020, { type ErrorObject, type ValidateFunction } from "ajv/dist/2020";
 import addFormats from "ajv-formats";
 import type { FieldSchema, RunwareModel } from "./models";
+import { spaceAfterTags, type TagMedia, tagFor, takesItemTags } from "./tags";
 
 /**
  * Turns composer values into a Runware `videoInference` or `imageInference`
@@ -165,6 +166,16 @@ export function assetKinds(model: RunwareModel): AssetKind[] {
   }));
 }
 
+/**
+ * The key an item of a reference list holds its media under ("image",
+ * "video", "audio") when each item must carry its own prompt `tag`, as in
+ * PixVerse V7's `{ image, tag: "@Image1" }`. Undefined for plain string lists.
+ */
+export function taggedItemKey(field: FieldSchema | undefined): string | undefined {
+  const required = field?.items?.required;
+  return required?.includes("tag") ? required.find((k) => k !== "tag") : undefined;
+}
+
 /** "30 reference images", "1 input video". */
 export function assetLimit(kind: AssetKind) {
   return `${kind.max} ${kind.label.toLowerCase()}${kind.max === 1 ? "" : "s"}`;
@@ -272,7 +283,8 @@ export function buildTask(model: RunwareModel, v: ComposerValues, taskUUID: stri
     if (value !== undefined && value !== "" && key in input) task[key] = value;
   };
 
-  set("positivePrompt", v.prompt.trim() || undefined);
+  const prompt = v.prompt.trim();
+  set("positivePrompt", (takesItemTags(model) ? spaceAfterTags(prompt) : prompt) || undefined);
   set("negativePrompt", v.negativePrompt?.trim() || undefined);
 
   if (v.size.startsWith("preset:")) {
@@ -312,9 +324,17 @@ export function buildTask(model: RunwareModel, v: ComposerValues, taskUUID: stri
     // Documents take plain base64 rather than a data URI.
     const value = (i: AssetItem) =>
       kind.media === "document" ? i.value.trim().replace(/^data:[^,]*;base64,/, "") : i.value.trim();
+    // Tagged references are named in the prompt by position, the same tag the composer's "@" menu writes.
+    const tagKey = taggedItemKey(field);
     inputs[kind.key] =
       field.type === "array"
-        ? items.map((i) => (i.frame ? { image: value(i), frame: i.frame } : value(i)))
+        ? items.map((i, n) =>
+            tagKey
+              ? { [tagKey]: value(i), tag: tagFor("at", kind.media as TagMedia, n + 1) }
+              : i.frame
+                ? { image: value(i), frame: i.frame }
+                : value(i),
+          )
         : value(items[0]);
   }
   if (Object.keys(inputs).length > 0) set("inputs", inputs);

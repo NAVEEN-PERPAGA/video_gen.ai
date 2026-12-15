@@ -11,6 +11,7 @@ import klingLogo from "@/assets/icons/kling-ai.webp";
 import lightricksLogo from "@/assets/icons/lightricks.png";
 import minimaxLogo from "@/assets/icons/minimax.svg";
 import openaiLogo from "@/assets/icons/openai.svg";
+import pixverseLogo from "@/assets/icons/pixverse.jpg";
 import xLogo from "@/assets/icons/x.svg";
 
 /** The subset of JSON Schema used by data/{video,image}/models/runware/*.json. */
@@ -85,6 +86,7 @@ export const organisationLogos: Record<string, { src: StaticImageData; tile: "li
   Lightricks: { src: lightricksLogo, tile: "dark" },
   MiniMax: { src: minimaxLogo, tile: "light" },
   OpenAI: { src: openaiLogo, tile: "dark" },
+  PixVerse: { src: pixverseLogo, tile: "dark" },
   xAI: { src: xLogo, tile: "dark", invert: true },
 };
 
