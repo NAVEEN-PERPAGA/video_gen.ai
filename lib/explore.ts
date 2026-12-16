@@ -19,6 +19,7 @@ export interface ExploreVideo {
   /** Where to play the video; null while pending. */
   url: string | null;
   /** When `url` stops working; null for permanent public links. */
+  thumbnailUrl?: string | null;
   urlExpiresAt: string | null;
   createdAt: string;
 }

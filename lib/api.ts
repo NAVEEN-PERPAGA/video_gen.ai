@@ -43,10 +43,13 @@ export async function apiFetchPage<T>(
  */
 export async function publicApiFetchPage<T>(
   path: string,
-  { limit, revalidate }: { limit: number; revalidate: number },
+  { limit, revalidate, cursor = null }: { limit: number; revalidate: number; cursor?: Cursor },
 ): Promise<{ items: T[]; nextCursor: Cursor }> {
-  const res = await fetch(`${process.env.API_URL}/api/v1${path}?${new URLSearchParams({ limit: String(limit) })}`, {
+  const params = new URLSearchParams({ limit: String(limit) });
+  if (cursor !== null) params.set("cursor", String(cursor));
+  const res = await fetch(`${process.env.API_URL}/api/v1${path}?${params}`, {
     next: { revalidate },
+    signal: AbortSignal.timeout(5000),
   });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;

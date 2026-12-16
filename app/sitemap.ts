@@ -1,3 +1,4 @@
+import { published } from "@/app/_seo/showcase";
 import type { MetadataRoute } from "next";
 import { articles } from "@/app/_seo/articles";
 import { LEGAL_UPDATED } from "@/app/_seo/company-page";
@@ -7,8 +8,19 @@ import { absoluteUrl, companyLinks, toolLinks } from "@/lib/site";
 // The blog index changes whenever any article does. ISO dates sort as strings.
 const BLOG_UPDATED = articles.map((a) => a.updated).sort().at(-1);
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 600;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const videos: MetadataRoute.Sitemap = [];
+  try {
+    for await (const clip of published()) {
+      videos.push({ url: absoluteUrl(`/explore/${clip.id}`) });
+    }
+  } catch {
+    console.warn("Gallery unavailable while building sitemap");
+  }
   return [
+    ...videos,
     ...toolLinks.map((l) => ({
       url: absoluteUrl(l.href),
       lastModified: l.updated,

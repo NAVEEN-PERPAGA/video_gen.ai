@@ -54,7 +54,7 @@ export async function importExploreVideo(input: ImportedExploreVideo): Promise<A
       method: "POST",
       body: JSON.stringify(input),
     });
-    revalidatePath("/explore");
+    refreshGallery();
     revalidatePath("/admin/upload");
     return { ok: true, value: video };
   } catch (err) {
@@ -66,7 +66,7 @@ export async function importExploreVideo(input: ImportedExploreVideo): Promise<A
 export async function completeExploreUpload(videoId: number): Promise<ActionResult<ExploreVideo>> {
   try {
     const video = await apiFetch<ExploreVideo>(`/admin/explore-videos/${videoId}/complete`, { method: "POST" });
-    revalidatePath("/explore");
+    refreshGallery();
     revalidatePath("/admin/upload");
     return { ok: true, value: video };
   } catch (err) {
@@ -93,7 +93,7 @@ export async function updateExploreVideo(
       method: "PATCH",
       body: JSON.stringify(details),
     });
-    revalidatePath("/explore");
+    refreshGallery();
     revalidatePath("/admin/upload");
     return { ok: true, value: video };
   } catch (err) {
@@ -105,7 +105,7 @@ export async function updateExploreVideo(
 export async function deleteExploreVideo(videoId: number): Promise<ActionResult<null>> {
   try {
     await apiSend(`/admin/explore-videos/${videoId}`, { method: "DELETE" });
-    revalidatePath("/explore");
+    refreshGallery();
     revalidatePath("/admin/upload");
     return { ok: true, value: null };
   } catch (err) {
@@ -125,4 +125,11 @@ export async function isSiteAdmin(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+function refreshGallery() {
+  revalidatePath("/explore");
+  revalidatePath("/explore/[id]", "page");
+  revalidatePath("/");
+  revalidatePath("/sitemap.xml");
 }

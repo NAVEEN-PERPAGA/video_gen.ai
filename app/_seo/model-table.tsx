@@ -3,12 +3,12 @@ import { modelSpecs, usd } from "@/app/_seo/models";
 import { Table } from "@/app/_seo/sections";
 
 /** Every video model side by side, each name linking to its model page. Built from data/video/models. */
-export function ModelTable() {
+export function ModelTable({ models = modelSpecs }: { models?: typeof modelSpecs }) {
   return (
     <Table
       caption="AI video models compared"
       head={["Model", "Made by", "Max length", "Max resolution", "Starts from", "Sound", "Inputs"]}
-      rows={modelSpecs.map((m) => {
+      rows={models.map((m) => {
         const href = modelPageHref(m.id);
         const audio = modelPages.find((p) => p.id === m.id)?.audio;
         return [

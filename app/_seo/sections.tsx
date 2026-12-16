@@ -106,7 +106,7 @@ export function Table({ head, rows, caption }: { head: string[]; rows: string[][
         </thead>
         <tbody className="divide-y divide-black/10 dark:divide-white/15">
           {rows.map((row) => (
-            <tr key={row[0]}>
+            <tr key={row.join("|")}>
               {row.map((cell, i) =>
                 i === 0 ? (
                   <th key={i} scope="row" className="px-4 py-3 font-medium whitespace-nowrap">

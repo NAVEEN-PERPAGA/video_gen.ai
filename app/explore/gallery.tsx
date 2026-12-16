@@ -106,6 +106,8 @@ function ExploreTile({ video: v, onOpen }: { video: ExploreCard; onOpen: () => v
           />
         </div>
       </button>
+      <Link prefetch={false} href={`/explore/${v.id}`} aria-label={`Watch ${v.title} and see details`}
+        className="absolute top-2 left-2 z-10 rounded-full bg-black/70 px-3 py-1 text-xs text-white hover:underline">Details</Link>
       <ExploreInfo video={v} />
       {/* The other hover buttons, left of the info icon; they wrap upward on narrow cards. */}
       <div className="pointer-events-none absolute right-12 bottom-2 left-2 z-20 flex flex-row-reverse flex-wrap-reverse items-center gap-2 transition duration-200 group-hover/card:-translate-y-1">

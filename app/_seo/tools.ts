@@ -1,4 +1,4 @@
-import { modelPages } from "@/app/_seo/model-pages";
+import { modelPageBySlug } from "@/app/_seo/model-pages";
 import { cheapestPerSecond, modelSpecs, usd } from "@/app/_seo/models";
 import type { ToolContent } from "@/app/_seo/tool-page";
 import { TIERS } from "@/lib/plans";
@@ -26,13 +26,6 @@ const SEEDANCE_25 = "bytedance:seedance@2.5";
 const QUICK_TEST = usd(3 * (modelSpecs.find((m) => m.name === "Gemini Omni Flash 1.2")?.fromPerSecond ?? cheapestPerSecond));
 const LOWEST_PLAN = Math.min(...TIERS.map((t) => t.price.month));
 
-/** "[Seedance 2.5](/models/seedance-2-5), … and [X](/models/x)": every model that generates sound. */
-const audioModels = modelPages.filter((m) => m.audio).map((m) => `[${m.name}](/models/${m.slug})`);
-const AUDIO_MODELS = `${audioModels.slice(0, -1).join(", ")} and ${audioModels.at(-1)}`;
-
-/** "[Seedance 2.5](/models/seedance-2-5) (ByteDance): summary", one per model page, so new models show up on the home page. */
-const MODEL_BULLETS = modelPages.map((m) => `[${m.name}](/models/${m.slug}) (${m.maker}): ${m.summary}`);
-
 /** One answer about cost, shared by every page, so it's changed in one place. */
 const PRICING_FAQ = {
   q: "Is it free?",
@@ -41,12 +34,10 @@ const PRICING_FAQ = {
 
 export const home: ToolContent = {
   path: "/",
-  title: "AI Video Generator – Seedance, Kling, Wan, Gemini & More",
-  description:
-    "Make AI videos from a prompt, a photo or a song. Send one idea to Seedance, Kling, Wan and Gemini at once, see every price first, and keep the best take.",
-  h1: "One AI Video Generator, Every Top Model",
-  intro:
-    "Type what you want to see, drop in a photo or attach a song, and our AI video generator hands you back a clip with real motion, real camera work and, on most models, sound. The catch with most tools is that you're stuck with one model. Here, Seedance, Kling, Wan, Gemini, MiniMax and more share a single prompt box, so you can send the same idea to up to four of them at once and keep whichever take you like best. You see what every clip costs before you press Generate.",
+  title: `AI Video Generator – Compare ${modelSpecs.length} Models Online`,
+  description: "Create AI videos from text, photos or music. Compare up to four models side by side, generate synchronized sound and check the price before you start.",
+  h1: `AI Video Generator with ${modelSpecs.length} Models`,
+  intro: "Turn text, photos or music into video. Try the same prompt on up to four models at once, compare the results and edit your favorite take online. Sign up free. Generating clips costs credits.",
   preset: {},
   howTo: {
     title: "How to make an AI video in three steps",
@@ -67,31 +58,10 @@ export const home: ToolContent = {
   },
   sections: [
     {
-      title: "Why one video model is never enough",
-      paragraphs: [
-        "Every video model has its own personality. Seedance holds a face steady through a 30-second scene. HappyWan runs to 45 seconds in one go. Kling lets you plan a shot with up to 10 keyframes. Gemini Omni Flash goes all the way to 4K. None of them wins every shot, and the leader changes every few months.",
-        "Most AI video apps pick one for you and charge a monthly fee. We'd rather you had all of them. Switch models and your prompt and attachments come along, or run the same prompt on several at once and compare the results side by side. Here's everything in the studio right now:",
-      ],
-      bullets: MODEL_BULLETS,
-    },
-    {
       title: "What you can make",
       paragraphs: [
         "Have a script? [Text to video AI](/text-to-video) turns it into scenes, one shot at a time. Have a photo? The [AI image to video](/image-to-video) generator brings it to life. Already filmed something? Change it with a sentence in the [AI video editor](/ai-video-editor), or keep it rolling past the last frame with the [AI video extender](/ai-video-extender).",
         "Musicians can build visuals around a track with the [AI music video generator](/ai-music-video-generator) or put the words on screen with the [lyric video generator](/lyric-video-generator). Selling something? The [AI UGC video generator](/ai-ugc-video-generator) turns a product photo into creator-style ads for TikTok, Reels and Shorts. When the clips are ready, cut them together in the [timeline editor](/edit) and export an MP4 without leaving the site.",
-      ],
-    },
-    {
-      title: "The small things that make a difference",
-      bullets: [
-        "You see the price first. Every model shows an estimate for your exact settings before you generate, so credits never quietly disappear.",
-        "Failed generations cost nothing.",
-        "Credits never expire, so a quiet month doesn't waste your money.",
-        "Every common shape: 16:9 for YouTube, 9:16 for TikTok, Reels and Shorts, 1:1 for feeds, and more depending on the model.",
-        "Sound in the same pass. Many models generate ambience, sound effects and short lines of dialogue along with the picture.",
-        "A built-in timeline editor for trimming, ordering, captions and music, so the whole video gets made in one place.",
-        "Workspaces keep each client or project separate, and you can invite teammates.",
-        "Nothing to install and no GPU needed. It all runs in your browser.",
       ],
     },
     {
@@ -103,17 +73,17 @@ export const home: ToolContent = {
     },
   ],
   models: {
-    title: "AI video models compared",
+    title: "Which video model should I try first?",
     intro:
-      "All the models in the studio, side by side: the longest clip each makes in one go, its top resolution, its lowest price per second and what you can start from. Higher resolutions cost more, and the composer always shows the exact estimate for your settings.",
+      "Six starting points for your first clip. Compare the longest clip each makes in one go, its top resolution, its lowest price per second and what you can start from. Higher resolutions cost more, and the composer always shows the exact estimate for your settings.",
   },
   useCases: {
     title: "What people make with it",
     items: [
-      { title: "Social clips", body: "Vertical videos for TikTok, Reels and YouTube Shorts, without a shoot or a stock footage bill." },
-      { title: "Ads and product videos", body: "A product photo becomes a moving ad. The [AI UGC video generator](/ai-ugc-video-generator) is set up for exactly that." },
+      { title: "Social clips", body: "Plan the opening shot, reveal and captions for TikTok and Reels with the [AI Shorts generator](/ai-shorts-generator)." },
+      { title: "Ads and product videos", body: "Animate a still photo with the [product video generator](/ai-product-video-generator), then cut to a [creator-style demo](/ai-ugc-video-generator)." },
       { title: "Music visuals", body: "Music videos, visualizers and lyric videos built around your own track." },
-      { title: "Storyboards and pitches", body: "Show a client what a scene will look like before anyone books a camera." },
+      { title: "Storyboards and pitches", body: "Test the camera path with the [cinematic video generator](/cinematic-ai-video-generator) or bring a sketch to life with the [animation generator](/ai-animation-generator)." },
     ],
   },
   faqs: [
@@ -136,22 +106,42 @@ export const home: ToolContent = {
     },
     {
       q: "Which AI video generators make videos with sound?",
-      a: `${AUDIO_MODELS} can all generate synchronized audio (ambience, sound effects and short spoken lines) in the same pass as the picture. Just describe the sound you want in the prompt.`,
+      a: "For dialogue, try [HeyGen Video 1.0](/models/heygen-video-1-0). For environmental sounds, try Seedance or Wan. Use the [AI video generator with sound](/ai-video-generator-with-sound) to plan the timing.",
+    },
+    {
+      q: "How do I make a vertical video for Shorts or Reels?",
+      a: "Choose 9:16 on a supported model and keep the subject near the center. Leave room for captions above the bottom edge. See the [Shorts workflow](/ai-shorts-generator).",
+    },
+    {
+      q: "How do I keep a character consistent between shots?",
+      a: "Reuse the same reference image, model, outfit description and lighting. Change only the action between shots. Check faces and small details before joining the clips in the [editor](/edit).",
+    },
+    {
+      q: "How long does a generation take?",
+      a: "Render time varies with the model, resolution, duration and queue. Test a short draft first. You can keep working and check the gallery for the finished clip.",
+    },
+    {
+      q: "Can I download an MP4?",
+      a: "Yes. Arrange clips, music and captions in the [timeline editor](/edit), then export the finished sequence as an MP4.",
+    },
+    {
+      q: "What happens to uploaded media?",
+      a: "Read the [privacy policy](/privacy) for details about storage, processing and the providers involved before uploading personal material.",
     },
     {
       q: "Can I make 4K AI videos?",
-      a: "Yes. Gemini Omni Flash 1.2, LTX-2.5 Fast and [FLUX 3.1 Video](/models/flux-3-1-video) go up to 4K, LTX-2.3 Fast and [HeyGen Video 1.0](/models/heygen-video-1-0) up to 2K and MiniMax H3 up to 1440p. Most other models top out at 720p or 1080p. 4K costs more per second, so it's worth drafting at a lower resolution first.",
+      a: "Yes. Try the [4K AI video generator](/4k-ai-video-generator). Gemini Omni Flash 1.2, LTX-2.5 Fast and [FLUX 3.1 Video](/models/flux-3-1-video) go up to 4K, LTX-2.3 Fast and [HeyGen Video 1.0](/models/heygen-video-1-0) up to 2K and MiniMax H3 up to 1440p. Most other models top out at 720p or 1080p. 4K costs more per second, so it's worth drafting at a lower resolution first.",
     },
     {
       q: "Is VideoGenEditor an alternative to Sora or Veo?",
-      a: "In a way. Those are single models from single companies. VideoGenEditor gives you Seedance (ByteDance), Kling, Wan (Alibaba), Gemini Omni Flash (Google), MiniMax, LTX, FLUX and Grok in one place, and you pay per clip instead of per subscription. If one model can't get a shot right, you try another without signing up anywhere new. Our [best free AI video generators](/blog/best-free-ai-video-generators) guide covers how the others compare.",
+      a: "In a way. Those are single models from single companies. VideoGenEditor gives you Seedance (ByteDance), Kling, Wan (Alibaba), Gemini Omni Flash (Google), MiniMax, LTX, FLUX and Grok in one place, and you can buy credits once or subscribe. If one model can't get a shot right, you try another without signing up anywhere new. Our [best free AI video generators](/blog/best-free-ai-video-generators) guide covers how the others compare.",
     },
     {
       q: "Do I need to install anything?",
       a: "No. It runs in the browser on desktop and mobile. Sign in with Google and you're ready to go.",
     },
   ],
-  related: ["/text-to-video", "/image-to-video", "/ai-video-editor", "/ai-music-video-generator"],
+  related: ["/text-to-video", "/image-to-video", "/ai-video-editor", "/ai-music-video-generator", "/ai-video-generator-with-sound", "/4k-ai-video-generator", "/ai-animation-generator", "/ai-shorts-generator", "/ai-product-video-generator", "/cinematic-ai-video-generator"],
 };
 
 export const imageToVideo: ToolContent = {
@@ -808,5 +798,110 @@ export const ugcVideo: ToolContent = {
   related: ["/image-to-video", "/ai-video-editor", "/text-to-video", "/"],
 };
 
+export const workflows: ToolContent[] = ([
+  {
+    "path": "/ai-video-generator-with-sound",
+    "title": "AI Video Generator with Sound",
+    "model": "seedance-2-5",
+    "intro": "Plan dialogue, ambient noise and sound effects in a single shot. Choose a model with native audio and check its audio control before generating.",
+    "prompt": "A ceramic cup touches a wooden counter. A single clear clink, then quiet room tone. Close shot, camera still.",
+    "setup": "Start with one audible event",
+    "setupBody": "Describe its source and the instant it should happen. A visible impact is easier to check than background music.",
+    "review": "Test the timing",
+    "reviewBody": "Play the result at half speed and listen for the clink as the cup touches the counter. If it drifts, shorten the action or replace the sound in the editor.",
+    "q": "Can I use an exact voice recording?",
+    "a": "For precise narration, keep the recording as a separate track in the [timeline editor](/edit). For visuals driven by a song, use the [music video generator](/ai-music-video-generator).",
+    "second": "A station clock ticks beneath soft rain. A train whistle fades in the distance."
+  },
+  {
+    "path": "/4k-ai-video-generator",
+    "title": "4K AI Video Generator",
+    "model": "gemini-omni-flash-1-2",
+    "intro": "Create a high-resolution clip with Gemini Omni Flash. Draft the camera move at a lower resolution, then select a supported 4K output size in the studio.",
+    "prompt": "Macro shot of frost forming on a dark pine needle, steady camera, soft side light revealing individual crystals.",
+    "setup": "Frame for the final display",
+    "setupBody": "Pick the final aspect ratio before testing. Use fine textures at the center and edge to spot smearing.",
+    "review": "Inspect the delivered file",
+    "reviewBody": "Check the downloaded dimensions and view at full size. Regeneration can change the composition, so compare the new take with the draft.",
+    "q": "Does choosing a 4K model automatically generate 4K?",
+    "a": "No. Check the selected output size and its price. The [model table](/models) lists maximum resolution and minimum price separately.",
+    "second": "A fixed wide shot of a harbor at dawn with fine rigging against pale sky and small ripples."
+  },
+  {
+    "path": "/ai-animation-generator",
+    "title": "AI Animation Generator",
+    "model": "seedance-2-5",
+    "intro": "Animate a drawing or describe an original character. Build a short scene around one readable gesture and carry a reference frame into the next shot.",
+    "prompt": "A tiny clay gardener in yellow boots pulls up a carrot and tumbles backward. Locked wide shot, handmade stop-motion look.",
+    "setup": "Draw a clear silhouette",
+    "setupBody": "Keep the hands visible and leave empty space in the direction of movement. Add your artwork as the first frame.",
+    "review": "Check the pose change",
+    "reviewBody": "Pause at the beginning, middle and end. If the shape changes unexpectedly, simplify the gesture and reuse the original drawing.",
+    "q": "How can I turn a sketch into a looping clip?",
+    "a": "Start with [image to video](/image-to-video) and describe a motion that returns to the starting pose. Trim the seam where the two poses match.",
+    "second": "A folded paper bird opens its wings once and settles on a teal branch. Cut-paper shadows."
+  },
+  {
+    "path": "/ai-shorts-generator",
+    "title": "AI Shorts Generator",
+    "model": "seedance-2-5",
+    "intro": "Create vertical clips for YouTube Shorts and Reels. Select 9:16 in the studio and plan the opening frame, reveal and ending before generating.",
+    "prompt": "Vertical 9:16 overhead shot. A hand lifts a blue bowl to reveal a tiny cake. Keep the cake centered and the lower third clear.",
+    "setup": "Open with movement",
+    "setupBody": "Begin close to the action. Leave the right edge and bottom clear for player controls and captions.",
+    "review": "Build the cut",
+    "reviewBody": "Make the reveal a separate clip if it needs more time. Join the takes on a 9:16 timeline and check the result on a phone.",
+    "q": "Can I reuse a landscape clip?",
+    "a": "Crop a copy in the [editor](/edit) and watch the edges throughout the shot. Regenerate vertically if the subject leaves the frame.",
+    "second": "A red umbrella pops open in the middle of a gray crowd. Overhead view, vertical frame."
+  },
+  {
+    "path": "/ai-product-video-generator",
+    "title": "AI Product Video Generator",
+    "model": "seedance-2-5",
+    "intro": "Turn a product photograph into a short ad. Use the photo as the starting frame, then direct light and camera movement around the product.",
+    "prompt": "Slow push toward the uploaded perfume bottle. A narrow stripe of sunlight travels across the stone base. Keep the bottle and label still.",
+    "setup": "Choose a reference photo",
+    "setupBody": "Use a clean background, a level horizon and a readable label. Leave a margin around the product for the camera move.",
+    "review": "Check brand details",
+    "reviewBody": "Compare the first and last frames with the original. Add text and prices as separate layers to keep them legible.",
+    "q": "How can I show someone using the product?",
+    "a": "Make a separate demonstration shot with the [UGC video generator](/ai-ugc-video-generator). Cut back to the original product photo for the closing frame.",
+    "second": "A soft reflection sweeps across the face of a stationary watch on navy linen."
+  },
+  {
+    "path": "/cinematic-ai-video-generator",
+    "title": "Cinematic AI Video Generator",
+    "model": "kling-video-4-0",
+    "intro": "Direct a film-style shot using framing, lens movement and lighting. Begin with a single camera move and a clear destination.",
+    "prompt": "Low tracking shot following a bicycle through a wet alley. The rider passes beneath one amber streetlamp and exits into cool blue dawn.",
+    "setup": "Pick a camera path",
+    "setupBody": "Specify what stays fixed in the frame. For a tracking shot, give the camera and subject the same direction and speed.",
+    "review": "Review the background",
+    "reviewBody": "Watch straight edges and shadows as the camera passes. If they bend, shorten the travel distance or switch to a fixed camera.",
+    "q": "How do I keep lighting consistent across cuts?",
+    "a": "Carry the same light direction and color description into each [text to video](/text-to-video) prompt. Use a reference still when available.",
+    "second": "Slow dolly toward a lighthouse window, sea mist crossing the foreground, warm light inside."
+  }
+]).map(w => {
+  const model = modelPageBySlug(w.model)!;
+  return {
+    path: w.path, title: w.title + " | VideoGenEditor", h1: w.title, intro: w.intro, description: w.intro,
+    preset: { modelId: model.id, placeholder: w.prompt }, examplePrompt: w.prompt,
+    howTo: { title: "How to plan your shot", steps: [
+      { title: w.setup, body: w.setupBody },
+      { title: "Generate a draft", body: `Start with [${model.name}](/models/${model.slug}). Try this prompt in the box above. “${w.prompt}” Check the settings and estimated cost before generating.` },
+      { title: w.review, body: w.reviewBody },
+    ] },
+    sections: [{title:"Try another scene", paragraphs:[w.second]}],
+    useCases: { title:"Next steps", items:[
+      {title:"Compare takes", body:"Open the [AI video generator](/) and run the same prompt across compatible models. Change one setting at a time."},
+      {title:"Finish your clip", body:"Trim the take and add captions in the [timeline editor](/edit), then export an MP4."},
+    ] },
+    faqs: [{q:w.q, a:w.a}, PRICING_FAQ],
+    related: ["/text-to-video", "/image-to-video", "/ai-video-editor"],
+  };
+});
+
 /** Every tool page, so the studio can open with the preset of the page a visitor came from. */
-export const tools = [home, imageToVideo, textToVideo, lyricVideo, musicVideo, videoExtender, videoEditor, ugcVideo];
+export const tools = [home, imageToVideo, textToVideo, lyricVideo, musicVideo, videoExtender, videoEditor, ugcVideo, ...workflows];

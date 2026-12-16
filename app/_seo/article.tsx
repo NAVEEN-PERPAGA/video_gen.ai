@@ -6,7 +6,7 @@ import { type Faq, faqPageLd, JsonLd } from "@/app/_seo/json-ld";
 import { FaqList, Section } from "@/app/_seo/sections";
 import { SiteFooter } from "@/app/site-footer";
 import { SiteLogo } from "@/app/site-logo";
-import { absoluteUrl, OG_IMAGE, SITE_NAME } from "@/lib/site";
+import { absoluteUrl, OG_IMAGE, SITE_NAME, toolLinks } from "@/lib/site";
 
 export function articleMetadata(article: ArticleInfo): Metadata {
   return {
@@ -27,29 +27,42 @@ export function articleMetadata(article: ArticleInfo): Metadata {
 }
 
 /** Site header for pages without the studio: the brand and a way into the generator. */
+const navLinks = [
+  { href: "/explore", label: "Explore" },
+  { href: "/models", label: "Models" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/blog", label: "Guides" },
+];
+
 export function PlainHeader() {
   return (
     <header className="sticky top-0 z-10 border-b border-black/10 bg-background dark:border-white/15">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
+      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-1 px-2 sm:px-4">
         <SiteLogo className="text-sm font-semibold tracking-tight" />
         <nav aria-label="Site" className="flex items-center gap-1 sm:gap-2">
-          {[
-            { href: "/explore", label: "Explore" },
-            { href: "/models", label: "Models" },
-            { href: "/pricing", label: "Pricing" },
-            { href: "/blog", label: "Guides" },
-          ].map((l) => (
+          <details className="relative">
+            <summary className="cursor-pointer px-2 text-sm font-medium"><span className="hidden lg:inline">AI tools</span><span className="lg:hidden">Menu</span></summary>
+            <div className="absolute -right-24 top-9 max-h-[70vh] w-60 overflow-auto rounded-xl border border-zinc-500/30 bg-background p-2 shadow-lg sm:right-0 lg:left-0">
+              {[...navLinks, ...toolLinks, { href: "/login", label: "Log in" }].map(l => (
+                <Link key={l.href} prefetch={false} href={l.href}
+                  className="block rounded-md px-3 py-2 text-sm hover:bg-indigo-500/10">
+                  {l.label}
+                </Link>
+              ))}
+            </div>
+          </details>
+          {navLinks.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className="hidden h-9 items-center rounded-md px-3 text-sm font-medium text-zinc-600 transition hover:text-foreground sm:flex dark:text-zinc-400"
+              className="hidden h-9 items-center rounded-md px-3 text-sm font-medium text-zinc-600 transition hover:text-foreground lg:flex dark:text-zinc-400"
             >
               {l.label}
             </Link>
           ))}
           <Link
             href="/login"
-            className="flex h-9 items-center rounded-md px-3 text-sm font-medium text-zinc-600 transition hover:text-foreground dark:text-zinc-400"
+            className="hidden min-[390px]:flex h-9 items-center rounded-md px-3 text-sm font-medium text-zinc-600 transition hover:text-foreground dark:text-zinc-400"
           >
             Log in
           </Link>
@@ -88,6 +101,10 @@ export function Article({ article, faqs, children }: { article: ArticleInfo; faq
           publisher: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
         }}
       />
+      <JsonLd data={{ "@context":"https://schema.org", "@type":"BreadcrumbList", itemListElement:[
+        { "@type":"ListItem", position:1, name:"Guides", item:absoluteUrl("/blog") },
+        { "@type":"ListItem", position:2, name:article.h1, item:absoluteUrl(article.path) }
+      ] }} />
       <JsonLd data={faqPageLd(faqs)} />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-10 pb-20">

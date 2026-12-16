@@ -21,6 +21,7 @@ export interface ToolContent {
   /** First paragraph; carries the primary keyword in its first 100 words. */
   intro: string;
   preset: ComposerPreset;
+  examplePrompt?: string;
   howTo: { title: string; steps: { title: string; body: string }[] };
   sections: { title: string; paragraphs?: string[]; bullets?: string[] }[];
   /** A comparison table of every video model, built from the model files. */
@@ -51,6 +52,10 @@ export function ToolPage({ tool }: { tool: ToolContent }) {
   return (
     <>
       <PlainHeader />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "AI Video Generator", item: absoluteUrl("/") },
+        { "@type": "ListItem", position: 2, name: tool.h1, item: absoluteUrl(tool.path) }
+      ] }} />
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-12 pb-16">
         <div className="flex flex-col gap-4">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{tool.h1}</h1>
@@ -60,6 +65,11 @@ export function ToolPage({ tool }: { tool: ToolContent }) {
         </div>
 
         <PromptBox hidden={{ tool: tool.path.slice(1) }} placeholder={tool.preset.placeholder} />
+        {tool.examplePrompt && (
+          <Link prefetch={false} className="font-medium underline" href={{pathname:"/generate", query:{tool:tool.path.slice(1),prompt:tool.examplePrompt}}}>
+            Use the example prompt in the studio
+          </Link>
+        )}
         {tool.path === "/ai-video-editor" && (
           <p className="-mt-4 text-sm text-zinc-600 dark:text-zinc-400">
             Want to cut clips together, add captions or music?{" "}
@@ -118,6 +128,8 @@ export function ToolJsonLd({ tool }: { tool: ToolContent }) {
           name: `${SITE_NAME}: ${tool.h1}`,
           description: plainText(tool.description),
           url: absoluteUrl(tool.path),
+          publisher: { "@id": absoluteUrl("/#organization"), "@type": "Organization", name: SITE_NAME },
+          featureList: tool.howTo.steps.map(step => step.title),
           applicationCategory: "MultimediaApplication",
           operatingSystem: "Web",
           offers: {

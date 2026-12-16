@@ -1,14 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PlainHeader } from "@/app/_seo/article";
+import { articles } from "./articles";
 import { HomeComposer } from "@/app/_seo/home-composer";
 import { JsonLd } from "@/app/_seo/json-ld";
 import { modelPageBySlug } from "@/app/_seo/model-pages";
-import { usd } from "@/app/_seo/models";
+import { modelSpecs } from "@/app/_seo/models";
 import { ModelTable } from "@/app/_seo/model-table";
 import { RichText } from "@/app/_seo/rich-text";
 import { Bullets, Cards, FaqList, Paragraphs, Section, Steps } from "@/app/_seo/sections";
-import { type ShowcaseClip, SHOWCASE } from "@/app/_seo/showcase";
+import { type Clip, clipModel, clipSource, reuse, latest, comparison } from "@/app/_seo/showcase";
 import { PromptBox, RelatedTools, ToolJsonLd } from "@/app/_seo/tool-page";
 import { home } from "@/app/_seo/tools";
 import { SiteFooter } from "@/app/site-footer";
@@ -82,17 +83,34 @@ const WORKFLOW = [
  * The home page: the AI video generator landing page (the studio itself is at
  * /generate). It uses the `home` copy from tools.ts like a tool page, but adds a
  * product hero, model makers, gallery, workflow and pricing around the article.
- * Static, with no auth or data fetching, like every landing page.
+ * The public gallery refreshes independently of user sessions.
  */
-export function HomePage() {
+export async function HomePage() {
+  const clips = await latest();
+  const matched = comparison(clips);
+  const examples = clips.filter(c => !matched.includes(c)).slice(0, 6);
+  const featured = ["seedance-2-5", "wan-3-0", "kling-video-4-0", "gemini-omni-flash-1-2", "ltx-2-5-fast", "heygen-video-1-0"];
+  const models = modelSpecs.filter(m => featured.some(slug => modelPageBySlug(slug)?.id === m.id));
   return (
     <>
       <PlainHeader />
       <main className="flex w-full flex-1 flex-col pb-16">
         <Hero />
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-20 px-4">
+          {examples.length > 0 && <Showcase clips={examples} />}
+          <Section id="compare" title="One prompt, different AI video models">
+            {matched.length ? <>
+              <blockquote className="max-w-3xl leading-7">{matched[0].prompt}</blockquote>
+              <ClipGrid clips={matched} />
+            </> : <>
+              <p>Try this camera test in the generator above. Choose Compare and add Seedance, Kling, Wan and Gemini. Match the duration and resolution where possible.</p>
+              <blockquote className="rounded-xl bg-indigo-500/10 p-5 leading-7">{EXAMPLES[0].prompt}</blockquote>
+              <Link prefetch={false} className="font-medium underline" href={{pathname:"/generate", query:{prompt:EXAMPLES[0].prompt,model:EXAMPLES[0].model}}}>Start with Seedance →</Link>
+            </>}
+            <p>Watch the same moment in each take. Does the subject keep its shape? Does the camera follow the requested path? Replay with sound to check timing.</p>
+            <Link className="underline" href="/blog/seedance-vs-kling">Compare Seedance and Kling settings and costs →</Link>
+          </Section>
           <Makers />
-          {SHOWCASE.length > 0 && <Showcase clips={SHOWCASE} />}
           <Workflow />
           <Illustrations />
 
@@ -113,7 +131,8 @@ export function HomePage() {
               <div className="max-w-3xl">
                 <Paragraphs items={[home.models.intro]} />
               </div>
-              <ModelTable />
+              <ModelTable models={models} />
+              <Link className="font-medium underline" href="/models">Compare all {modelSpecs.length} video models →</Link>
             </Section>
           )}
 
@@ -128,6 +147,13 @@ export function HomePage() {
             </Section>
           </article>
 
+          <Section id="guides" title="Video generation guides">
+            <Cards items={articles.slice(0, 4).map(a => ({
+              title: a.h1,
+              body: `${a.description} [Read the guide](${a.path})`,
+            }))} />
+            <Link className="underline" href="/blog">All guides</Link>
+          </Section>
           <ClosingCta />
           <div className="max-w-3xl">
             <RelatedTools paths={home.related} />
@@ -169,7 +195,7 @@ function Hero() {
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgb(99_102_241/0.18),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgb(99_102_241/0.25),transparent_60%)]"
       />
-      <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 pt-14 pb-12 text-center sm:pt-20">
+      <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 pt-8 pb-10 text-center sm:pt-14">
         <p className="rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300">
           {videoModels.length} video models · {imageModels.length} image models · one prompt box
         </p>
@@ -187,6 +213,7 @@ function Hero() {
               return (
                 <li key={e.label}>
                   <Link
+                    prefetch={false}
                     href={{ pathname: "/generate", query }}
                     title={e.prompt}
                     className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-background px-3 py-1.5 text-zinc-700 transition hover:border-indigo-400 hover:text-indigo-700 dark:border-white/15 dark:text-zinc-300 dark:hover:text-indigo-300"
@@ -237,46 +264,32 @@ function Makers() {
   );
 }
 
-function Showcase({ clips }: { clips: ShowcaseClip[] }) {
-  return (
-    <Section id="showcase" title="Made in the studio">
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {clips.map((c) => {
-          const page = modelPageBySlug(c.model);
-          return (
-            <li key={c.video} className="flex flex-col overflow-hidden rounded-xl border border-black/10 dark:border-white/15">
-              <video
-                src={c.video}
-                poster={c.poster}
-                controls
-                muted
-                loop
-                playsInline
-                preload="none"
-                className={`w-full bg-black object-cover ${c.aspect === "9:16" ? "aspect-[9/16]" : c.aspect === "1:1" ? "aspect-square" : "aspect-video"}`}
-              />
-              <div className="flex flex-col gap-1.5 p-4 text-sm">
-                <p className="font-medium">
-                  {page ? (
-                    <Link href={`/models/${page.slug}`} className="hover:underline">
-                      {page.name}
-                    </Link>
-                  ) : (
-                    c.model
-                  )}
-                  <span className="font-normal text-zinc-500">
-                    {" "}
-                    · {c.seconds}s · {c.resolution} · {usd(c.cost)}
-                  </span>
-                </p>
-                <p className="line-clamp-3 leading-6 text-zinc-600 dark:text-zinc-400">{c.prompt}</p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </Section>
-  );
+function Showcase({ clips }: { clips: Clip[] }) {
+  return <Section id="showcase" title="AI video generator examples">
+    <ClipGrid clips={clips} />
+    <Link href="/explore" className="font-medium underline">Explore more videos and prompts →</Link>
+  </Section>;
+}
+
+function ClipGrid({ clips }: { clips: Clip[] }) {
+  return <div className={`grid gap-4 sm:grid-cols-2 ${clips.length > 4 ? "lg:grid-cols-3" : ""}`}>
+    {clips.map(c => {
+      const model = clipModel(c);
+      return <figure key={c.id} className="overflow-hidden rounded-xl border border-black/10 dark:border-white/15">
+        {/* React's current video typings omit the native loading attribute. */}
+        <video controls playsInline {...{ loading: "lazy" }} preload={c.thumbnailUrl ? "none" : "metadata"} poster={c.thumbnailUrl || undefined}
+          aria-label={c.title} src={clipSource(c)} className="aspect-video w-full bg-black object-contain" />
+        <figcaption className="flex flex-col gap-2 p-4 text-sm">
+          <Link href={`/explore/${c.id}`} prefetch={false} className="font-semibold hover:underline">{c.title}</Link>
+          {model && <Link href={`/models/${model.slug}`} className="underline">{model.name}</Link>}
+          {c.prompt && <>
+            <p className="line-clamp-3 leading-6">{c.prompt}</p>
+            <Link prefetch={false} className="font-medium text-indigo-700 dark:text-indigo-300" href={reuse(c)}>Try this prompt →</Link>
+          </>}
+        </figcaption>
+      </figure>;
+    })}
+  </div>;
 }
 
 function Workflow() {
