@@ -42,6 +42,8 @@ export interface ModelPricing {
   perInputImage?: { price: number; free: number; kinds: string[] };
   /** Extra per second of input video: one rate, or by tier when it follows the output's tier (HappyWan). */
   inputVideoPerSecond?: number | Record<string, number>;
+  /** Most input seconds billed at inputVideoPerSecond (Muse Video 2 bills at most 30). */
+  inputVideoMaxSeconds?: number;
   promo?: { factor: number; until: string; label: string };
   approximate?: boolean;
   note?: string;
@@ -205,14 +207,19 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
       breakdown.push(`${billed} input image${billed > 1 ? "s" : ""} × ${money(pricing.perInputImage.price)}`);
     }
   }
+  const factor = promoActive(pricing.promo, now) ? pricing.promo!.factor : 1;
   const inputVideo = pricing.inputVideoPerSecond;
   if (inputVideo && (count("referenceVideos") > 0 || hasVideoInput)) {
-    const inputRates = typeof inputVideo === "number" ? [inputVideo] : tier && tier in inputVideo ? [inputVideo[tier]] : Object.values(inputVideo);
-    notes.push(`Plus ${formatCost([Math.min(...inputRates), Math.max(...inputRates)])} per second of input video.`);
+    const inputRates = (
+      typeof inputVideo === "number" ? [inputVideo] : tier && tier in inputVideo ? [inputVideo[tier]] : Object.values(inputVideo)
+    ).map((r) => r * factor);
+    const most = pricing.inputVideoMaxSeconds;
+    notes.push(
+      `Plus ${formatCost([Math.min(...inputRates), Math.max(...inputRates)])} per second of input video${most ? ` (at most ${most}s)` : ""}.`,
+    );
   }
 
   const results = v.numberResults || 1;
-  const factor = promoActive(pricing.promo, now) ? pricing.promo!.factor : 1;
   const scale = ([lo, hi]: [number, number], f: number): [number, number] => [lo * f, hi * f];
   const collapse = (r: [number, number]) => (r[0] === r[1] ? r[0] : r);
 

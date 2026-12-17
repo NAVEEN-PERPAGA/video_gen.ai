@@ -6,7 +6,7 @@ import { SiteFooter } from "@/app/site-footer";
 import { OG_IMAGE } from "@/lib/site";
 
 /** When the legal pages last changed. Bump it with every edit to their text. */
-export const LEGAL_UPDATED = "2026-12-15";
+export const LEGAL_UPDATED = "2026-12-17";
 
 export function companyMetadata(path: string, title: string, description: string): Metadata {
   return {

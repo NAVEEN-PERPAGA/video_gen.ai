@@ -68,6 +68,7 @@ const KLING_FLASH = "klingai:kling-video@4.0-flash";
 const KLING_45 = "klingai:kling-video@4.5-preview";
 const PIXVERSE = "pixverse:pixverse@7";
 const MAGI = "sand-ai:magi@2";
+const MUSE = "meta:muse-video@2";
 
 /** "$0.10" for a model's rate at a tier, per second. */
 const rate = (id: string, tier: string) => usd(perSecond(id, tier));
@@ -1666,6 +1667,69 @@ export const modelPages: ModelPage[] = [
       { slug: "kling-video-4-0", why: "References, up to 10 keyframes, video editing and a 720p tier." },
     ],
     tools: ["/text-to-video", "/image-to-video", "/ai-music-video-generator"],
+  },
+  {
+    id: MUSE,
+    slug: "muse-video-2",
+    updated: "2026-12-17",
+    name: "Muse Video 2",
+    maker: "Meta",
+    title: "Muse Video 2 AI Video Generator – Edit, Extend, 30s Clips",
+    description: `Use Meta's Muse Video 2 online: 4 to 30 second 720p clips with sound from text, a photo or references, plus video editing and extending, at ${rate(MUSE, "720p")}/s.`,
+    h1: "Muse Video 2: Meta's AI Video Model With Sound, Edit and Extend",
+    summary: "720p clips of 4 to 30 seconds, always with sound, from text, a first frame or references, and edits or continuations of your own videos.",
+    intro:
+      "Muse Video 2 is Meta's video model. Every clip is 720p, comes with its own soundtrack and runs anywhere from 4 to 30 seconds, in six shapes from wide 21:9 to vertical 9:16. It can start from a prompt, animate a photo as the first frame, or build a scene from up to 20 reference images and 5 voice or music clips that you name in the prompt as @Image1 or @Audio1. It also works on footage you already have: restyle or change up to 5 videos, or pick a clip up from its last frame and keep the story going.",
+    audio: true,
+    strengths: [
+      "Clips of 4 to 30 seconds, chosen to the second.",
+      "Sound on every clip: describe the dialogue (in quotes, with the speaker), effects and music in the prompt.",
+      "Up to 20 reference images of characters, products and places, plus up to 5 voice or music clips to match.",
+      "Video editing: restyle a clip, change the weather or time of day, or add, remove and replace things in up to 5 videos at once.",
+      "Extending: continue a clip from its last frame, or write \"Hard cut to\" and a new place for a fresh scene.",
+      `One rate of ${rate(MUSE, "720p")} a second for every mode and shape.`,
+    ],
+    bestFor: [
+      { title: "Scenes with talking characters", body: "Show the cast in reference images, write their lines in quotes, and add a voice clip for each. See the [AI video generator with sound](/ai-video-generator-with-sound)." },
+      { title: "Bringing a photo to life", body: "Use a photo as the first frame and describe the motion, camera and sound. See [AI image to video](/image-to-video)." },
+      { title: "Reworking footage you have", body: "Turn a daytime clip into a snowy night, swap an outfit or add effects. See the [AI video editor](/ai-video-editor)." },
+      { title: "Longer stories, shot by shot", body: "Keep a clip going from its last frame, a few seconds at a time. See the [AI video extender](/ai-video-extender)." },
+    ],
+    limits: [
+      "720p only. For 1080p, try [Magi-2](/models/magi-2) or [Seedance 2.5](/models/seedance-2-5).",
+      "A prompt is always required, sound can't be switched off, and there's no seed or last-frame option.",
+      "A first frame can't be combined with references or a video. Videos to edit must be at least 4 seconds each and 30 seconds in total.",
+      `Edits and extensions also bill the input video at ${rate(MUSE, "720p")} a second, up to 30 seconds of it. An extension returns only the new footage.`,
+      "One video per generation. Voice and music clips are added by link rather than uploaded, and only their first 30 seconds are used.",
+    ],
+    prompt: {
+      text: "Handheld shot in a busy bakery at dawn. @Image1 slides a tray of croissants out of the oven and turns to the camera, smiling: \"First batch of the day!\" Flour drifts through the warm light; the oven door clanks shut and a radio plays softly in the background.",
+      note: "Attach a photo of your baker as the first reference image so @Image1 points to it. Without references, describe the person instead. When extending, write only what happens next; when editing, say what to change, such as \"make it a snowy winter night, keeping the camera move\".",
+    },
+    faqs: [
+      {
+        q: "What can Muse Video 2 start from?",
+        a: "A prompt alone, a photo as the first frame, up to 20 reference images and 5 voice or music clips, up to 5 videos to edit, or one clip to continue. The studio picks the right mode from what you attach and whether you choose Edit or Extend.",
+      },
+      {
+        q: "How much does Muse Video 2 cost?",
+        a: `${rate(MUSE, "720p")} a second of new video, so a 5-second clip is about ${clip(MUSE, "720p", 5)} and a full 30 seconds about ${clip(MUSE, "720p", 30)}. Editing and extending also bill the input video at the same rate, up to 30 seconds of it. Failed generations aren't charged.`,
+      },
+      {
+        q: "Does Muse Video 2 generate sound?",
+        a: "Always. Dialogue, effects and music are generated with the picture, so write them into the prompt, with spoken lines in quotes. Add a voice or music clip as a reference to match a particular voice or track.",
+      },
+      {
+        q: "Can Muse Video 2 extend a video?",
+        a: "Yes. Choose Extend on an attached clip, or use Extend in the gallery, and describe what happens next. It continues from the clip's last frame and returns 4 to 30 seconds of new footage.",
+      },
+    ],
+    alternatives: [
+      { slug: "seedance-2-5", why: "Edit and extend too, with 1080p and up to 30 reference images." },
+      { slug: "magi-2", why: "1080p clips up to 30 seconds, with first and last frames and optional sound." },
+      { slug: "gemini-omni-flash-1-2", why: "Cheap 360p drafts, with edit and extend modes." },
+    ],
+    tools: ["/text-to-video", "/image-to-video", "/ai-video-editor", "/ai-video-extender", "/ai-video-generator-with-sound"],
   },
 ];
 

@@ -11,10 +11,11 @@
  * lib/runware/request.ts builds and validates), so each fal model is written
  * as ONE model file in that shape: `positivePrompt`, `inputs.frameImages`,
  * `inputs.referenceImages`, `settings.audio`, ... The `fal` block lists the
- * endpoints, and node_scalable (src/modules/generations/generations.fal.ts)
+ * endpoints, and node_scalable (src/modules/generations/generations.falRequest.ts)
  * picks one from the inputs a task carries and translates the task for it:
- * `text`, `image` (frame images), `reference` (reference media) or `video`
- * (an input video: the upscalers).
+ * `text`, `image` (frame images), `reference` (reference media), `video`
+ * (an input video: the upscalers), or `edit` / `extend` (an input video's
+ * `settings.operation`, or reference videos for `edit`: Muse Video 2).
  *
  * Limits, defaults and descriptions are read from the OpenAPI files; prices,
  * rules and copy are set here. Copy the output to node_scalable's
@@ -40,15 +41,16 @@ function falInput(folder, endpoint) {
 const nonNull = (field) => field.anyOf?.find((b) => b.type !== "null") ?? field;
 
 /**
- * Every aspect ratio offered as a 1080p size. fal takes `aspect_ratio`, not
- * pixels: these sizes are the composer's way of picking one (node_scalable
- * maps width/height back to the ratio), so each is exact to its ratio.
+ * Every aspect ratio offered as a size at `p` (1080 for 1080p). fal takes
+ * `aspect_ratio`, not pixels: these sizes are the composer's way of picking
+ * one (node_scalable maps width/height back to the ratio), so each is exact
+ * to its ratio.
  */
-function sizesFor(ratios) {
+function sizesFor(ratios, p = 1080) {
   return ratios.map((ratio) => {
     const [a, b] = ratio.split(":").map(Number);
-    const [width, height] = a >= b ? [Math.round((1080 * a) / b), 1080] : [1080, Math.round((1080 * b) / a)];
-    return { label: `1080p (${ratio})`, width, height };
+    const [width, height] = a >= b ? [Math.round((p * a) / b), p] : [p, Math.round((p * b) / a)];
+    return { label: `${p}p (${ratio})`, width, height };
   });
 }
 
@@ -225,6 +227,161 @@ function magi2() {
   };
 }
 
+/**
+ * Muse Video 2 by Meta: five endpoints. Text, image (a first frame only) and
+ * reference (images and voice/music clips) make a new clip; `edit`
+ * (video-to-video: reference videos, or the input video with
+ * `settings.operation` "edit") changes clips; `extend` (continue-video: the
+ * input video with `settings.operation` "extend") carries one on. It always
+ * makes sound, at 720p.
+ */
+function museVideo2() {
+  const folder = "muse-video-2";
+  const text = falInput(folder, "text-to-video");
+  const image = falInput(folder, "image-to-video");
+  const reference = falInput(folder, "reference-to-video");
+  const edit = falInput(folder, "video-to-video");
+  const extend = falInput(folder, "continue-video");
+  const all = [text, image, reference, edit, extend];
+
+  const duration = text.props.duration;
+  const ratios = text.props.aspect_ratio.enum;
+  const height = Number.parseInt(text.props.resolution.default, 10);
+  const sizes = sizesFor(ratios, height);
+  const defaultSize = sizes.find((s) => s.label.includes(`(${text.props.aspect_ratio.default})`));
+  // The image endpoint takes a slightly shorter prompt: the shortest applies to all.
+  const promptMax = Math.min(...all.map((e) => e.props.prompt.maxLength));
+  const refs = edit.props;
+  const id = "meta-muse-video-2";
+  // fal lists $0.08 per second with "50% off until Jan 1": the base rate is twice that.
+  const rate = 0.16;
+
+  return {
+    name: "Muse Video 2",
+    organisation: "Meta",
+    provider: "fal",
+    value: "meta:muse-video@2",
+    href: `/models/video/meta/${id}`,
+    paid: true,
+    type: "video",
+    capabilities: ["text-to-video", "image-to-video", "video-to-video", "audio-to-video", "edit", "extend", "audio"],
+    description:
+      "Muse Video 2 is Meta's video generation model. It makes 720p clips of 4 to 30 seconds, always with sound, " +
+      "in six aspect ratios: from a text prompt, from a first frame, guided by up to 20 reference images and " +
+      "5 voice or music clips, by editing up to 5 videos, or by continuing a clip from its last frame.",
+    schema: text.playground,
+    fal: {
+      endpoints: { text: text.id, image: image.id, reference: reference.id, edit: edit.id, extend: extend.id },
+    },
+    resolutions: sizes,
+    pricing: {
+      // Per requested second, the same at every aspect ratio.
+      perSecond: { "*": rate },
+      // Editing and continuing also bill the input video, up to its last 30 seconds (checked on each endpoint's page).
+      inputVideoPerSecond: rate,
+      inputVideoMaxSeconds: 30,
+      promo: { factor: 0.5, until: "2026-12-31", label: "50% off until 31 Dec" },
+      source: text.playground,
+      checked: "2026-12-17",
+    },
+    // Width and height stand for the aspect ratio; without them fal follows the input (or 16:9).
+    required: ["taskType", "taskUUID", "model", "positivePrompt", "duration"],
+    rules: [
+      "Width × height must be one of the supported sizes.",
+      "A first frame can't be combined with an input video or reference media.",
+      "An input video can't be combined with reference videos.",
+      "Edit and extend need an input video.",
+    ],
+    conditions: [
+      presetCondition(sizes),
+      { not: { allOf: [hasInputs(["frameImages"]), hasInputs(["video", ...REFERENCES])] } },
+      { not: { allOf: [hasInputs(["video"]), hasInputs(["referenceVideos"])] } },
+      {
+        if: { properties: { settings: { required: ["operation"] } }, required: ["settings"] },
+        then: hasInputs(["video"]),
+      },
+    ],
+    input: {
+      model: { type: "string", const: "meta:muse-video@2", description: "Model identifier." },
+      taskType: { type: "string", const: "videoInference", description: "Identifier for the type of task being performed." },
+      taskUUID: { type: "string", format: "uuid", description: "UUID v4 identifier for tracking the task." },
+      positivePrompt: {
+        type: "string",
+        minLength: text.props.prompt.minLength,
+        maxLength: promptMax,
+        description:
+          "What happens in the clip: scene, action, camera and dialogue (in quotes, with the speaker). " +
+          "Name attached media as @Image1, @Video1, @Audio1, ... in the order they're attached. " +
+          "With an input video, say what to change (edit) or only what happens next (extend; \"Hard cut to\" starts a new scene).",
+      },
+      width: { type: "integer", default: defaultSize.width, description: "Width of the output; picks the aspect ratio." },
+      height: { type: "integer", default: defaultSize.height, description: "Height of the output; picks the aspect ratio." },
+      duration: {
+        type: "integer",
+        default: duration.default,
+        minimum: duration.minimum,
+        maximum: duration.maximum,
+        description: `${duration.description} Billed per requested second; an extension's output holds only the new seconds.`,
+      },
+      settings: {
+        type: "object",
+        description: "Generation settings.",
+        properties: {
+          operation: {
+            type: "string",
+            oneOf: [
+              { const: "edit", description: "Change the input video." },
+              { const: "extend", description: "Continue the input video from its last frame." },
+            ],
+            description: "What to do with the input video. Unset edits it.",
+          },
+        },
+      },
+      inputs: {
+        type: "object",
+        description: "Input assets for the task.",
+        properties: {
+          frameImages: {
+            type: "array",
+            minItems: 1,
+            maxItems: 1,
+            description: image.props.image_url.description,
+            items: { type: "string", description: "Image input (URL)." },
+          },
+          video: {
+            type: "string",
+            description:
+              "The clip to edit or continue, at least 4 seconds long. An edit takes up to 30 seconds of video; " +
+              "an extension uses the clip's last 30 seconds. Both bill the input seconds too.",
+          },
+          referenceImages: {
+            type: "array",
+            minItems: 1,
+            maxItems: refs.reference_image_urls.maxItems,
+            description: refs.reference_image_urls.description.replace(/,? named .*$/, "."),
+            items: { type: "string", description: "Image input (URL)." },
+          },
+          referenceVideos: {
+            type: "array",
+            minItems: 1,
+            maxItems: refs.video_urls.maxItems,
+            description:
+              "Up to 5 videos to edit or draw from, at least 4 seconds each and 30 seconds in all. " +
+              "Their seconds are billed as well.",
+            items: { type: "string", description: "Video input (URL)." },
+          },
+          referenceAudios: {
+            type: "array",
+            minItems: 1,
+            maxItems: refs.reference_audio_urls.maxItems,
+            description: "Up to 5 voice or music clips; only the first 30 seconds of each are used.",
+            items: { type: "string", description: "Audio input (URL)." },
+          },
+        },
+      },
+    },
+  };
+}
 
 /** Scales a per-second rate table, rounded to fal's precision. */
 const times = (table, factor) =>
@@ -370,6 +527,7 @@ function bytedanceUpscaler() {
 
 const OUTPUTS = [
   [OUT, "sand-ai-magi-2", magi2()],
+  [OUT, "meta-muse-video-2", museVideo2()],
   [UPSCALE_OUT, "bytedance-upscaler", bytedanceUpscaler()],
 ];
 for (const [dir, file, model] of OUTPUTS) {

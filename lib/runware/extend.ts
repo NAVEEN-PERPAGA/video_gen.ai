@@ -11,6 +11,9 @@ import { type AssetItem, autoAdjust, type ComposerValues, initialValues } from "
  *  - Gemini Omni Flash 1.2 with a `duration` (3–10 s of new footage; it
  *    takes source clips of 1–27 s); without one, the same request edits the
  *    clip instead.
+ *  - Muse Video 2 (fal) with `settings.operation`, which picks its
+ *    video-to-video or continue-video endpoint. Both take a duration, so an
+ *    edit keeps the one chosen instead of going to "auto".
  * The composer always says which one it wants, so an attached clip is
  * either edited or extended, never left to the model to guess.
  */
@@ -23,12 +26,19 @@ export const OPERATION_EXTEND_IDS = [
   "alibaba:happywan@0",
   "alibaba:happywan@prime",
 ];
+/** Models with an edit/extend `settings.operation` whose edits still take a duration. */
+export const TIMED_OPERATION_IDS = ["meta:muse-video@2"];
 export const GEMINI_EXTEND_IDS = ["google:gemini@omni-flash-1.2"];
-export const EXTEND_MODEL_IDS = [...OPERATION_EXTEND_IDS, ...GEMINI_EXTEND_IDS];
+export const EXTEND_MODEL_IDS = [...OPERATION_EXTEND_IDS, ...TIMED_OPERATION_IDS, ...GEMINI_EXTEND_IDS];
 
-/** Whether `modelId` is a model with an edit/extend `settings.operation`. */
+/** Whether `modelId` is a model whose edits keep the clip's length ("auto" duration). */
 function isOperationExtend(modelId: string) {
   return OPERATION_EXTEND_IDS.includes(modelId);
+}
+
+/** Whether `modelId` is a model with an edit/extend `settings.operation`. */
+function hasOperation(modelId: string) {
+  return isOperationExtend(modelId) || TIMED_OPERATION_IDS.includes(modelId);
 }
 
 /** Whether `modelId` is a Gemini model that extends when given a duration. */
@@ -49,7 +59,7 @@ function hasVideo(v: ComposerValues) {
 /** Whether these values extend the input video (rather than edit it). */
 export function isExtending(model: RunwareModel, v: ComposerValues) {
   if (!hasVideo(v)) return false;
-  if (isOperationExtend(model.value)) return v.settings.operation === "extend";
+  if (hasOperation(model.value)) return v.settings.operation === "extend";
   if (isGeminiExtend(model.value)) return v.duration !== undefined;
   return false;
 }
@@ -61,15 +71,21 @@ function extendValues(model: RunwareModel, v: ComposerValues): ComposerValues {
   return {
     ...v,
     // A preset that follows the clip's aspect; exact sizes are rejected with an input video.
-    size: v.size.startsWith("res:") ? v.size : "res:720p",
+    // Muse Video 2 has no resolution choice: "Auto" follows the clip there.
+    size: TIMED_OPERATION_IDS.includes(model.value) ? "auto" : v.size.startsWith("res:") ? v.size : "res:720p",
     duration: typeof v.duration === "number" ? v.duration : EXTEND_SECONDS,
-    settings: isOperationExtend(model.value) ? { ...v.settings, operation: "extend" } : v.settings,
+    settings: hasOperation(model.value) ? { ...v.settings, operation: "extend" } : v.settings,
   };
 }
 
 function editValues(model: RunwareModel, v: ComposerValues): ComposerValues {
   // Seedance and HappyWan edits keep the clip's length; Gemini edits when no duration is sent.
   if (isOperationExtend(model.value)) return { ...v, duration: "auto", settings: { ...v.settings, operation: "edit" } };
+  // Muse Video 2 edits make a clip of the length asked for.
+  if (hasOperation(model.value)) {
+    const duration = typeof v.duration === "number" ? v.duration : initialValues(model).duration;
+    return { ...v, duration, settings: { ...v.settings, operation: "edit" } };
+  }
   if (isGeminiExtend(model.value)) return { ...v, duration: undefined };
   return v;
 }
@@ -99,7 +115,7 @@ export function fitOperation(model: RunwareModel, prev: ComposerValues, next: Co
   if (!canExtend(model) || hasVideo(prev) === hasVideo(next)) return next;
   if (hasVideo(next)) return next.settings.operation === "extend" ? extendValues(model, next) : editValues(model, next);
   const initial = initialValues(model);
-  if (isOperationExtend(model.value)) {
+  if (hasOperation(model.value)) {
     return {
       ...next,
       settings: { ...next.settings, operation: undefined },
