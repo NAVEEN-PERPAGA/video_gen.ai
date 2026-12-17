@@ -17,7 +17,7 @@ import imageToVideoArt from "@/assets/images/image-to-video-2-3.png";
 import videoToVideoArt from "@/assets/images/video-to-video-2-3.png";
 import { LIMITS } from "@/lib/editor/timeline";
 import { formatUsd, TIERS } from "@/lib/plans";
-import { imageModels, organisationLogos, videoModels } from "@/lib/runware/models";
+import { distinctVideoModels, imageModels, organisationLogos } from "@/lib/runware/models";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
 
 const LOWEST_PLAN = Math.min(...TIERS.map((t) => t.price.month));
@@ -54,14 +54,14 @@ const PROMISES = [
 ];
 
 /** Every organisation with a model in the studio and a logo to show, video makers first. */
-const MAKERS = [...new Set([...videoModels, ...imageModels].map((m) => m.organisation))].filter(
+const MAKERS = [...new Set([...distinctVideoModels, ...imageModels].map((m) => m.organisation))].filter(
   (org) => organisationLogos[org],
 );
 
 const WORKFLOW = [
   {
     title: "Generate",
-    body: `${videoModels.length} video models and ${imageModels.length} image models behind one prompt box. Start from text, a photo, a clip or a song, and send the same prompt to up to four models at once.`,
+    body: `${distinctVideoModels.length} video models and ${imageModels.length} image models behind one prompt box. Start from text, a photo, a clip or a song, and send the same prompt to up to four models at once.`,
     href: "/generate",
     cta: "Open the studio",
   },
@@ -197,7 +197,7 @@ function Hero() {
       />
       <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 pt-8 pb-10 text-center sm:pt-14">
         <p className="rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300">
-          {videoModels.length} video models · {imageModels.length} image models · one prompt box
+          {distinctVideoModels.length} video models · {imageModels.length} image models · one prompt box
         </p>
         <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{home.h1}</h1>
         <p className="text-lg leading-8 text-pretty text-zinc-700 dark:text-zinc-300">

@@ -103,6 +103,7 @@ import {
   isExtending,
   SEEDANCE_EXTEND,
   type VideoOperation,
+  videoOperations,
   withOperation,
 } from "@/lib/runware/extend";
 import { type CostEstimate, estimateCost, formatCost } from "@/lib/runware/pricing";
@@ -1062,6 +1063,7 @@ export function VideoComposer({
                   canExtend(model)
                     ? {
                         value: isExtending(model, values) ? "extend" : "edit",
+                        options: videoOperations(model),
                         onChange: (op) => setValues((v) => withOperation(model, v, op)),
                         onExtendReference: extendAttached,
                       }
@@ -2054,6 +2056,8 @@ function AssetTray({
   /** On models that can extend: whether the input video is edited or extended. */
   operation?: {
     value: VideoOperation;
+    /** The operations the model offers: just "extend" on an extend-only model. */
+    options: VideoOperation[];
     onChange: (operation: VideoOperation) => void;
     /** Moves a reference video to the input video, to extend it. */
     onExtendReference: (item: AssetItem) => void;
@@ -2139,7 +2143,7 @@ function AssetTray({
               </button>
             </div>
             {kind.key === "video" && operation ? (
-              <OperationSwitch value={operation.value} onChange={operation.onChange} />
+              <OperationSwitch value={operation.value} options={operation.options} onChange={operation.onChange} />
             ) : kind.framePositions.length > 0 ? (
               <Dropdown
                 label="Frame position"
@@ -2224,11 +2228,19 @@ const OPERATIONS: { value: VideoOperation; label: string; title: string }[] = [
   { value: "extend", label: "Extend", title: "Continue this video past its last frame" },
 ];
 
-/** Edit / Extend under the input video, on models that can do both. */
-function OperationSwitch({ value, onChange }: { value: VideoOperation; onChange: (operation: VideoOperation) => void }) {
+/** Edit / Extend under the input video; an extend-only model shows Extend alone, so it's clear what happens. */
+function OperationSwitch({
+  value,
+  options,
+  onChange,
+}: {
+  value: VideoOperation;
+  options: VideoOperation[];
+  onChange: (operation: VideoOperation) => void;
+}) {
   return (
     <div role="radiogroup" aria-label="Input video" className="flex rounded-md bg-white/[0.05] p-0.5">
-      {OPERATIONS.map((o) => {
+      {OPERATIONS.filter((o) => options.includes(o.value)).map((o) => {
         const selected = o.value === value;
         return (
           <button

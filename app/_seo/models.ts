@@ -1,4 +1,4 @@
-import { type RunwareModel, videoModels } from "@/lib/runware/models";
+import { distinctVideoModels, type RunwareModel, videoModels } from "@/lib/runware/models";
 
 /**
  * Model facts for the landing copy, read from data/video/models so the
@@ -64,7 +64,7 @@ function fromPerSecond(model: RunwareModel): number | null {
   return rates.length > 0 ? Math.min(...rates) : null;
 }
 
-export const modelSpecs: ModelSpec[] = videoModels.map((m) => ({
+export const modelSpecs: ModelSpec[] = distinctVideoModels.map((m) => ({
   id: m.value,
   name: m.name,
   maker: m.organisation,

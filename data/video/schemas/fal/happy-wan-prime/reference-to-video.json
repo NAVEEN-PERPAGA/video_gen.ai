@@ -1,0 +1,558 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Queue OpenAPI for alibaba/happy-wan/us/prime/reference-to-video",
+        "version": "1.0.0",
+        "description": "The OpenAPI schema for the alibaba/happy-wan/us/prime/reference-to-video queue.",
+        "x-fal-metadata": {
+            "endpointId": "alibaba/happy-wan/us/prime/reference-to-video",
+            "category": "image-to-video",
+            "thumbnailUrl": "https://v3b.fal.media/files/b/0ab5615a/KcAn3h9aBojPyVwa7Nr40.jpg",
+            "playgroundUrl": "https://fal.ai/models/alibaba/happy-wan/us/prime/reference-to-video",
+            "documentationUrl": "https://fal.ai/models/alibaba/happy-wan/us/prime/reference-to-video/api",
+            "about": "Generate a video from reference media with Prime in the US."
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "apiKeyAuth": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "Authorization",
+                "description": "Fal Key"
+            }
+        },
+        "schemas": {
+            "QueueStatus": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "IN_QUEUE",
+                            "IN_PROGRESS",
+                            "COMPLETED"
+                        ]
+                    },
+                    "request_id": {
+                        "type": "string",
+                        "description": "The request id."
+                    },
+                    "response_url": {
+                        "type": "string",
+                        "description": "The response url."
+                    },
+                    "status_url": {
+                        "type": "string",
+                        "description": "The status url."
+                    },
+                    "cancel_url": {
+                        "type": "string",
+                        "description": "The cancel url."
+                    },
+                    "logs": {
+                        "type": "object",
+                        "description": "The logs.",
+                        "additionalProperties": true
+                    },
+                    "metrics": {
+                        "type": "object",
+                        "description": "The metrics.",
+                        "additionalProperties": true
+                    },
+                    "queue_position": {
+                        "type": "integer",
+                        "description": "The queue position."
+                    }
+                },
+                "required": [
+                    "status",
+                    "request_id"
+                ]
+            },
+            "HappyWanUsPrimeReferenceToVideoInput": {
+                "title": "HappyWanReferenceToVideoInput",
+                "x-fal-order-properties": [
+                    "prompt",
+                    "reference_image_urls",
+                    "reference_video_urls",
+                    "reference_audio_urls",
+                    "resolution",
+                    "aspect_ratio",
+                    "duration",
+                    "audio",
+                    "enable_safety_checker"
+                ],
+                "properties": {
+                    "enable_safety_checker": {
+                        "default": true,
+                        "description": "Enable fal content moderation for input and output. Disabling it requires account authorization; unauthorized requests are always checked. The upstream safety check cannot be disabled.",
+                        "type": "boolean",
+                        "title": "Enable Safety Checker"
+                    },
+                    "duration": {
+                        "default": 5,
+                        "description": "Output duration in seconds. Null lets the model choose a length from the prompt and any reference media.",
+                        "title": "Duration",
+                        "anyOf": [
+                            {
+                                "maximum": 45,
+                                "type": "integer",
+                                "minimum": 2
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "prompt": {
+                        "examples": [
+                            "Image 1 walks through the scene in Video 1 and waves at the camera."
+                        ],
+                        "maxLength": 25000,
+                        "pattern": "\\S",
+                        "title": "Prompt",
+                        "minLength": 1,
+                        "description": "How to use the reference media. Address items in list order, for example 'the subject in Image 1 walks past Video 1'.",
+                        "type": "string"
+                    },
+                    "reference_image_urls": {
+                        "title": "Reference Image URLs",
+                        "maxItems": 50,
+                        "description": "Up to 50 reference image URLs. Image 1 is the first URL.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "reference_video_urls": {
+                        "title": "Reference Video URLs",
+                        "maxItems": 10,
+                        "description": "Up to 10 reference video URLs totaling at most 45 seconds. Each clip must be 2-45 seconds, 24-60 fps, and at most 100 MB. Input video duration is billed in addition to the output.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "reference_audio_urls": {
+                        "title": "Reference Audio URLs",
+                        "maxItems": 10,
+                        "description": "Up to 10 reference audio URLs (wav or mp3), each 2-45 seconds and at most 15 MB, totaling at most 45 seconds. Audio 1 is the first URL.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "audio": {
+                        "default": true,
+                        "description": "Include an audio track on the output video.",
+                        "type": "boolean",
+                        "title": "Audio"
+                    },
+                    "aspect_ratio": {
+                        "title": "Aspect Ratio",
+                        "default": "adaptive",
+                        "description": "Output aspect ratio. Adaptive follows the input media when there is any.",
+                        "type": "string",
+                        "enum": [
+                            "adaptive",
+                            "21:9",
+                            "16:9",
+                            "4:3",
+                            "1:1",
+                            "3:4",
+                            "9:16"
+                        ]
+                    },
+                    "resolution": {
+                        "title": "Resolution",
+                        "default": "1080p",
+                        "description": "Output video resolution tier.",
+                        "type": "string",
+                        "enum": [
+                            "480p",
+                            "720p",
+                            "1080p"
+                        ]
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "prompt"
+                ]
+            },
+            "HappyWanUsPrimeReferenceToVideoOutput": {
+                "title": "HappyWanOutput",
+                "x-fal-order-properties": [
+                    "video",
+                    "duration"
+                ],
+                "properties": {
+                    "video": {
+                        "$ref": "#/components/schemas/VideoFile",
+                        "description": "The generated video file.",
+                        "title": "Video"
+                    },
+                    "duration": {
+                        "description": "Generated video duration in seconds.",
+                        "type": "number",
+                        "title": "Duration"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "video",
+                    "duration"
+                ]
+            },
+            "VideoFile": {
+                "title": "VideoFile",
+                "x-fal-order-properties": [
+                    "url",
+                    "content_type",
+                    "file_name",
+                    "file_size",
+                    "width",
+                    "height",
+                    "fps",
+                    "duration",
+                    "num_frames"
+                ],
+                "properties": {
+                    "url": {
+                        "description": "The URL where the file can be downloaded from.",
+                        "type": "string",
+                        "title": "Url"
+                    },
+                    "fps": {
+                        "description": "The FPS of the video",
+                        "title": "Fps",
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "file_size": {
+                        "examples": [
+                            4404019
+                        ],
+                        "description": "The size of the file in bytes.",
+                        "title": "File Size",
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "num_frames": {
+                        "description": "The number of frames in the video",
+                        "title": "Num Frames",
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "height": {
+                        "description": "The height of the video",
+                        "title": "Height",
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "file_name": {
+                        "examples": [
+                            "z9RV14K95DvU.png"
+                        ],
+                        "description": "The name of the file. It will be auto-generated if not provided.",
+                        "title": "File Name",
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "content_type": {
+                        "examples": [
+                            "image/png"
+                        ],
+                        "description": "The mime type of the file.",
+                        "title": "Content Type",
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "width": {
+                        "description": "The width of the video",
+                        "title": "Width",
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "duration": {
+                        "description": "The duration of the video",
+                        "title": "Duration",
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "url"
+                ]
+            }
+        }
+    },
+    "paths": {
+        "/alibaba/happy-wan/us/prime/reference-to-video/requests/{request_id}/status": {
+            "get": {
+                "parameters": [
+                    {
+                        "name": "request_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Request ID"
+                        }
+                    },
+                    {
+                        "name": "logs",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "number",
+                            "description": "Whether to include logs (`1`) in the response or not (`0`)."
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request status.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QueueStatus"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/alibaba/happy-wan/us/prime/reference-to-video/requests/{request_id}/cancel": {
+            "put": {
+                "parameters": [
+                    {
+                        "name": "request_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Request ID"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request was in the queue. fal removed it from the queue.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "OK"
+                                            ],
+                                            "description": "The result of the cancel request."
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": "OK"
+                                }
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "The request is in progress. fal sent a cancellation signal to the runner.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "CANCELLATION_REQUESTED"
+                                            ],
+                                            "description": "The result of the cancel request."
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": "CANCELLATION_REQUESTED"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The request is already complete.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ALREADY_COMPLETED"
+                                            ],
+                                            "description": "The result of the cancel request."
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": "ALREADY_COMPLETED"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The request was not found, or you do not have access to it.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "status"
+                                    ],
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "NOT_FOUND"
+                                            ],
+                                            "description": "The result of the cancel request."
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "status": "NOT_FOUND"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/alibaba/happy-wan/us/prime/reference-to-video": {
+            "post": {
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HappyWanUsPrimeReferenceToVideoInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request status.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/QueueStatus"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/alibaba/happy-wan/us/prime/reference-to-video/requests/{request_id}": {
+            "get": {
+                "parameters": [
+                    {
+                        "name": "request_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Request ID"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Result of the request.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HappyWanUsPrimeReferenceToVideoOutput"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "servers": [
+        {
+            "url": "https://queue.fal.run"
+        }
+    ],
+    "security": [
+        {
+            "apiKeyAuth": []
+        }
+    ]
+}

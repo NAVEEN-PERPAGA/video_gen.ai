@@ -4,7 +4,7 @@ import { type AssetItem, autoAdjust, type ComposerValues, initialValues } from "
 /**
  * Video extension: continuing a clip past its last frame. Runware has no
  * separate extend task; these models extend through `inputs.video`:
- *  - Seedance 2.5, 2.5 Flash, HappyWan and HappyWan Prime with `settings.operation: "extend"`
+ *  - Seedance 2.5, 2.5 Flash, HappyWan (on Runware and on fal) and HappyWan Prime with `settings.operation: "extend"`
  *    (without it, the prompt decides between editing and extending). HappyWan's
  *    third operation, "reference", is implied by its reference inputs, so the
  *    Edit / Extend switch replaces its operation picker too.
@@ -14,6 +14,8 @@ import { type AssetItem, autoAdjust, type ComposerValues, initialValues } from "
  *  - Muse Video 2 (fal) with `settings.operation`, which picks its
  *    video-to-video or continue-video endpoint. Both take a duration, so an
  *    edit keeps the one chosen instead of going to "auto".
+ *  - HappyWan Prime on fal, which has no edit endpoint: its only operation is
+ *    "extend", so an attached clip is always extended.
  * The composer always says which one it wants, so an attached clip is
  * either edited or extended, never left to the model to guess.
  */
@@ -24,12 +26,15 @@ export const OPERATION_EXTEND_IDS = [
   SEEDANCE_EXTEND,
   "bytedance:seedance@2.5-flash",
   "alibaba:happywan@0",
+  "alibaba:happywan@fal",
   "alibaba:happywan@prime",
 ];
 /** Models with an edit/extend `settings.operation` whose edits still take a duration. */
 export const TIMED_OPERATION_IDS = ["meta:muse-video@2"];
+/** Models whose `settings.operation` is only "extend": an input video can't be edited. */
+export const EXTEND_ONLY_IDS = ["alibaba:happywan@prime-fal"];
 export const GEMINI_EXTEND_IDS = ["google:gemini@omni-flash-1.2"];
-export const EXTEND_MODEL_IDS = [...OPERATION_EXTEND_IDS, ...TIMED_OPERATION_IDS, ...GEMINI_EXTEND_IDS];
+export const EXTEND_MODEL_IDS = [...OPERATION_EXTEND_IDS, ...TIMED_OPERATION_IDS, ...EXTEND_ONLY_IDS, ...GEMINI_EXTEND_IDS];
 
 /** Whether `modelId` is a model whose edits keep the clip's length ("auto" duration). */
 function isOperationExtend(modelId: string) {
@@ -38,7 +43,7 @@ function isOperationExtend(modelId: string) {
 
 /** Whether `modelId` is a model with an edit/extend `settings.operation`. */
 function hasOperation(modelId: string) {
-  return isOperationExtend(modelId) || TIMED_OPERATION_IDS.includes(modelId);
+  return isOperationExtend(modelId) || TIMED_OPERATION_IDS.includes(modelId) || EXTEND_ONLY_IDS.includes(modelId);
 }
 
 /** Whether `modelId` is a Gemini model that extends when given a duration. */
@@ -50,6 +55,11 @@ export type VideoOperation = "edit" | "extend";
 
 export function canExtend(model: RunwareModel) {
   return EXTEND_MODEL_IDS.includes(model.value);
+}
+
+/** What an extending model can do with an input video: edit and extend it, or only extend it. */
+export function videoOperations(model: RunwareModel): VideoOperation[] {
+  return EXTEND_ONLY_IDS.includes(model.value) ? ["extend"] : ["edit", "extend"];
 }
 
 function hasVideo(v: ComposerValues) {
@@ -102,18 +112,22 @@ export function asExtension(model: RunwareModel, v: ComposerValues, video: Asset
 /** Switches the attached clip between being edited and extended. */
 export function withOperation(model: RunwareModel, v: ComposerValues, operation: VideoOperation): ComposerValues {
   if (!canExtend(model) || !hasVideo(v)) return v;
-  return autoAdjust(model, operation === "extend" ? extendValues(model, v) : editValues(model, v));
+  const extend = operation === "extend" || !videoOperations(model).includes("edit");
+  return autoAdjust(model, extend ? extendValues(model, v) : editValues(model, v));
 }
 
 /**
  * Keeps the operation in step with the attachments, going from `prev` to
  * `next`: a newly attached clip is edited unless extending was already asked
  * for (e.g. the video extender page's preset), and once the clip is gone,
- * its operation (which needs one) is undone.
+ * its operation (which needs one) is undone. An extend-only model extends any clip.
  */
 export function fitOperation(model: RunwareModel, prev: ComposerValues, next: ComposerValues): ComposerValues {
   if (!canExtend(model) || hasVideo(prev) === hasVideo(next)) return next;
-  if (hasVideo(next)) return next.settings.operation === "extend" ? extendValues(model, next) : editValues(model, next);
+  if (hasVideo(next)) {
+    const extend = next.settings.operation === "extend" || !videoOperations(model).includes("edit");
+    return extend ? extendValues(model, next) : editValues(model, next);
+  }
   const initial = initialValues(model);
   if (hasOperation(model.value)) {
     return {

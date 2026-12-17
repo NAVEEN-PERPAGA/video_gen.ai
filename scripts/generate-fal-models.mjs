@@ -15,7 +15,9 @@
  * picks one from the inputs a task carries and translates the task for it:
  * `text`, `image` (frame images), `reference` (reference media), `video`
  * (an input video: the upscalers), or `edit` / `extend` (an input video's
- * `settings.operation`, or reference videos for `edit`: Muse Video 2).
+ * `settings.operation`, or reference videos for `edit`: Muse Video 2). Where a
+ * model's fal fields are named or shaped differently, `fal.fields`,
+ * `fal.editVideo` and `fal.omit` say how (HappyWan).
  *
  * Limits, defaults and descriptions are read from the OpenAPI files; prices,
  * rules and copy are set here. Copy the output to node_scalable's
@@ -253,8 +255,9 @@ function museVideo2() {
   const promptMax = Math.min(...all.map((e) => e.props.prompt.maxLength));
   const refs = edit.props;
   const id = "meta-muse-video-2";
-  // fal lists $0.08 per second with "50% off until Jan 1": the base rate is twice that.
-  const rate = 0.16;
+  // fal lists $0.08 per second, its regular rate (as its HappyWan pages list Runware's regular rates); the
+  // "50% off until Jan 1" banner comes on top, as the promo below.
+  const rate = 0.08;
 
   return {
     name: "Muse Video 2",
@@ -375,6 +378,254 @@ function museVideo2() {
             minItems: 1,
             maxItems: refs.reference_audio_urls.maxItems,
             description: "Up to 5 voice or music clips; only the first 30 seconds of each are used.",
+            items: { type: "string", description: "Audio input (URL)." },
+          },
+        },
+      },
+    },
+  };
+}
+
+/**
+ * HappyWan by Alibaba, on fal: the model Runware also serves as
+ * `alibaba:happywan@0`, in the same request shape (a `resolution` tier or an
+ * exact size, an "auto" duration, the edit / extend `settings.operation`), so
+ * the composer treats both alike. Five endpoints: text, image (first and
+ * optional last frame), reference (images, videos, audios), `edit` (the input
+ * video, with reference images and audios) and `extend` (the input video
+ * only). Its fal field names differ from Magi-2's (`fal.fields`), and the edit
+ * endpoint takes one `video_url` and no duration: the edit keeps the clip's length.
+ *
+ * `prime`: HappyWan Prime (Runware's `alibaba:happywan@prime`), the faster
+ * version. Same requests, higher prices, and no edit endpoint on fal: an input
+ * video can only be extended (lib/runware/extend.ts's EXTEND_ONLY_IDS).
+ */
+function happyWan({ prime = false } = {}) {
+  const folder = prime ? "happy-wan-prime" : "happy-wan";
+  const text = falInput(folder, "text-to-video");
+  const image = falInput(folder, "image-to-video");
+  const reference = falInput(folder, "reference-to-video");
+  const edit = prime ? null : falInput(folder, "edit-video");
+  const extend = falInput(folder, "extend-video");
+  const all = [text, image, reference, edit, extend].filter(Boolean);
+
+  const duration = nonNull(text.props.duration);
+  const tiers = text.props.resolution.enum;
+  // "adaptive" (follow the input) is what leaving the size out does.
+  const ratios = text.props.aspect_ratio.enum.filter((r) => r !== "adaptive");
+  const sizes = tiers.flatMap((tier) => sizesFor(ratios, Number.parseInt(tier, 10)));
+  const refs = reference.props;
+  const id = prime ? "alibaba-happywan-prime-fal" : "alibaba-happywan-fal";
+  const value = prime ? "alibaba:happywan@prime-fal" : "alibaba:happywan@fal";
+  // Output, and input video (source and reference clips), per second at the output's tier.
+  // HappyWan bills input video at the output rate; Prime at its own lower rate (checked on each endpoint's page).
+  const rates = prime ? { "480p": 0.068, "720p": 0.14, "1080p": 0.28 } : { "480p": 0.05, "720p": 0.1, "1080p": 0.2 };
+  const inputRates = prime ? { "480p": 0.0408, "720p": 0.084, "1080p": 0.168 } : rates;
+  const videoUse = prime ? "or by extending a clip" : "by editing a clip, or by extending one";
+  const both = (props) => ({ properties: { inputs: { required: props } }, required: ["inputs"] });
+  const operationIs = (op) => ({
+    properties: { settings: { properties: { operation: op }, required: ["operation"] } },
+    required: ["settings"],
+  });
+  const sized = { anyOf: [{ required: ["width"] }, { required: ["height"] }] };
+
+  return {
+    name: prime ? "HappyWan Prime" : "HappyWan",
+    organisation: "Alibaba",
+    provider: "fal",
+    value,
+    href: `/models/video/alibaba/${id}`,
+    paid: true,
+    type: "video",
+    // The same model as Runware's: the model pages and model counts list that one only.
+    sameModelAs: prime ? "alibaba:happywan@prime" : "alibaba:happywan@0",
+    capabilities: [
+      "text-to-video",
+      "image-to-video",
+      "video-to-video",
+      "audio-to-video",
+      ...(prime ? [] : ["edit"]),
+      "extend",
+      "audio",
+    ],
+    description:
+      (prime
+        ? "HappyWan Prime is the faster version of Alibaba's HappyWan video model, here run on fal. "
+        : "HappyWan is Alibaba's all-in-one video model, here run on fal. ") +
+      "It makes clips of 2 to 45 seconds at 480p, 720p " +
+      "or 1080p in six aspect ratios, with optional sound: from a text prompt, from a first frame (and an optional last frame), " +
+      `guided by up to 50 reference images, 10 reference videos and 10 reference audio clips, ${videoUse}.`,
+    schema: text.playground,
+    fal: edit
+      ? {
+          endpoints: { text: text.id, image: image.id, reference: reference.id, edit: edit.id, extend: extend.id },
+          // fal's names for this model's fields, where they differ from the defaults (Magi-2's).
+          fields: { generate_audio: "audio", image_url: "start_image_url" },
+          // The edit endpoint takes the input video as one `video_url`, references beside it (Muse Video 2's take `video_urls`).
+          editVideo: "video_url",
+          // Fields an endpoint doesn't take: an edit is as long as its source.
+          omit: { edit: ["duration"] },
+        }
+      : {
+          endpoints: { text: text.id, image: image.id, reference: reference.id, extend: extend.id },
+          fields: { generate_audio: "audio", image_url: "start_image_url" },
+        },
+    resolutions: sizes,
+    pricing: {
+      perSecond: rates,
+      // Input and reference videos are billed per second too, together at most 45 s; images and audio are free
+      // (checked on each endpoint's page).
+      inputVideoPerSecond: inputRates,
+      inputVideoMaxSeconds: 45,
+      // "50% off this endpoint until January 14, 2027 at 00:00 UTC", on every endpoint.
+      promo: { factor: 0.5, until: "2027-01-13", label: "50% off until 13 Jan" },
+      source: text.playground,
+      checked: "2026-12-17",
+    },
+    required: ["positivePrompt", "taskType", "taskUUID", "model"],
+    rules: [
+      "Width and height must be sent together.",
+      "Choose either a resolution preset or an exact size, not both.",
+      "Width × height must be one of the supported sizes.",
+      "Frame images can't be combined with reference media or an input video.",
+      "Add a first frame: a last frame can't be used on its own.",
+      "An input video can't be combined with reference videos.",
+      "With an input video, don't pick an exact size.",
+      prime ? "Extend needs an input video." : "Edit and extend need an input video.",
+      "When extending a video, reference images and reference audios can't be used.",
+      prime ? "An input video can only be extended." : "When editing a video, duration must be Auto.",
+    ],
+    conditions: [
+      { dependentRequired: { width: ["height"], height: ["width"] } },
+      { not: { allOf: [{ required: ["resolution"] }, sized] } },
+      presetCondition(sizes),
+      { not: { allOf: [hasInputs(["frameImages"]), hasInputs(["video", ...REFERENCES])] } },
+      {
+        properties: {
+          inputs: {
+            properties: {
+              frameImages: {
+                contains: { not: { type: "object", required: ["frame"], properties: { frame: { const: "last" } } } },
+              },
+            },
+          },
+        },
+      },
+      { not: { allOf: [both(["video"]), both(["referenceVideos"])] } },
+      { if: both(["video"]), then: { not: sized } },
+      { if: operationIs({}), then: both(["video"]) },
+      { if: operationIs({ const: "extend" }), then: { not: hasInputs(["referenceImages", "referenceAudios"]) } },
+      prime
+        ? { if: both(["video"]), then: operationIs({ const: "extend" }) }
+        : { if: operationIs({ const: "edit" }), then: { properties: { duration: { const: "auto" } } } },
+    ],
+    input: {
+      model: { type: "string", const: value, description: "Model identifier." },
+      taskType: { type: "string", const: "videoInference", description: "Identifier for the type of task being performed." },
+      taskUUID: { type: "string", format: "uuid", description: "UUID v4 identifier for tracking the task." },
+      positivePrompt: {
+        type: "string",
+        minLength: text.props.prompt.minLength,
+        maxLength: Math.min(...all.map((e) => e.props.prompt.maxLength)),
+        description:
+          "What happens in the clip. Refer to attached media as Image 1, Video 1 and Audio 1, numbered from one in the order " +
+          "they're attached. With a first frame, describe the motion; with an input video, " +
+          (prime ? "say how it carries on." : "say what to change (edit) or how it carries on (extend)."),
+      },
+      width: { type: "integer", description: "Width of the output; with height, picks the aspect ratio and tier." },
+      height: { type: "integer", description: "Height of the output; with width, picks the aspect ratio and tier." },
+      resolution: {
+        type: "string",
+        enum: tiers,
+        default: text.props.resolution.default,
+        description: "Resolution tier of the output. The aspect ratio follows the input media, if any (else 16:9).",
+      },
+      duration: {
+        type: ["integer", "string"],
+        default: text.props.duration.default,
+        oneOf: [
+          { type: "integer", minimum: duration.minimum, maximum: duration.maximum },
+          { const: "auto" },
+        ],
+        description:
+          "Length of the clip in seconds; Auto lets the model choose from the prompt and references. " +
+          `An extension's output holds only the new seconds${prime ? "." : "; an edit is as long as its source."}`,
+      },
+      settings: {
+        type: "object",
+        description: "Generation settings.",
+        properties: {
+          audio: {
+            type: "boolean",
+            default: text.props.audio.default,
+            description: text.props.audio.description,
+          },
+          operation: {
+            type: "string",
+            oneOf: [
+              ...(prime ? [] : [{ const: "edit", description: "Change the input video." }]),
+              { const: "extend", description: "Continue the input video past its last frame." },
+            ],
+            description: prime
+              ? "What to do with the input video: only extend it."
+              : "What to do with the input video. Unset edits it.",
+          },
+        },
+      },
+      inputs: {
+        type: "object",
+        description: "Input assets for the task.",
+        properties: {
+          frameImages: {
+            type: "array",
+            minItems: 1,
+            maxItems: 2,
+            description: `${image.props.start_image_url.description} ${image.props.end_image_url.description} Must include a first frame.`,
+            items: {
+              anyOf: [
+                { type: "string", description: "Image input (URL)." },
+                {
+                  type: "object",
+                  properties: {
+                    image: { type: "string", description: "Image input (URL)." },
+                    frame: {
+                      oneOf: [
+                        { const: "first", description: "First frame of the video." },
+                        { const: "last", description: "Last frame of the video." },
+                      ],
+                      description: "Target frame position for the image.",
+                    },
+                  },
+                  required: ["image"],
+                },
+              ],
+            },
+          },
+          video: {
+            type: "string",
+            description:
+              `The clip to ${prime ? "extend" : "edit or extend"} (Video 1 in the prompt). Its seconds are billed as well, ` +
+              "and an extension's output holds only the new segment.",
+          },
+          referenceImages: {
+            type: "array",
+            minItems: 1,
+            maxItems: refs.reference_image_urls.maxItems,
+            description: refs.reference_image_urls.description,
+            items: { type: "string", description: "Image input (URL)." },
+          },
+          referenceVideos: {
+            type: "array",
+            minItems: 1,
+            maxItems: refs.reference_video_urls.maxItems,
+            description: refs.reference_video_urls.description,
+            items: { type: "string", description: "Video input (URL)." },
+          },
+          referenceAudios: {
+            type: "array",
+            minItems: 1,
+            maxItems: refs.reference_audio_urls.maxItems,
+            description: refs.reference_audio_urls.description,
             items: { type: "string", description: "Audio input (URL)." },
           },
         },
@@ -528,6 +779,8 @@ function bytedanceUpscaler() {
 const OUTPUTS = [
   [OUT, "sand-ai-magi-2", magi2()],
   [OUT, "meta-muse-video-2", museVideo2()],
+  [OUT, "alibaba-happywan-fal", happyWan()],
+  [OUT, "alibaba-happywan-prime-fal", happyWan({ prime: true })],
   [UPSCALE_OUT, "bytedance-upscaler", bytedanceUpscaler()],
 ];
 for (const [dir, file, model] of OUTPUTS) {

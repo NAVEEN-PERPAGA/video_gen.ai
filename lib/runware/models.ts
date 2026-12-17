@@ -61,6 +61,12 @@ export interface RunwareModel {
   schema: string;
   resolutions?: { label: string; width: number; height: number }[];
   pricing?: ModelPricing;
+  /**
+   * The model this one is another provider's copy of (HappyWan on fal is
+   * Runware's `alibaba:happywan@0`): it sits next to that one in the model
+   * list, and the model pages and model counts leave it out.
+   */
+  sameModelAs?: string;
   required: string[];
   rules: string[];
   conditions: object[];
@@ -69,6 +75,8 @@ export interface RunwareModel {
 
 /** Video generation models. Upscalers are listed apart: they make no new footage, so the model pages and counts leave them out. */
 export const videoModels = [...runwareModels, ...falModels] as unknown as RunwareModel[];
+/** Video models counted once each: without another provider's copy of a model listed already (see `sameModelAs`). */
+export const distinctVideoModels = videoModels.filter((m) => !m.sameModelAs);
 /** Video upscalers: they take one input video, and sit with the video models in the composer's model list. */
 export const upscaleModels = upscaleFalModels as unknown as RunwareModel[];
 export const imageModels = runwareImageModels as unknown as RunwareModel[];
@@ -120,7 +128,13 @@ export function modelsByOrganisation(type: MediaType, { upscalers = true }: { up
   const groups = new Map<string, RunwareModel[]>();
   const list = type === "image" ? imageModels : upscalers ? [...videoModels, ...upscaleModels] : videoModels;
   for (const model of list) {
-    groups.set(model.organisation, [...(groups.get(model.organisation) ?? []), model]);
+    const group = groups.get(model.organisation) ?? [];
+    // Another provider's copy goes right after the model it copies.
+    const original = model.sameModelAs ? group.findIndex((m) => m.value === model.sameModelAs) : -1;
+    groups.set(
+      model.organisation,
+      original === -1 ? [...group, model] : group.toSpliced(original + 1, 0, model),
+    );
   }
   return [...groups.entries()];
 }

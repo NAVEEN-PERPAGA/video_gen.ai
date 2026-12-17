@@ -132,8 +132,8 @@ export function formatCost(value: number | [number, number]) {
 }
 
 function promoActive(promo: ModelPricing["promo"], now: Date) {
-  // Inclusive of the whole `until` day, in the viewer's time zone.
-  return promo !== undefined && now <= new Date(`${promo.until}T23:59:59`);
+  // Inclusive of the whole `until` day in UTC, as node_scalable charges it.
+  return promo !== undefined && now.getTime() <= Date.parse(`${promo.until}T23:59:59.999Z`);
 }
 
 export function estimateCost(model: RunwareModel, v: ComposerValues, now = new Date()): CostEstimate | null {

@@ -60,9 +60,9 @@
   ],
   "pricing": {
     "perSecond": {
-      "*": 0.16
+      "*": 0.08
     },
-    "inputVideoPerSecond": 0.16,
+    "inputVideoPerSecond": 0.08,
     "inputVideoMaxSeconds": 30,
     "promo": {
       "factor": 0.5,
