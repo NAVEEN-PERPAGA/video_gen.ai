@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   description: "Generate and edit videos with the latest AI models, from text, images or audio.",
   applicationName: SITE_NAME,
   openGraph: { siteName: SITE_NAME, locale: "en_US", type: "website" },
-};
+};  
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

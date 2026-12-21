@@ -3,6 +3,61 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertIcon, DownloadIcon } from "@/app/generate/icons";
 
+type SavePickerWindow = Window & {
+  showSaveFilePicker?: (options: { id: string; suggestedName: string }) => Promise<FileSystemFileHandle>;
+};
+
+/** Mounted when the user opens a video in the workspace viewer. */
+export function SaveVideoButton({ href, name, url }: { href: string; name: string; url: string }) {
+  const [state, setState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const picker = typeof window !== "undefined" && (window as SavePickerWindow).showSaveFilePicker;
+  const style = "inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full bg-white/10 px-3 text-xs font-medium text-white transition hover:bg-white/20 disabled:cursor-wait";
+
+  useEffect(() => {
+    if (state !== "saved" && state !== "failed") return;
+    const timer = setTimeout(() => setState("idle"), 3500);
+    return () => clearTimeout(timer);
+  }, [state]);
+
+  if (!picker) {
+    return (
+      <a href={href} download className={style}>
+        <DownloadIcon className="size-4" />
+        Download video
+      </a>
+    );
+  }
+
+  async function save() {
+    if (!picker) return;
+    const ext = /\.(mp4|webm|mov|m4v|avi|mkv|ogv)$/i.exec(url.split(/[?#]/)[0])?.[1] ?? "mp4";
+    setState("saving");
+    let file: FileSystemFileHandle | undefined;
+    try {
+      // Open during the click gesture. A stable ID lets the browser recall the last folder.
+      file = await picker.call(window, { id: "workspace-videos", suggestedName: `${name}.${ext}` });
+      const response = await fetch(href);
+      if (!response.ok || !response.body) throw new Error(`Download failed with status ${response.status}`);
+      await response.body.pipeTo(await file.createWritable());
+      setState("saved");
+    } catch (error) {
+      if (!file && error instanceof DOMException && error.name === "AbortError") {
+        setState("idle");
+        return;
+      }
+      console.error("Video save failed", error);
+      setState("failed");
+    }
+  }
+
+  return (
+    <button type="button" className={style} onClick={save} disabled={state === "saving"} aria-live="polite">
+      {state === "failed" ? <AlertIcon className="size-4 text-red-300" /> : <DownloadIcon className="size-4" />}
+      {{ idle: "Download to folder", saving: "Saving…", saved: "Video saved", failed: "Save failed · Retry" }[state]}
+    </button>
+  );
+}
+
 /** Where a download is at: null when idle, else the share received (null while the size is unknown). */
 type DownloadState = null | { progress: number | null } | "failed";
 

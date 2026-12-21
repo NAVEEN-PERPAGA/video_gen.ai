@@ -1,25 +1,30 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { modelPages } from "@/app/_seo/model-pages";
+import { getModel } from "@/lib/runware/models";
 import { blogLinks, companyLinks, toolLinks } from "@/lib/site";
 
-const modelLinks = modelPages.map((m) => ({ href: `/models/${m.slug}`, label: m.name }));
+const modelColumns = (["video", "image"] as const).map((type) => ({
+  label: type === "video" ? "Video Models" : "Image Models",
+  links: modelPages
+    .filter((page) => getModel(page.id)?.type === type)
+    .map((page) => ({ href: `/models/${page.slug}`, label: page.name })),
+}));
 
 /** Links every tool page, model page, guide and company page, so each is reachable (and crawlable) from every other. */
 export function SiteFooter({ className = "", wide = false }: { className?: string; wide?: boolean }) {
   return (
     <footer className={`border-t border-black/10 dark:border-white/15 ${className}`}>
-      <div className={`mx-auto grid w-full gap-8 px-4 py-10 text-sm sm:grid-cols-2 lg:grid-cols-4 ${wide ? "lg:px-[4%]" : "max-w-5xl"}`}>
+      <div className={`mx-auto grid w-full gap-8 px-4 py-10 text-sm sm:grid-cols-2 lg:grid-cols-5 ${wide ? "lg:px-[4%]" : "max-w-5xl"}`}>
         <LinkColumn label="Tools" title="Tools" links={toolLinks} />
-        <LinkColumn
-          label="Models"
-          title={
-            <Link href="/models" className="hover:underline">
-              Models
-            </Link>
-          }
-          links={modelLinks}
-        />
+        {modelColumns.map(({ label, links }) => (
+          <LinkColumn
+            key={label}
+            label={label}
+            title={<Link href="/models" className="hover:underline">{label}</Link>}
+            links={links}
+          />
+        ))}
         <LinkColumn
           label="Guides"
           title={

@@ -73,6 +73,12 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
           <p className="text-lg leading-8 text-zinc-700 dark:text-zinc-300">
             <RichText text={page.intro} />
           </p>
+          {model.type === "image" && (
+            <Link href={`/generate?mode=image&model=${encodeURIComponent(page.id)}`}
+              className="self-start rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700">
+              Try {page.name}
+            </Link>
+          )}
         </header>
 
         <article className="flex flex-col gap-14">
@@ -123,14 +129,14 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
               </ul>
               <p className="text-sm text-zinc-600 dark:text-zinc-400">
                 <Link href="/models" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
-                  Compare every AI video model
+                  Browse all AI models
                 </Link>
               </p>
             </Section>
           )}
 
           {tools.length > 0 && (
-            <Section id="tools" title={`Use ${page.name} for`}>
+            <Section id="tools" title={model.type === "image" ? "Turn your image into a video" : `Use ${page.name} for`}>
               <ul className="flex flex-wrap gap-2">
                 {tools.map((l) => (
                   <li key={l.href}>
@@ -157,17 +163,20 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
 }
 
 function ImageSpecs({ model }: { model: RunwareModel }) {
-  const { width, numberResults, settings } = model.input;
-  return (
-    <SpecRows rows={[
-      ["Made by", model.organisation],
-      ["Starts from", "A text prompt with optional reference images"],
-      ["Extra inputs", inputs(model).join(", ")],
-      ["Width and height", `${width.minimum} to ${width.maximum} pixels per side, subject to the limits below`],
-      ["Thinking level", settings.properties!.thinkingLevel.enum!.join(" or ")],
-      ["Images per request", `${numberResults.minimum} to ${numberResults.maximum}`],
-    ]} />
-  );
+  const { width, numberResults, settings, resolution } = model.input;
+  const options = settings?.properties;
+  const thinking = options?.thinkingLevel ?? options?.thinking;
+  const rows: [string, string][] = [
+    ["Made by", model.organisation],
+    ["Starts from", "A text prompt with optional references"],
+    ["Extra inputs", inputs(model).join(", ")],
+  ];
+  if (resolution?.enum) rows.push(["Size presets", resolution.enum.join(", ")]);
+  if (width.minimum && width.maximum) rows.push(["Width", `${width.minimum} to ${width.maximum} pixels, subject to size limits`]);
+  if (thinking?.enum) rows.push(["Thinking level", thinking.enum.join(", ")]);
+  if (options?.quality?.enum) rows.push(["Quality", options.quality.enum.join(", ")]);
+  rows.push(["Images per request", `${numberResults.minimum} to ${numberResults.maximum}`]);
+  return <SpecRows rows={rows} />;
 }
 
 function Specs({
@@ -221,6 +230,8 @@ function inputs(model: RunwareModel): string[] {
     out.push(n === 1 ? "a first frame" : n === 2 ? "first and last frames" : `up to ${n} keyframes`);
   }
   if (props.referenceImages) out.push(plural(max("referenceImages"), "a reference image", "reference images"));
+  if (props.maskImage) out.push("an edit mask");
+  if (props.markupImage) out.push("a markup image");
   if (props.referenceVideos) out.push(plural(max("referenceVideos"), "a reference video", "reference videos"));
   if (props.referenceAudios) out.push(plural(max("referenceAudios"), "a reference audio clip", "reference audio clips"));
   if (props.video) out.push("an input video");
@@ -230,18 +241,34 @@ function inputs(model: RunwareModel): string[] {
   return text ? [text.charAt(0).toUpperCase() + text.slice(1)] : [];
 }
 
+function imageRates(model: RunwareModel) {
+  const pricing = model.pricing!;
+  const tables = { standard: pricing.perImage!, ...pricing.bySetting?.rates };
+  return Object.entries(tables).flatMap(([mode, rates]) =>
+    Object.entries(rates).map(([tier, price]) => ({
+      label: tier === "*" ? "Base estimate" : pricing.bySetting ? `${tier} (${mode})` : tier,
+      price,
+    })),
+  );
+}
+
 function Pricing({ model, short }: { model: RunwareModel; short: number }) {
   const pricing = model.pricing;
   if (model.type === "image") {
-    const price = pricing!.perImage!["*"];
+    const extra = pricing?.perInputImage;
+    const notes = [
+      pricing?.note,
+      extra && `Each reference image adds $${extra.price}.`,
+      "Check your estimate in the studio before generating. See [plans and credits](/pricing).",
+    ].filter((text): text is string => Boolean(text));
     return (
       <>
         <Table
-          caption={`${model.name} price by image count`}
-          head={["Images", "Estimated cost"]}
-          rows={[1, 4, 10].map((n) => [String(n), usd(n * price)])}
+          caption={`${model.name} estimated output prices`}
+          head={["Tier", "One image", "Four images"]}
+          rows={imageRates(model).map(({ label, price }) => [label, `$${price}`, `$${Number((price * 4).toFixed(6))}`])}
         />
-        <Paragraphs items={["The same rate applies to new images and edits. Check your estimate in the studio before generating. See [plans and credits](/pricing)."]} />
+        <Paragraphs items={notes} />
       </>
     );
   }
@@ -274,9 +301,14 @@ function Pricing({ model, short }: { model: RunwareModel; short: number }) {
 
 function costFaq(page: ModelPage, model: RunwareModel, short: number): Faq {
   if (model.type === "image") {
+    const prices = imageRates(model).map(({ price }) => price);
+    const low = Math.min(...prices);
+    const high = Math.max(...prices);
     return {
       q: `How much does ${page.name} cost?`,
-      a: `Each output costs ${usd(model.pricing!.perImage!["*"])} at any supported size, including edits with reference photos.`,
+      a: low === high
+        ? `The base estimate is $${low} per image. ${model.pricing?.note ?? "The same rate applies to edits."}`
+        : `Base estimates range from $${low} to $${high} per image across the listed tiers. Check the studio for the total with your inputs and settings.`,
     };
   }
   const tiers = priceTiers(model);

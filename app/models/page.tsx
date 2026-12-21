@@ -12,7 +12,7 @@ import { absoluteUrl, OG_IMAGE } from "@/lib/site";
 
 const TITLE = "AI Video and Image Models – Seedance, Muse, Wan & More";
 const DESCRIPTION =
-  "Compare AI video models by duration, resolution, audio and price. Explore image generation with Muse Image 2 and find prompt examples for each model.";
+  "Compare AI image and video models from Google, OpenAI, Meta, Black Forest Labs and more. Explore pricing, reference limits, output sizes and example prompts.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -72,10 +72,8 @@ export default function ModelsIndex() {
         <header className="flex max-w-3xl flex-col gap-4">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI Video and Image Models</h1>
           <p className="text-lg leading-8 text-zinc-700 dark:text-zinc-300">
-            Create a still with Muse Image 2 or compare video models for your next shot. Some hold a scene
-            together for 30 seconds or more, some render in 4K, some build a video around your song. Here they all are,
-            side by side. Open a model guide for its full specs, prices and prompt tips, or skip the reading and send the
-            same prompt to a few of them at once.
+            Explore image models for photo edits, illustrations and opening frames, or compare video models
+            by clip length, resolution and sound. Each guide includes prices, input limits and a prompt to try.
           </p>
         </header>
 

@@ -14,7 +14,7 @@ import {
 } from "@/app/generate/actions";
 import { type CardRun, type ComposerPreview, ComposerPreviewCards } from "@/app/generate/composer-preview";
 import { CopyButton } from "@/app/generate/copy-button";
-import { DownloadButton } from "@/app/generate/download-button";
+import { DownloadButton, SaveVideoButton } from "@/app/generate/download-button";
 import {
   AlertIcon,
   ChevronLeftIcon,
@@ -834,7 +834,8 @@ function GenerationViewer({
   const outputs = outputsOf(g);
   const isImage = g.mediaType === "image";
   const noun = isImage ? "image" : "video";
-  const url = outputs[videoIndex] ?? outputs[0];
+  const outputIndex = outputs[videoIndex] ? videoIndex : 0;
+  const url = outputs[outputIndex];
   const prompt = promptOf(g);
   const modelName = modelNameOf(g);
   const { source, request } = g.videoMetadata ?? {};
@@ -875,7 +876,15 @@ function GenerationViewer({
       <div className="flex size-full flex-col lg:flex-row">
         <div className="relative flex min-h-0 flex-1 flex-col">
           <div className="flex items-center justify-between gap-3 p-3">
-            <span className="text-sm text-zinc-400 tabular-nums">{position}</span>
+            <span className="mr-auto text-sm text-zinc-400 tabular-nums">{position}</span>
+            {url && !isImage && (
+              <SaveVideoButton
+                key={`${g.id}-${outputIndex}`}
+                href={`/api/workspaces/${g.workspaceId}/generations/${g.id}/download?index=${outputIndex}`}
+                name={`videogeneditor-${g.id}${outputs.length > 1 ? `-${outputIndex + 1}` : ""}`}
+                url={url}
+              />
+            )}
             <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close" className={viewerButton}>
               <XIcon className="size-5" />
             </button>

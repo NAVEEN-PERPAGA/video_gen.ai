@@ -1,4 +1,5 @@
 import type { Faq } from "@/app/_seo/json-ld";
+import { imageModelPages } from "./image-model-pages";
 import { perSecond, usd, videoModel } from "@/app/_seo/models";
 
 /**
@@ -158,7 +159,7 @@ export const modelPages: ModelPage[] = [
   {
     id: "meta:muse@image-2",
     slug: "muse-image-2",
-    updated: "2026-12-19",
+    updated: "2026-12-21",
     name: "Muse Image 2",
     maker: "Meta",
     title: "Meta Muse Image 2 – AI Image Generator and Editor",
@@ -189,7 +190,10 @@ export const modelPages: ModelPage[] = [
       { q: "How do I combine two photos in Muse Image 2?", a: "Attach both photos in the studio. Refer to the first as @Image1 and the second as @Image2. For example, place the chair from @Image1 beside the window in @Image2 and match the direction of the shadows." },
       { q: "What size should I use for a video’s first frame?", a: "Try 1920 × 1080 for landscape or 1080 × 1920 for portrait. Save the result and attach it as the first frame in [image to video](/image-to-video)." },
     ],
-    alternatives: [],
+    alternatives: [
+      { slug: "muse-image", why: "Use the original Muse model with a 2K reference preset." },
+      { slug: "flux-3-1-image", why: "Use a mask to narrow an edit to part of a photo." },
+    ],
     tools: [],
   },
   {
@@ -1810,6 +1814,7 @@ export const modelPages: ModelPage[] = [
     ],
     tools: ["/text-to-video", "/image-to-video", "/ai-video-editor", "/ai-video-extender", "/ai-video-generator-with-sound"],
   },
+  ...imageModelPages,
 ];
 
 /** The /models index changes whenever any model page does. ISO dates sort as strings. */
