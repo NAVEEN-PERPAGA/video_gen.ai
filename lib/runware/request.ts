@@ -484,6 +484,15 @@ export function validateTask(model: RunwareModel, v: ComposerValues, task: Runwa
   const validate = validatorFor(model);
   validate(task);
   const messages = new Set(assetProblems(model, v));
+  // Muse's x-constraints apply to the rounded output, beyond JSON Schema's per-side limits.
+  if (model.value === "meta:muse@image-2" && typeof task.width === "number" && typeof task.height === "number") {
+    const w = Math.ceil(task.width / 16) * 16;
+    const h = Math.ceil(task.height / 16) * 16;
+    if (w * h < 262144 || w * h > 4608000) {
+      messages.add("Use 262,144 to 4,608,000 pixels after rounding each side up to a multiple of 16.");
+    }
+    if (w > 4 * h || h > 4 * w) messages.add("Choose an aspect ratio between 1:4 and 4:1.");
+  }
   // A failing anyOf/oneOf also reports every branch; one line per field is enough.
   const seenPaths = new Set<string>();
   for (const e of validate.errors ?? []) {

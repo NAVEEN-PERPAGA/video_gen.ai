@@ -1030,7 +1030,7 @@ export function VideoComposer({
             setDragging(false);
             attachFiles([...e.dataTransfer.files]);
           }}
-          className={`pointer-events-auto relative mx-auto w-full max-w-3xl rounded-[28px] border bg-[#232842] p-3 text-slate-100 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.75)] transition ${dragging ? "border-indigo-400/60 ring-4 ring-indigo-500/20" : "border-white/[0.06]"}`}
+          className={`pointer-events-auto relative mx-auto w-full ${docked ? "max-w-3xl" : ""} rounded-[28px] border bg-[#232842] p-3 text-slate-100 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.75)] transition ${dragging ? "border-indigo-400/60 ring-4 ring-indigo-500/20" : "border-white/[0.06]"}`}
         >
           {dragging && <DropOverlay kinds={kinds} />}
           <div className="flex flex-col gap-2.5">

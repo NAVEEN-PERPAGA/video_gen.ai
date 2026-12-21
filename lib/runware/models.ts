@@ -120,6 +120,9 @@ export const organisationLogos: Record<string, { src: StaticImageData; tile: "li
   xAI: { src: xLogo, tile: "dark", invert: true },
 };
 
+// Show only the fal HappyWan cards. Keep Runware IDs available for past generations.
+const hiddenPickerIds = new Set(["alibaba:happywan@0", "alibaba:happywan@prime"]);
+
 /**
  * `type`'s models grouped by organisation, in first-seen order. Video includes
  * the upscalers unless `upscalers` is false (e.g. models to compare with).
@@ -128,6 +131,7 @@ export function modelsByOrganisation(type: MediaType, { upscalers = true }: { up
   const groups = new Map<string, RunwareModel[]>();
   const list = type === "image" ? imageModels : upscalers ? [...videoModels, ...upscaleModels] : videoModels;
   for (const model of list) {
+    if (hiddenPickerIds.has(model.value)) continue;
     const group = groups.get(model.organisation) ?? [];
     // Another provider's copy goes right after the model it copies.
     const original = model.sameModelAs ? group.findIndex((m) => m.value === model.sameModelAs) : -1;

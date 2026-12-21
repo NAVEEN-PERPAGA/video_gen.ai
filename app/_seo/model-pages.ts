@@ -3,7 +3,7 @@ import { perSecond, usd, videoModel } from "@/app/_seo/models";
 
 /**
  * Copy for the model pages (/models/<slug>). Specs and prices on the page are
- * read from data/video/models; this file holds what the data can't say:
+ * read from the model registries. This file holds what the data can't say:
  * what each model is good at, its limits, and how to prompt it.
  *
  * Write it in our own words. The model files' descriptions are copied from
@@ -12,7 +12,7 @@ import { perSecond, usd, videoModel } from "@/app/_seo/models";
  */
 
 export interface ModelPage {
-  /** The model's AIR id in data/video/models. */
+  /** The model's AIR id. */
   id: string;
   slug: string;
   /** When this page's copy last changed; its sitemap lastModified. Bump it only when you edit this entry. */
@@ -113,6 +113,85 @@ const kling45PromoLine =
 const heygenVideoInput = (tier: string) => usd((pricing(HEYGEN).inputVideoPerSecond as Record<string, number>)[tier]);
 
 export const modelPages: ModelPage[] = [
+  {
+    id: "bytedance:seedance@2.6",
+    slug: "seedance-2-6",
+    updated: "2026-12-19",
+    name: "Seedance 2.6",
+    maker: "ByteDance",
+    title: "Seedance 2.6 AI Video Generator – 4K Video with Sound",
+    description: "Create 4K videos up to 30 seconds with ByteDance Seedance 2.6. Compare prices, try a camera motion prompt, or edit and extend your own footage.",
+    h1: "Seedance 2.6 AI video generator",
+    summary: "Fast action, camera moves and synchronized sound in clips up to 30 seconds at 4K.",
+    intro: "Use ByteDance’s Seedance 2.6 to follow a moving subject through a shot. Start with a prompt, anchor the action with first and last frames, or upload footage to edit or extend. You can generate up to 30 seconds in 4K with synchronized sound.",
+    audio: true,
+    strengths: [
+      "Describe the subject’s motion and the camera’s path separately. Try a low tracking shot that rises as a cyclist crests a hill.",
+      "Set the opening and closing compositions with two stills. You can make them in [Muse Image 2](/models/muse-image-2).",
+      "Use numbered references such as @Image1 for a character and @Image2 for a location.",
+    ],
+    bestFor: [
+      { title: "Sports and action", body: "Follow a runner around a bend, then hold the camera still as they cross the finish line." },
+      { title: "Product reveals", body: "Start on a close-up of a detail and end on a full product shot with room for a headline." },
+      { title: "Longer takes", body: "Choose Extend to give a scene a few more seconds before the cut." },
+    ],
+    limits: [
+      "Choose either frame images or reference media. You also need to remove frame images before attaching a clip to edit.",
+      "With a frame or input video, choose a resolution tier and let the source set the shape.",
+      "The pricing table covers text and image prompts. An input video or reference video uses a higher rate.",
+    ],
+    prompt: {
+      text: "One continuous five-second shot at a skatepark after rain. Track alongside a skater at wheel height. As she jumps a puddle, tilt up to keep the board in frame. Hold on the landing as water sprays toward the lens. Wheels rattle over concrete, then a sharp splash.",
+      note: "Try the shot at 720p first. If the camera loses the board, remove the tilt and keep the camera parallel to the skater for the whole take.",
+    },
+    faqs: [
+      { q: "What changed from Seedance 2.5 to 2.6?", a: "Seedance 2.6 adds 4K output and improves fast motion and camera control. Both versions support 30-second clips. [Seedance 2.5](/models/seedance-2-5) also offers a lower-cost 480p setting." },
+      { q: "Can I change a clip without making it longer?", a: "Yes. Attach the clip, choose Edit and leave duration on Auto. Describe what should change and what should stay in place. Choose Extend when you want new footage after the last frame." },
+    ],
+    alternatives: [
+      { slug: "seedance-2-5", why: "Try a composition at 480p before spending more on a final shot." },
+      { slug: "gemini-omni-flash-1-2", why: "Draft at 360p and render a short clip in 4K." },
+      { slug: "pixverse-v7", why: "Generate a continuous take up to 60 seconds long." },
+    ],
+    tools: ["/text-to-video", "/image-to-video", "/ai-video-editor", "/ai-video-extender"],
+  },
+  {
+    id: "meta:muse@image-2",
+    slug: "muse-image-2",
+    updated: "2026-12-19",
+    name: "Muse Image 2",
+    maker: "Meta",
+    title: "Meta Muse Image 2 – AI Image Generator and Editor",
+    description: "Generate images and edit photos with Meta Muse Image 2. Combine up to 10 references, try a poster prompt and check output sizes and pricing per image.",
+    h1: "Meta Muse Image 2 AI image generator and editor",
+    summary: "Make posters, product photos and first frames from text and up to 10 reference images.",
+    intro: "Give Muse Image 2 a product photo, a location and a few words about the light. Meta’s image model can combine those references into a new scene or edit a single photo. You can also start with text alone.",
+    audio: false,
+    strengths: [
+      "Assign each reference a job. Ask for the bottle from @Image1 on the table from @Image2, lit like @Image3.",
+      "For a local edit, name the detail to change and the details to preserve, such as the label, reflections and camera angle.",
+      "Set a headline in quotation marks and describe where it belongs in the layout.",
+    ],
+    bestFor: [
+      { title: "Product photos", body: "Reuse one pack shot across different settings while keeping the product shape and label consistent." },
+      { title: "Event posters", body: "Try a few layouts with the same short headline. Check spelling and dates before printing." },
+      { title: "Video storyboards", body: "Compose a wide opening frame, then animate it with [Muse Video 2](/models/muse-video-2) or [Seedance 2.6](/models/seedance-2-6)." },
+    ],
+    limits: [
+      "Include a prompt even when you upload a photo. Reference numbers follow the order of the attachments.",
+      "Keep the aspect ratio between 1:4 and 4:1. The model rounds each side up to a multiple of 16 before checking the ratio and the total of 262,144 to 4,608,000 pixels.",
+    ],
+    prompt: {
+      text: "Design a portrait concert poster on warm cream paper. A red ferry crosses a navy harbor at dusk. Its wake forms five thin lines like a musical staff. Across the top, print “NIGHT FERRY” in bold navy capitals. Leave the bottom quarter blank for venue details. Two ink colors, slightly grainy screen print.",
+      note: "Try 1024 × 1280 for this poster. To adapt it to a real venue, attach a waterfront photo and ask Muse to use the skyline from @Image1.",
+    },
+    faqs: [
+      { q: "How do I combine two photos in Muse Image 2?", a: "Attach both photos in the studio. Refer to the first as @Image1 and the second as @Image2. For example, place the chair from @Image1 beside the window in @Image2 and match the direction of the shadows." },
+      { q: "What size should I use for a video’s first frame?", a: "Try 1920 × 1080 for landscape or 1080 × 1920 for portrait. Save the result and attach it as the first frame in [image to video](/image-to-video)." },
+    ],
+    alternatives: [],
+    tools: [],
+  },
   {
     id: SEEDANCE,
     slug: "seedance-2-5",

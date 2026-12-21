@@ -8,11 +8,12 @@ import { cheapestPerSecond, modelSpecs, perSecond, usd } from "@/app/_seo/models
 import { Bullets, FaqList, Paragraphs, Section } from "@/app/_seo/sections";
 import { PromptBox } from "@/app/_seo/tool-page";
 import { SiteFooter } from "@/app/site-footer";
+import { getModel } from "@/lib/runware/models";
 import { absoluteUrl, OG_IMAGE } from "@/lib/site";
 
-const TITLE = "AI Video Models Compared – Seedance, Wan, Gemini & More";
+const TITLE = "AI Video and Image Models – Seedance, Muse, Wan & More";
 const DESCRIPTION =
-  "Every AI video model in one place, compared: clip length, resolution, sound, inputs and price per second. Pick the right model for each shot.";
+  "Compare AI video models by duration, resolution, audio and price. Explore image generation with Muse Image 2 and find prompt examples for each model.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -26,10 +27,9 @@ const longest = [...modelSpecs].sort((a, b) => (b.maxSeconds ?? 0) - (a.maxSecon
 const cheapest = modelSpecs.find((s) => s.fromPerSecond === cheapestPerSecond)!;
 
 /** Makers in the order they first appear in the page list, each with its models. */
-const byMaker = [...new Set(modelPages.map((m) => m.maker))].map((maker) => ({
-  maker,
-  models: modelPages.filter((m) => m.maker === maker),
-}));
+const groups = Array.from(
+  Map.groupBy(modelPages, (page) => `${page.maker} ${getModel(page.id)!.type} models`),
+);
 
 const FAQS: Faq[] = [
   {
@@ -58,7 +58,7 @@ export default function ModelsIndex() {
         data={{
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "AI video models",
+          name: "AI video and image models",
           itemListElement: modelPages.map((m, i) => ({
             "@type": "ListItem",
             position: i + 1,
@@ -71,21 +71,21 @@ export default function ModelsIndex() {
 
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-12 pb-20">
         <header className="flex max-w-3xl flex-col gap-4">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI Video Models, Compared</h1>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI Video and Image Models</h1>
           <p className="text-lg leading-8 text-zinc-700 dark:text-zinc-300">
-            There&apos;s no single best AI video model, only the best one for the shot in front of you. Some hold a scene
+            Create a still with Muse Image 2 or compare video models for your next shot. Some hold a scene
             together for 30 seconds or more, some render in 4K, some build a video around your song. Here they all are,
-            side by side. Open any model for its full specs, prices and prompt tips, or skip the reading and send the
+            side by side. Open a model guide for its full specs, prices and prompt tips, or skip the reading and send the
             same prompt to a few of them at once.
           </p>
         </header>
 
         <div className="max-w-3xl">
-          <PromptBox />
+          <PromptBox modes />
         </div>
 
         <article className="mt-6 flex flex-col gap-14">
-          <Section id="compare" title="Every model at a glance">
+          <Section id="compare" title="Video models at a glance">
             <Paragraphs
               items={[
                 "The longest clip each model makes in one generation, its top resolution, its lowest price per second, whether it generates sound, and what you can start from. Higher resolutions cost more; each model's page lists every tier.",
@@ -94,8 +94,8 @@ export default function ModelsIndex() {
             <ModelTable />
           </Section>
 
-          {byMaker.map(({ maker, models }) => (
-            <Section key={maker} title={`${maker} video models`}>
+          {groups.map(([title, models]) => (
+            <Section key={title} title={title}>
               <ul className="grid gap-4 sm:grid-cols-2">
                 {models.map((m) => {
                   const spec = modelSpecs.find((s) => s.id === m.id);

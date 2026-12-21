@@ -5,6 +5,7 @@ import minimaxH3MaxSchema from "./minimax-h3-max.json";
 import minimaxH3FastSchema from "./minimax-h3-fast.json";
 import minimaxH3MaxTurboSchema from "./minimax-h3-max-turbo.json";
 import bytedanceSeedance25Schema from "./bytedance-seedance-2-5.json";
+import bytedanceSeedance26Schema from "./bytedance-seedance-2-6.json";
 import alibabaWan30Schema from "./alibaba-wan3-0.json";
 import alibabaWan30PrimeSchema from "./alibaba-wan3-0-prime.json";
 import bflFlux3VideoSchema from "./bfl-flux-3-video.json";
@@ -18,6 +19,7 @@ export const individualModelSchemas: Record<string, any> = {
   "minimax:h3@fast": minimaxH3FastSchema,
   "minimax:h3@max-turbo": minimaxH3MaxTurboSchema,
   "bytedance:seedance@2.5": bytedanceSeedance25Schema,
+  "bytedance:seedance@2.6": bytedanceSeedance26Schema,
   "alibaba:wan@3.0": alibabaWan30Schema,
   "alibaba:wan@3.0-prime": alibabaWan30PrimeSchema,
   "bfl:flux@3-video": bflFlux3VideoSchema,
@@ -32,6 +34,7 @@ export const individualRunwareModels: NormalizedRunwareModel[] = [
   parseRunwareModelSchema(minimaxH3FastSchema),
   parseRunwareModelSchema(minimaxH3MaxTurboSchema),
   parseRunwareModelSchema(bytedanceSeedance25Schema),
+  parseRunwareModelSchema(bytedanceSeedance26Schema),
   parseRunwareModelSchema(alibabaWan30Schema),
   parseRunwareModelSchema(alibabaWan30PrimeSchema),
   parseRunwareModelSchema(bflFlux3VideoSchema),
@@ -74,6 +77,7 @@ export {
   minimaxH3FastSchema,
   minimaxH3MaxTurboSchema,
   bytedanceSeedance25Schema,
+  bytedanceSeedance26Schema,
   alibabaWan30Schema,
   alibabaWan30PrimeSchema,
   bflFlux3VideoSchema,

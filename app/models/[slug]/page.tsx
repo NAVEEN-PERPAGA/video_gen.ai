@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import { PlainHeader } from "@/app/_seo/article";
 import { type Faq, faqPageLd, JsonLd } from "@/app/_seo/json-ld";
 import { type ModelPage, modelPageBySlug, modelPages } from "@/app/_seo/model-pages";
-import { aspectRatios, modelSpecs, priceTiers, usd, videoModel } from "@/app/_seo/models";
+import { aspectRatios, modelSpecs, priceTiers, usd } from "@/app/_seo/models";
 import { RichText } from "@/app/_seo/rich-text";
 import { Bullets, Cards, FaqList, Paragraphs, Section, Table } from "@/app/_seo/sections";
 import { PromptBox } from "@/app/_seo/tool-page";
 import { SiteFooter } from "@/app/site-footer";
-import type { RunwareModel } from "@/lib/runware/models";
+import { getModel, type RunwareModel } from "@/lib/runware/models";
 import { absoluteUrl, OG_IMAGE, toolLinks } from "@/lib/site";
 
 // Only the models in app/_seo/model-pages.ts have pages; anything else is a 404.
@@ -32,15 +32,15 @@ export async function generateMetadata({ params }: PageProps<"/models/[slug]">):
   };
 }
 
-/** One video model: what it is, its specs and prices (from data/video/models), how to use it, and alternatives. */
+/** One model with specs, prices, how to use it, and alternatives. */
 export default async function ModelPageView({ params }: PageProps<"/models/[slug]">) {
   const page = modelPageBySlug((await params).slug);
   if (!page) notFound();
-  const model = videoModel(page.id);
-  const spec = modelSpecs.find((s) => s.id === page.id)!;
+  const model = getModel(page.id)!;
+  const spec = modelSpecs.find((s) => s.id === page.id);
   const path = `/models/${page.slug}`;
   // The shortest clip quoted in prices: 5 seconds, or the model's minimum if longer.
-  const short = Math.max(5, spec.minSeconds ?? 5);
+  const short = Math.max(5, spec?.minSeconds ?? 5);
   const faqs = [...page.faqs, ...(page.faqs.some((f) => /cost/i.test(f.q)) ? [] : [costFaq(page, model, short)])];
   const tools = page.tools.map((href) => toolLinks.find((l) => l.href === href)).filter((l) => l !== undefined);
 
@@ -53,7 +53,7 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
-            { "@type": "ListItem", position: 2, name: "AI video models", item: absoluteUrl("/models") },
+            { "@type": "ListItem", position: 2, name: "AI models", item: absoluteUrl("/models") },
             { "@type": "ListItem", position: 3, name: page.name, item: absoluteUrl(path) },
           ],
         }}
@@ -63,7 +63,7 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 pt-10 pb-20">
         <nav aria-label="Breadcrumb" className="text-sm text-zinc-600 dark:text-zinc-400">
           <Link href="/models" className="hover:underline">
-            AI video models
+            AI models
           </Link>
           <span aria-hidden="true"> / </span>
           <span>{page.maker}</span>
@@ -76,11 +76,15 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
           </p>
         </header>
 
-        <PromptBox hidden={{ model: page.slug }} placeholder={`Describe a shot to make with ${page.name}…`} />
+        <PromptBox
+          hidden={{ model: page.slug }}
+          media={model.type}
+          placeholder={`Describe the ${model.type} you want to make with ${page.name}…`}
+        />
 
         <article className="mt-6 flex flex-col gap-14">
           <Section id="specs" title={`${page.name} specs`}>
-            <Specs page={page} model={model} spec={spec} />
+            {spec ? <Specs page={page} model={model} spec={spec} /> : <ImageSpecs model={model} />}
           </Section>
 
           <Section id="pricing" title={`${page.name} pricing`}>
@@ -106,29 +110,31 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
             <Paragraphs items={[page.prompt.note]} />
           </Section>
 
-          <Section id="alternatives" title={`Alternatives to ${page.name}`}>
-            <ul className="grid gap-4 sm:grid-cols-3">
-              {page.alternatives.map((alt) => {
-                const other = modelPageBySlug(alt.slug)!;
-                return (
-                  <li key={alt.slug}>
-                    <Link
-                      href={`/models/${other.slug}`}
-                      className="flex h-full flex-col gap-1.5 rounded-xl border border-black/10 p-5 transition hover:border-indigo-400 dark:border-white/15"
-                    >
-                      <span className="font-semibold">{other.name}</span>
-                      <span className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">{alt.why}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              <Link href="/models" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
-                Compare every AI video model
-              </Link>
-            </p>
-          </Section>
+          {page.alternatives.length > 0 && (
+            <Section id="alternatives" title={`Alternatives to ${page.name}`}>
+              <ul className="grid gap-4 sm:grid-cols-3">
+                {page.alternatives.map((alt) => {
+                  const other = modelPageBySlug(alt.slug)!;
+                  return (
+                    <li key={alt.slug}>
+                      <Link
+                        href={`/models/${other.slug}`}
+                        className="flex h-full flex-col gap-1.5 rounded-xl border border-black/10 p-5 transition hover:border-indigo-400 dark:border-white/15"
+                      >
+                        <span className="font-semibold">{other.name}</span>
+                        <span className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">{alt.why}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                <Link href="/models" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+                  Compare every AI video model
+                </Link>
+              </p>
+            </Section>
+          )}
 
           {tools.length > 0 && (
             <Section id="tools" title={`Use ${page.name} for`}>
@@ -157,6 +163,20 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
   );
 }
 
+function ImageSpecs({ model }: { model: RunwareModel }) {
+  const { width, numberResults, settings } = model.input;
+  return (
+    <SpecRows rows={[
+      ["Made by", model.organisation],
+      ["Starts from", "A text prompt with optional reference images"],
+      ["Extra inputs", inputs(model).join(", ")],
+      ["Width and height", `${width.minimum} to ${width.maximum} pixels per side, subject to the limits below`],
+      ["Thinking level", settings.properties!.thinkingLevel.enum!.join(" or ")],
+      ["Images per request", `${numberResults.minimum} to ${numberResults.maximum}`],
+    ]} />
+  );
+}
+
 function Specs({
   page,
   model,
@@ -181,6 +201,10 @@ function Specs({
     const options = fps.enum as number[] | undefined;
     rows.push(["Frame rate", options ? `${options.join(", ")} fps` : `${fps.minimum} to ${fps.maximum} fps`]);
   }
+  return <SpecRows rows={rows} />;
+}
+
+function SpecRows({ rows }: { rows: [string, string][] }) {
   return (
     <dl className="divide-y divide-black/10 rounded-xl border border-black/10 dark:divide-white/15 dark:border-white/15">
       {rows.map(([label, value]) => (
@@ -215,6 +239,19 @@ function inputs(model: RunwareModel): string[] {
 
 function Pricing({ model, short }: { model: RunwareModel; short: number }) {
   const pricing = model.pricing;
+  if (model.type === "image") {
+    const price = pricing!.perImage!["*"];
+    return (
+      <>
+        <Table
+          caption={`${model.name} price by image count`}
+          head={["Images", "Estimated cost"]}
+          rows={[1, 4, 10].map((n) => [String(n), usd(n * price)])}
+        />
+        <Paragraphs items={["The same rate applies to new images and edits. Check your estimate in the studio before generating. See [plans and credits](/pricing)."]} />
+      </>
+    );
+  }
   const tiers = priceTiers(model);
   const checked = pricing?.checked;
   return (
@@ -243,6 +280,12 @@ function Pricing({ model, short }: { model: RunwareModel; short: number }) {
 }
 
 function costFaq(page: ModelPage, model: RunwareModel, short: number): Faq {
+  if (model.type === "image") {
+    return {
+      q: `How much does ${page.name} cost?`,
+      a: `Each output costs ${usd(model.pricing!.perImage!["*"])} at any supported size, including edits with reference photos.`,
+    };
+  }
   const tiers = priceTiers(model);
   const low = tiers[0];
   const high = tiers.at(-1)!;

@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { PlainHeader } from "@/app/_seo/article";
 import { articles } from "./articles";
-import { HomeComposer } from "@/app/_seo/home-composer";
+import { GoogleSignInButton } from "@/app/google-sign-in-button";
+import { HoverVideo } from "@/app/_seo/hover-video";
 import { JsonLd } from "@/app/_seo/json-ld";
 import { modelPageBySlug } from "@/app/_seo/model-pages";
 import { modelSpecs } from "@/app/_seo/models";
@@ -10,7 +11,7 @@ import { ModelTable } from "@/app/_seo/model-table";
 import { RichText } from "@/app/_seo/rich-text";
 import { Bullets, Cards, FaqList, Paragraphs, Section, Steps } from "@/app/_seo/sections";
 import { type Clip, clipModel, clipSource, reuse, latest, comparison } from "@/app/_seo/showcase";
-import { PromptBox, RelatedTools, ToolJsonLd } from "@/app/_seo/tool-page";
+import { RelatedTools, ToolJsonLd } from "@/app/_seo/tool-page";
 import { home } from "@/app/_seo/tools";
 import { SiteFooter } from "@/app/site-footer";
 import imageToVideoArt from "@/assets/images/image-to-video-2-3.png";
@@ -22,29 +23,10 @@ import { absoluteUrl, SITE_NAME } from "@/lib/site";
 
 const LOWEST_PLAN = Math.min(...TIERS.map((t) => t.price.month));
 
-/** Starter prompts under the box; each opens the studio on a model that suits it. */
-const EXAMPLES: { label: string; prompt: string; model?: string; mode?: "image" }[] = [
-  {
-    label: "Rainy street at dusk",
-    prompt: "A cyclist rides through a puddle on a wet city street at dusk, low tracking shot, neon reflections",
-    model: "seedance-2-5",
-  },
-  {
-    label: "Morning coffee",
-    prompt: "A slow dolly-in on a ceramic mug on a sunlit kitchen table, steam rising, shallow depth of field, warm morning light",
-    model: "ltx-2-5-fast",
-  },
-  {
-    label: "Café conversation",
-    prompt: "Two friends laugh at a café table and clink their cups, handheld close-up, natural window light",
-    model: "kling-video-4-0",
-  },
-  {
-    label: "Product photo",
-    prompt: "A glass perfume bottle on wet black stone, soft rim light, studio product photography",
-    mode: "image",
-  },
-];
+const comparisonPrompt = {
+  prompt: "A cyclist rides through a puddle on a wet city street at dusk, low tracking shot, neon reflections",
+  model: "seedance-2-5",
+};
 
 const PROMISES = [
   { title: "See the price first", body: "Every clip's cost sits right next to the button, before you click." },
@@ -93,19 +75,19 @@ export async function HomePage() {
   const models = modelSpecs.filter(m => featured.some(slug => modelPageBySlug(slug)?.id === m.id));
   return (
     <>
-      <PlainHeader />
+      <PlainHeader wide showGenerator={false} showTools={false} />
       <main className="flex w-full flex-1 flex-col pb-16">
         <Hero />
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-20 px-4">
+        <div className="flex w-full flex-col gap-20 px-4 lg:px-[4%]">
           {examples.length > 0 && <Showcase clips={examples} />}
           <Section id="compare" title="One prompt, different AI video models">
             {matched.length ? <>
               <blockquote className="max-w-3xl leading-7">{matched[0].prompt}</blockquote>
               <ClipGrid clips={matched} />
             </> : <>
-              <p>Try this camera test in the generator above. Choose Compare and add Seedance, Kling, Wan and Gemini. Match the duration and resolution where possible.</p>
-              <blockquote className="rounded-xl bg-indigo-500/10 p-5 leading-7">{EXAMPLES[0].prompt}</blockquote>
-              <Link prefetch={false} className="font-medium underline" href={{pathname:"/generate", query:{prompt:EXAMPLES[0].prompt,model:EXAMPLES[0].model}}}>Start with Seedance →</Link>
+              <p>Try this camera test in the studio. Choose Compare and add Seedance, Kling, Wan and Gemini. Match the duration and resolution where possible.</p>
+              <blockquote className="rounded-xl bg-indigo-500/10 p-5 leading-7">{comparisonPrompt.prompt}</blockquote>
+              <Link prefetch={false} className="font-medium underline" href={{pathname:"/generate", query:{prompt:comparisonPrompt.prompt,model:comparisonPrompt.model}}}>Start with Seedance →</Link>
             </>}
             <p>Watch the same moment in each take. Does the subject keep its shape? Does the camera follow the requested path? Replay with sound to check timing.</p>
             <Link className="underline" href="/blog/seedance-vs-kling">Compare Seedance and Kling settings and costs →</Link>
@@ -114,10 +96,12 @@ export async function HomePage() {
           <Workflow />
           <Illustrations />
 
-          <article className="flex max-w-3xl flex-col gap-14">
-            <Section id="how-to" title={home.howTo.title}>
-              <Steps steps={home.howTo.steps} />
-            </Section>
+          <article className="grid gap-14 lg:grid-cols-2">
+            <div className="lg:col-span-2">
+              <Section id="how-to" title={home.howTo.title}>
+                <Steps steps={home.howTo.steps} />
+              </Section>
+            </div>
             {home.sections.map((s) => (
               <Section key={s.title} title={s.title}>
                 {s.paragraphs && <Paragraphs items={s.paragraphs} />}
@@ -138,7 +122,7 @@ export async function HomePage() {
 
           <Pricing />
 
-          <article className="flex max-w-3xl flex-col gap-14">
+          <article className="grid gap-14 xl:grid-cols-2">
             <Section id="use-cases" title={home.useCases.title}>
               <Cards items={home.useCases.items} />
             </Section>
@@ -154,13 +138,10 @@ export async function HomePage() {
             }))} />
             <Link className="underline" href="/blog">All guides</Link>
           </Section>
-          <ClosingCta />
-          <div className="max-w-3xl">
-            <RelatedTools paths={home.related} />
-          </div>
+          <RelatedTools paths={home.related} />
         </div>
       </main>
-      <SiteFooter className="pb-12" />
+      <SiteFooter wide className="pb-12" />
 
       <ToolJsonLd tool={home} />
       <JsonLd
@@ -195,37 +176,16 @@ function Hero() {
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgb(99_102_241/0.18),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgb(99_102_241/0.25),transparent_60%)]"
       />
-      <div className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 pt-8 pb-10 text-center sm:pt-14">
+      <div className="flex w-full flex-col items-center gap-6 px-4 lg:px-[4%] pt-8 pb-10 text-center sm:pt-14">
         <p className="rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300">
           {distinctVideoModels.length} video models · {imageModels.length} image models · one prompt box
         </p>
         <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{home.h1}</h1>
-        <p className="text-lg leading-8 text-pretty text-zinc-700 dark:text-zinc-300">
+        <p className="max-w-3xl text-lg leading-8 text-pretty text-zinc-700 dark:text-zinc-300">
           <RichText text={home.intro} />
         </p>
 
-        <div className="flex w-full flex-col items-center gap-3 text-left">
-          <HomeComposer placeholder={home.preset.placeholder} />
-          <ul className="flex flex-wrap justify-center gap-2 text-sm" aria-label="Example prompts">
-            {EXAMPLES.map((e) => {
-              const page = e.model ? modelPageBySlug(e.model) : undefined;
-              const query = { prompt: e.prompt, ...(page && { model: page.slug }), ...(e.mode && { mode: e.mode }) };
-              return (
-                <li key={e.label}>
-                  <Link
-                    prefetch={false}
-                    href={{ pathname: "/generate", query }}
-                    title={e.prompt}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-background px-3 py-1.5 text-zinc-700 transition hover:border-indigo-400 hover:text-indigo-700 dark:border-white/15 dark:text-zinc-300 dark:hover:text-indigo-300"
-                  >
-                    {e.label}
-                    <span className="text-zinc-500">· {page?.name ?? "Image"}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <GoogleSignInButton next="/generate" label="Continue with Google" />
 
         <ul className="mt-4 grid w-full gap-3 text-left sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
           {PROMISES.map((p) => (
@@ -266,7 +226,16 @@ function Makers() {
 
 function Showcase({ clips }: { clips: Clip[] }) {
   return <Section id="showcase" title="AI video generator examples">
-    <ClipGrid clips={clips} />
+    <div className={`grid grid-cols-2 gap-4 ${clips.length <= 4 ? "md:grid-cols-4" : "sm:grid-cols-3 xl:grid-cols-6"}`}>
+      {clips.map(c => (
+        <HoverVideo
+          key={c.id}
+          poster={c.thumbnailUrl || undefined}
+          label={c.title}
+          src={clipSource(c)}
+        />
+      ))}
+    </div>
     <Link href="/explore" className="font-medium underline">Explore more videos and prompts →</Link>
   </Section>;
 }
@@ -386,25 +355,5 @@ function Pricing() {
         Compare plans →
       </Link>
     </Section>
-  );
-}
-
-function ClosingCta() {
-  return (
-    <section
-      aria-labelledby="start"
-      className="flex flex-col items-center gap-5 rounded-2xl border border-indigo-500/20 bg-indigo-500/[0.06] px-4 py-10 text-center sm:px-10"
-    >
-      <h2 id="start" className="text-2xl font-semibold tracking-tight sm:text-3xl">
-        Make your first clip
-      </h2>
-      <p className="max-w-xl text-zinc-700 dark:text-zinc-300">
-        Got an idea in your head? Type it below, pick a model and see the price before you generate. Signing up is
-        free.
-      </p>
-      <div className="flex w-full justify-center text-left">
-        <PromptBox id="prompt-end" modes placeholder={home.preset.placeholder} />
-      </div>
-    </section>
   );
 }

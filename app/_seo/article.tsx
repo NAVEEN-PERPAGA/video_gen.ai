@@ -34,16 +34,16 @@ const navLinks = [
   { href: "/blog", label: "Guides" },
 ];
 
-export function PlainHeader() {
+export function PlainHeader({ wide = false, showGenerator = true, showTools = true }: { wide?: boolean; showGenerator?: boolean; showTools?: boolean } = {}) {
   return (
     <header className="sticky top-0 z-10 border-b border-black/10 bg-background dark:border-white/15">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-1 px-2 sm:px-4">
+      <div className={`mx-auto flex h-14 w-full items-center justify-between gap-1 px-2 sm:px-4 ${wide ? "lg:px-[4%]" : "max-w-5xl"}`}>
         <SiteLogo className="text-sm font-semibold tracking-tight" />
         <nav aria-label="Site" className="flex items-center gap-1 sm:gap-2">
-          <details className="relative">
-            <summary className="cursor-pointer px-2 text-sm font-medium"><span className="hidden lg:inline">AI tools</span><span className="lg:hidden">Menu</span></summary>
-            <div className="absolute -right-24 top-9 max-h-[70vh] w-60 overflow-auto rounded-xl border border-zinc-500/30 bg-background p-2 shadow-lg sm:right-0 lg:left-0">
-              {[...navLinks, ...toolLinks, { href: "/login", label: "Log in" }].map(l => (
+          <details className={showTools ? "relative" : "relative lg:hidden"}>
+            <summary className="cursor-pointer px-2 text-sm font-medium">{showTools && <span className="hidden lg:inline">AI tools</span>}<span className="lg:hidden">Menu</span></summary>
+            <div className={`absolute top-9 max-h-[70vh] w-60 overflow-auto rounded-xl border border-zinc-500/30 bg-background p-2 shadow-lg ${showTools ? "-right-24 sm:right-0 lg:left-0" : "right-0 min-[390px]:-right-16"}`}>
+              {[...navLinks, ...(showTools ? toolLinks : []), { href: "/login", label: "Log in" }].map(l => (
                 <Link key={l.href} prefetch={false} href={l.href}
                   className="block rounded-md px-3 py-2 text-sm hover:bg-indigo-500/10">
                   {l.label}
@@ -66,13 +66,15 @@ export function PlainHeader() {
           >
             Log in
           </Link>
-          <Link
-            href="/generate"
-            className="flex h-9 items-center rounded-md bg-indigo-600 px-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500"
-          >
-            <span className="sm:hidden">Try it</span>
-            <span className="hidden sm:inline">Try the AI video generator</span>
-          </Link>
+          {showGenerator && (
+            <Link
+              href="/generate"
+              className="flex h-9 items-center rounded-md bg-indigo-600 px-3 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500"
+            >
+              <span className="sm:hidden">Try it</span>
+              <span className="hidden sm:inline">Try the AI video generator</span>
+            </Link>
+          )}
         </nav>
       </div>
     </header>

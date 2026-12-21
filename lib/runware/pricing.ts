@@ -178,7 +178,7 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
   if (tier && tier !== "*") breakdown.push(`${tier} tier`);
   else if (!tier) notes.push("Size follows the input, so the price depends on its resolution.");
   const chosen = v.size.startsWith("res:") ? v.size.slice(4) : undefined;
-  if (chosen && tier && pricing.tierAliases?.[chosen] === tier) {
+  if (chosen && tier && pricing.tierAliases?.[chosen] === tier && chosen.toLowerCase() !== tier.toLowerCase()) {
     notes.push(`${chosen} is charged at the ${tier} rate, since the output size depends on the input.`);
   }
   if (fpsFactor !== 1) breakdown.push(`${v.fps ?? model.input.fps?.default} fps ×${fpsFactor}`);

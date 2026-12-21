@@ -6,10 +6,10 @@ import { blogLinks, companyLinks, toolLinks } from "@/lib/site";
 const modelLinks = modelPages.map((m) => ({ href: `/models/${m.slug}`, label: m.name }));
 
 /** Links every tool page, model page, guide and company page, so each is reachable (and crawlable) from every other. */
-export function SiteFooter({ className = "" }: { className?: string }) {
+export function SiteFooter({ className = "", wide = false }: { className?: string; wide?: boolean }) {
   return (
     <footer className={`border-t border-black/10 dark:border-white/15 ${className}`}>
-      <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className={`mx-auto grid w-full gap-8 px-4 py-10 text-sm sm:grid-cols-2 lg:grid-cols-4 ${wide ? "lg:px-[4%]" : "max-w-5xl"}`}>
         <LinkColumn label="Tools" title="Tools" links={toolLinks} />
         <LinkColumn
           label="Models"

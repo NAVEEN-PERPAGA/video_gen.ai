@@ -63,11 +63,6 @@ export default function PricingPage() {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-16 px-4 pt-12 pb-20">
         <header className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Simple pricing for every model</h1>
-          <p className="text-zinc-600 dark:text-zinc-400">
-            Pay for what you make, not for a seat. Pick a plan for monthly credits or buy
-            credits once. Every plan works with every model, you see the cost before each
-            generation, and your credits never expire.
-          </p>
         </header>
 
         <PlanPicker />

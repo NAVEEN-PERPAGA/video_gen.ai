@@ -180,11 +180,13 @@ export function PromptBox({
   placeholder,
   id = "prompt",
   modes = false,
+  media = "video",
 }: {
   hidden?: Record<string, string>;
   placeholder?: string;
   id?: string;
   modes?: boolean;
+  media?: "video" | "image";
 }) {
   return (
     <form
@@ -210,7 +212,7 @@ export function PromptBox({
         </fieldset>
       )}
       <label htmlFor={id} className="sr-only">
-        Describe your video
+        Describe your {media}
       </label>
       <textarea
         id={id}
@@ -226,7 +228,7 @@ export function PromptBox({
           type="submit"
           className="flex h-10 shrink-0 cursor-pointer items-center rounded-md bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
         >
-          <span className="group-has-[input[value=image]:checked]:hidden">Generate video</span>
+          <span className="group-has-[input[value=image]:checked]:hidden">Generate {media}</span>
           <span className="hidden group-has-[input[value=image]:checked]:inline">Generate image</span>
         </button>
       </div>

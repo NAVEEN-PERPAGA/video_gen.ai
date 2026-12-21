@@ -80,6 +80,13 @@ const PRICING = {
     promo: { factor: 0.5, until: "2026-12-23", label: "50% off until 23 Dec" },
     checked: "2026-12-10",
   },
+  "bytedance-seedance-2-6": {
+    perSecond: { "720p": 0.25483, "1080p": 0.62726, "4K": 1.0193 },
+    videoInput: { "720p": 0.30492, "1080p": 0.75468, "4K": 1.25453 },
+    videoInputKinds: ["video", "referenceVideos"],
+    tierAliases: { "4k": "4K" },
+    checked: "2026-12-19",
+  },
   "bytedance-seedance-2-5": {
     perSecond: { "480p": 0.102, "720p": 0.23, "1080p": 0.614 },
     videoInput: { "480p": 0.131, "720p": 0.295, "1080p": 0.734 },
@@ -248,6 +255,19 @@ const RULES = {
     PRESET,
     "Reference audio needs a frame image, reference image or reference video.",
     "A resolution preset needs a frame image, reference image or reference video to match.",
+  ],
+  "bytedance-seedance-2-6": [
+    "WEBM output doesn't support C2PA content marking.",
+    PAIR,
+    "Frame images can't be combined with reference media or an input video.",
+    RES_XOR,
+    "With frame images or an input video, use a resolution preset instead of an exact size.",
+    "The reference operation can't use an input video.",
+    "Enter a prompt, or add frame images, reference media or an input video.",
+    "Edit/extend operations need an input video.",
+    "The reference operation needs reference images, videos or audios.",
+    "When editing a video, duration must be Auto.",
+    PRESET,
   ],
   "bytedance-seedance-2-5": [
     PAIR,

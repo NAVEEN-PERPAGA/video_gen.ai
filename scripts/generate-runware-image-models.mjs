@@ -72,6 +72,7 @@ const PRICING = {
     checked: "2026-12-09",
   },
   "meta-muse-image": { perImage: { "*": 0.01 } },
+  "meta-muse-image-2": { perImage: { "*": 0.01 }, checked: "2026-12-19" },
   "openai-gpt-image-2-5-flare": {
     perImage: { "*": 0.0431 },
     approximate: true,
@@ -156,6 +157,7 @@ const RULES = {
     "Enter a prompt (only upscaling works without one).",
   ],
   "meta-muse-image": [PAIR, RES_XOR, PRESET_NEEDS_REFERENCE, PRESET],
+  "meta-muse-image-2": [PAIR],
   "openai-gpt-image-2-5-flare": GPT_IMAGE,
   "openai-gpt-image-2-5-sunburst": GPT_IMAGE,
   "openai-gpt-image-2-6-flare": GPT_IMAGE_2_6,

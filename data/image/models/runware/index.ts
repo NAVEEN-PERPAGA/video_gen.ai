@@ -6,6 +6,7 @@ import googleNanoBanana21 from "./google-nano-banana-2-1.json";
 import googleNanoBanana2Lite from "./google-nano-banana-2-lite.json";
 import googleNanoBanana2 from "./google-nano-banana-2.json";
 import metaMuseImage from "./meta-muse-image.json";
+import metaMuseImage2 from "./meta-muse-image-2.json";
 import openaiGptImage25Flare from "./openai-gpt-image-2-5-flare.json";
 import openaiGptImage25Sunburst from "./openai-gpt-image-2-5-sunburst.json";
 import openaiGptImage26Flare from "./openai-gpt-image-2-6-flare.json";
@@ -21,6 +22,7 @@ export const runwareImageModels = [
   googleNanoBanana2Lite,
   googleNanoBanana2,
   metaMuseImage,
+  metaMuseImage2,
   openaiGptImage25Flare,
   openaiGptImage25Sunburst,
   openaiGptImage26Flare,
@@ -37,6 +39,7 @@ export {
   googleNanoBanana2Lite,
   googleNanoBanana2,
   metaMuseImage,
+  metaMuseImage2,
   openaiGptImage25Flare,
   openaiGptImage25Sunburst,
   openaiGptImage26Flare,
