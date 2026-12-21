@@ -56,7 +56,7 @@ export function ToolPage({ tool }: { tool: ToolContent }) {
         { "@type": "ListItem", position: 1, name: "AI Video Generator", item: absoluteUrl("/") },
         { "@type": "ListItem", position: 2, name: tool.h1, item: absoluteUrl(tool.path) }
       ] }} />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-12 pb-16">
+      <main className="flex w-full flex-1 flex-col gap-8 px-4 lg:px-[4%] pt-12 pb-16">
         <div className="flex flex-col gap-4">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{tool.h1}</h1>
           <p className="max-w-3xl text-lg leading-8 text-zinc-700 dark:text-zinc-300">
@@ -82,7 +82,7 @@ export function ToolPage({ tool }: { tool: ToolContent }) {
 
         <ToolJsonLd tool={tool} />
 
-        <article className="mt-8 flex max-w-3xl flex-col gap-14">
+        <article className="mt-8 flex flex-col gap-14">
           <Section id="how-to" title={tool.howTo.title}>
             <Steps steps={tool.howTo.steps} />
           </Section>
@@ -112,7 +112,7 @@ export function ToolPage({ tool }: { tool: ToolContent }) {
           <RelatedTools paths={tool.related} />
         </article>
       </main>
-      <SiteFooter className="pb-12" />
+      <SiteFooter wide className="pb-12" />
     </>
   );
 }
@@ -192,7 +192,7 @@ export function PromptBox({
     <form
       action="/generate"
       method="get"
-      className="group flex w-full max-w-3xl flex-col gap-3 rounded-2xl border border-black/10 bg-white p-3 shadow-sm focus-within:border-indigo-400 dark:border-white/15 dark:bg-zinc-900"
+      className="group flex w-full flex-col gap-3 rounded-2xl border border-black/10 bg-white p-3 shadow-sm focus-within:border-indigo-400 dark:border-white/15 dark:bg-zinc-900"
     >
       {Object.entries(hidden).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />

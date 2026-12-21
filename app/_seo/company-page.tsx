@@ -34,7 +34,7 @@ export function CompanyPage({
   return (
     <>
       <PlainHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-10 pb-20">
+      <main className="w-full flex-1 px-4 lg:px-[4%] pt-10 pb-20">
         <header className="mb-10 flex flex-col gap-3">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
           {updated && (
@@ -47,9 +47,9 @@ export function CompanyPage({
           )}
           {intro && <Paragraphs items={[intro]} />}
         </header>
-        <div className="flex flex-col gap-10">{children}</div>
+        <div className="grid gap-10 xl:grid-cols-2">{children}</div>
       </main>
-      <SiteFooter className="pb-12" />
+      <SiteFooter wide className="pb-12" />
     </>
   );
 }

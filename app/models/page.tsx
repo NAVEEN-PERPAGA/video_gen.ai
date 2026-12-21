@@ -6,7 +6,6 @@ import { modelPageHref, modelPages } from "@/app/_seo/model-pages";
 import { ModelTable } from "@/app/_seo/model-table";
 import { cheapestPerSecond, modelSpecs, perSecond, usd } from "@/app/_seo/models";
 import { Bullets, FaqList, Paragraphs, Section } from "@/app/_seo/sections";
-import { PromptBox } from "@/app/_seo/tool-page";
 import { SiteFooter } from "@/app/site-footer";
 import { getModel } from "@/lib/runware/models";
 import { absoluteUrl, OG_IMAGE } from "@/lib/site";
@@ -69,7 +68,7 @@ export default function ModelsIndex() {
       />
       <JsonLd data={faqPageLd(FAQS)} />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-4 pt-12 pb-20">
+      <main className="flex w-full flex-1 flex-col gap-8 px-4 lg:px-[4%] pt-12 pb-20">
         <header className="flex max-w-3xl flex-col gap-4">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI Video and Image Models</h1>
           <p className="text-lg leading-8 text-zinc-700 dark:text-zinc-300">
@@ -80,11 +79,7 @@ export default function ModelsIndex() {
           </p>
         </header>
 
-        <div className="max-w-3xl">
-          <PromptBox modes />
-        </div>
-
-        <article className="mt-6 flex flex-col gap-14">
+        <article className="flex flex-col gap-14">
           <Section id="compare" title="Video models at a glance">
             <Paragraphs
               items={[
@@ -96,7 +91,7 @@ export default function ModelsIndex() {
 
           {groups.map(([title, models]) => (
             <Section key={title} title={title}>
-              <ul className="grid gap-4 sm:grid-cols-2">
+              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {models.map((m) => {
                   const spec = modelSpecs.find((s) => s.id === m.id);
                   return (
@@ -142,7 +137,7 @@ export default function ModelsIndex() {
           </Section>
         </article>
       </main>
-      <SiteFooter className="pb-12" />
+      <SiteFooter wide className="pb-12" />
     </>
   );
 }

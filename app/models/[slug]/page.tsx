@@ -7,7 +7,6 @@ import { type ModelPage, modelPageBySlug, modelPages } from "@/app/_seo/model-pa
 import { aspectRatios, modelSpecs, priceTiers, usd } from "@/app/_seo/models";
 import { RichText } from "@/app/_seo/rich-text";
 import { Bullets, Cards, FaqList, Paragraphs, Section, Table } from "@/app/_seo/sections";
-import { PromptBox } from "@/app/_seo/tool-page";
 import { SiteFooter } from "@/app/site-footer";
 import { getModel, type RunwareModel } from "@/lib/runware/models";
 import { absoluteUrl, OG_IMAGE, toolLinks } from "@/lib/site";
@@ -60,7 +59,7 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
       />
       <JsonLd data={faqPageLd(faqs)} />
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 pt-10 pb-20">
+      <main className="flex w-full flex-1 flex-col gap-8 px-4 lg:px-[4%] pt-10 pb-20">
         <nav aria-label="Breadcrumb" className="text-sm text-zinc-600 dark:text-zinc-400">
           <Link href="/models" className="hover:underline">
             AI models
@@ -76,13 +75,7 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
           </p>
         </header>
 
-        <PromptBox
-          hidden={{ model: page.slug }}
-          media={model.type}
-          placeholder={`Describe the ${model.type} you want to make with ${page.name}…`}
-        />
-
-        <article className="mt-6 flex flex-col gap-14">
+        <article className="flex flex-col gap-14">
           <Section id="specs" title={`${page.name} specs`}>
             {spec ? <Specs page={page} model={model} spec={spec} /> : <ImageSpecs model={model} />}
           </Section>
@@ -158,7 +151,7 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
           </Section>
         </article>
       </main>
-      <SiteFooter className="pb-12" />
+      <SiteFooter wide className="pb-12" />
     </>
   );
 }

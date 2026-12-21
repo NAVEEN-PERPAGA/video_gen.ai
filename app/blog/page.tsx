@@ -14,14 +14,14 @@ export default function BlogIndex() {
   return (
     <>
       <PlainHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-10 pb-20">
+      <main className="w-full flex-1 px-4 lg:px-[4%] pt-10 pb-20">
         <h1 className="mb-8 text-3xl font-semibold tracking-tight">AI video guides</h1>
-        <ul className="flex flex-col gap-4">
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {articles.map((a) => (
             <li key={a.path}>
               <Link
                 href={a.path}
-                className="block rounded-xl border border-black/10 p-6 transition hover:border-indigo-400 dark:border-white/15"
+                className="block h-full rounded-xl border border-black/10 p-6 transition hover:border-indigo-400 dark:border-white/15"
               >
                 <h2 className="text-lg font-semibold">{a.h1}</h2>
                 <p className="mt-2 text-zinc-700 dark:text-zinc-300">{a.description}</p>
@@ -30,7 +30,7 @@ export default function BlogIndex() {
           ))}
         </ul>
       </main>
-      <SiteFooter className="pb-12" />
+      <SiteFooter wide className="pb-12" />
     </>
   );
 }

@@ -32,7 +32,7 @@ export default async function ExplorePage() {
   return (
     <>
       <PlainHeader />
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 pt-12 pb-20">
+      <main className="flex w-full flex-1 flex-col gap-10 px-4 lg:px-[4%] pt-12 pb-20">
         <header className="flex flex-col items-start gap-5">
           <Link
             href="/generate"
@@ -58,7 +58,7 @@ export default async function ExplorePage() {
           </ExploreAdminProvider>
         )}
       </main>
-      <SiteFooter className="pb-12" />
+      <SiteFooter wide className="pb-12" />
     </>
   );
 }

@@ -60,20 +60,18 @@ export default function PricingPage() {
       />
       <JsonLd data={faqPageLd(FAQS)} />
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-16 px-4 pt-12 pb-20">
-        <header className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
+      <main className="flex w-full flex-1 flex-col gap-16 px-4 lg:px-[4%] pt-12 pb-20">
+        <header className="flex flex-col items-center gap-3 text-center">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Simple pricing for every model</h1>
         </header>
 
         <PlanPicker />
 
-        <div className="mx-auto w-full max-w-3xl">
-          <Section id="faq" title="Frequently asked questions">
-            <FaqList faqs={FAQS} />
-          </Section>
-        </div>
+        <Section id="faq" title="Frequently asked questions">
+          <FaqList faqs={FAQS} />
+        </Section>
       </main>
-      <SiteFooter className="pb-12" />
+      <SiteFooter wide className="pb-12" />
     </>
   );
 }

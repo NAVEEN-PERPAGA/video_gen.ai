@@ -25,7 +25,7 @@ export default async function Watch({ params }: Props) {
   const url = absoluteUrl(`/explore/${v.id}`);
   return <>
     <PlainHeader />
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-10">
+    <main className="flex w-full flex-col gap-5 px-4 lg:px-[4%] py-10">
       <nav aria-label="Breadcrumb"><Link href="/">AI video generator</Link> / <Link href="/explore">Explore</Link></nav>
       <h1 className="text-3xl font-semibold">{v.title}</h1>
       <video poster={v.thumbnailUrl || undefined} controls playsInline preload="metadata" aria-label={v.title} src={clipSource(v)}
@@ -47,6 +47,6 @@ export default async function Watch({ params }: Props) {
           "@type":"ListItem", position:i+1, name, item:[absoluteUrl("/"), absoluteUrl("/explore"), url][i]
         })) }} />
     </main>
-    <SiteFooter />
+    <SiteFooter wide />
   </>;
 }

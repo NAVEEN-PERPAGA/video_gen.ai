@@ -75,7 +75,7 @@ export async function HomePage() {
   const models = modelSpecs.filter(m => featured.some(slug => modelPageBySlug(slug)?.id === m.id));
   return (
     <>
-      <PlainHeader wide showGenerator={false} showTools={false} />
+      <PlainHeader />
       <main className="flex w-full flex-1 flex-col pb-16">
         <Hero />
         <div className="flex w-full flex-col gap-20 px-4 lg:px-[4%]">
