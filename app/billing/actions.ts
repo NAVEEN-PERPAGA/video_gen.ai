@@ -10,7 +10,7 @@ export type BillingActionState = { error?: string } | undefined;
 const INTERVALS: readonly Interval[] = ["month", "once"];
 
 /**
- * Starts a Dodo checkout for a tier at an interval and sends the browser to
+ * Starts a Dodo checkout for a plan or credit top-up and sends the browser to
  * it. Credits are added by the API when Dodo confirms the payment (webhook),
  * not by coming back from checkout. Signed out: sign in first, then back to
  * the pricing page.
@@ -18,7 +18,21 @@ const INTERVALS: readonly Interval[] = ["month", "once"];
 export async function startCheckout(_: BillingActionState, formData: FormData): Promise<BillingActionState> {
   const tier = TIERS.find((t) => t.id === formData.get("tier"));
   const interval = INTERVALS.find((i) => i === formData.get("interval"));
-  if (!tier || !interval) return { error: "Unknown plan." };
+  let item;
+  if (formData.get("interval") === "custom") {
+    const raw = String(formData.get("amount") ?? "").trim();
+    if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) {
+      return { error: "Enter a USD amount with up to two decimal places." };
+    }
+    const amountCents = Math.round(Number(raw) * 100);
+    if (amountCents < 500 || !Number.isSafeInteger(amountCents * 10_000)) {
+      return { error: "Enter a valid amount of at least $5." };
+    }
+    item = { amountCents };
+  } else {
+    if (!tier || !interval) return { error: "Unknown plan." };
+    item = checkoutItem(tier.id, interval);
+  }
 
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();
@@ -28,7 +42,7 @@ export async function startCheckout(_: BillingActionState, formData: FormData): 
   try {
     ({ checkoutUrl } = await apiFetch<{ checkoutUrl: string }>("/me/credits/checkout", {
       method: "POST",
-      body: JSON.stringify(checkoutItem(tier.id, interval)),
+      body: JSON.stringify(item),
     }));
   } catch (err) {
     return { error: errorMessages(err, "Could not start the checkout.").join(" ") };

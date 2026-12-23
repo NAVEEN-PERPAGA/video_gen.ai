@@ -4,7 +4,7 @@ import { type AssetItem, autoAdjust, type ComposerValues, initialValues } from "
 /**
  * Video extension: continuing a clip past its last frame. Runware has no
  * separate extend task; these models extend through `inputs.video`:
- *  - Seedance 2.6, 2.5, 2.5 Flash, HappyWan (on Runware and on fal) and HappyWan Prime with `settings.operation: "extend"`
+ *  - Seedance 2.6, 2.6 Flash, 2.5, 2.5 Flash, HappyWan (on Runware and on fal) and HappyWan Prime with `settings.operation: "extend"`
  *    (without it, the prompt decides between editing and extending). HappyWan's
  *    third operation, "reference", is implied by its reference inputs, so the
  *    Edit / Extend switch replaces its operation picker too.
@@ -25,6 +25,7 @@ export const SEEDANCE_EXTEND = "bytedance:seedance@2.5";
 export const OPERATION_EXTEND_IDS = [
   SEEDANCE_EXTEND,
   "bytedance:seedance@2.6",
+  "bytedance:seedance@2.6-flash",
   "bytedance:seedance@2.5-flash",
   "alibaba:happywan@0",
   "alibaba:happywan@fal",

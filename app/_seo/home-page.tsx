@@ -21,19 +21,10 @@ import { formatUsd, TIERS } from "@/lib/plans";
 import { distinctVideoModels, imageModels, organisationLogos } from "@/lib/runware/models";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
 
-const LOWEST_PLAN = Math.min(...TIERS.map((t) => t.price.month));
-
 const comparisonPrompt = {
   prompt: "A cyclist rides through a puddle on a wet city street at dusk, low tracking shot, neon reflections",
   model: "seedance-2-5",
 };
-
-const PROMISES = [
-  { title: "See the price first", body: "Every clip's cost sits right next to the button, before you click." },
-  { title: "Failed clips are free", body: "If a generation fails, it costs you nothing." },
-  { title: "Credits never expire", body: "Pay for the clips you make. Whatever you don't use rolls over." },
-  { title: `Plans from $${LOWEST_PLAN}`, body: "Subscribe monthly, or top up once when you need more." },
-];
 
 /** Every organisation with a model in the studio and a logo to show, video makers first. */
 const MAKERS = [...new Set([...distinctVideoModels, ...imageModels].map((m) => m.organisation))].filter(
@@ -186,15 +177,6 @@ function Hero() {
         </p>
 
         <GoogleSignInButton next="/generate" label="Continue with Google" />
-
-        <ul className="mt-4 grid w-full gap-3 text-left sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-          {PROMISES.map((p) => (
-            <li key={p.title} className="rounded-xl border border-black/10 bg-background/70 p-4 dark:border-white/15">
-              <p className="font-semibold">{p.title}</p>
-              <p className="mt-1 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{p.body}</p>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

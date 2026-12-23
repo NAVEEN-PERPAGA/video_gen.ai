@@ -6,13 +6,15 @@ import minimaxH3FastSchema from "./minimax-h3-fast.json";
 import minimaxH3MaxTurboSchema from "./minimax-h3-max-turbo.json";
 import bytedanceSeedance25Schema from "./bytedance-seedance-2-5.json";
 import bytedanceSeedance26Schema from "./bytedance-seedance-2-6.json";
+import bytedanceSeedance26FlashSchema from "./bytedance-seedance-2-6-flash.json";
 import alibabaWan30Schema from "./alibaba-wan3-0.json";
 import alibabaWan30PrimeSchema from "./alibaba-wan3-0-prime.json";
 import bflFlux3VideoSchema from "./bfl-flux-3-video.json";
 import xaiGrokImagineVideo15Schema from "./xai-grok-imagine-video-1-5.json";
 
 // 1. Individual OpenAPI model schemas registry (only models with dedicated schema files)
-export const individualModelSchemas: Record<string, any> = {
+type RawSchema = Record<string, unknown>;
+export const individualModelSchemas: Record<string, RawSchema> = {
   "lightricks:ltx@2.5-fast": lightricksLtx25FastSchema,
   "minimax:h3@0": minimaxH3Schema,
   "minimax:h3@max": minimaxH3MaxSchema,
@@ -20,6 +22,7 @@ export const individualModelSchemas: Record<string, any> = {
   "minimax:h3@max-turbo": minimaxH3MaxTurboSchema,
   "bytedance:seedance@2.5": bytedanceSeedance25Schema,
   "bytedance:seedance@2.6": bytedanceSeedance26Schema,
+  "bytedance:seedance@2.6-flash": bytedanceSeedance26FlashSchema,
   "alibaba:wan@3.0": alibabaWan30Schema,
   "alibaba:wan@3.0-prime": alibabaWan30PrimeSchema,
   "bfl:flux@3-video": bflFlux3VideoSchema,
@@ -35,6 +38,7 @@ export const individualRunwareModels: NormalizedRunwareModel[] = [
   parseRunwareModelSchema(minimaxH3MaxTurboSchema),
   parseRunwareModelSchema(bytedanceSeedance25Schema),
   parseRunwareModelSchema(bytedanceSeedance26Schema),
+  parseRunwareModelSchema(bytedanceSeedance26FlashSchema),
   parseRunwareModelSchema(alibabaWan30Schema),
   parseRunwareModelSchema(alibabaWan30PrimeSchema),
   parseRunwareModelSchema(bflFlux3VideoSchema),
@@ -63,7 +67,7 @@ export function getModelInputSchema(modelKey: string): NormalizedRunwareModel["i
 /**
  * Retrieve the raw OpenAPI schema for a model if available
  */
-export function getModelRawSchema(modelKey: string): any | undefined {
+export function getModelRawSchema(modelKey: string): RawSchema | undefined {
   return individualModelSchemas[modelKey] || runwareVideoModels.find(
     (m) => m.value === modelKey || m.air_id === modelKey
   )?.rawSchema;
@@ -78,6 +82,7 @@ export {
   minimaxH3MaxTurboSchema,
   bytedanceSeedance25Schema,
   bytedanceSeedance26Schema,
+  bytedanceSeedance26FlashSchema,
   alibabaWan30Schema,
   alibabaWan30PrimeSchema,
   bflFlux3VideoSchema,

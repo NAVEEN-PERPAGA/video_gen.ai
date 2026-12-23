@@ -19,7 +19,10 @@ export const metadata: Metadata = {
  */
 export default async function AdminUploadPage() {
   const videos = await loadVideos();
-  const models = videoModels.map(({ value, name, organisation }) => ({ value, name, organisation }));
+  const falAlternatives = new Set(videoModels.filter((m) => m.provider === "fal").map((m) => m.sameModelAs));
+  const models = videoModels
+    .filter((m) => m.provider !== "runware" || !falAlternatives.has(m.value))
+    .map(({ value, name, organisation }) => ({ value, name, organisation }));
 
   return (
     <>

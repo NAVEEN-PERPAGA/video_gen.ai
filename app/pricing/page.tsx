@@ -23,6 +23,10 @@ const FAQS: Faq[] = [
     a: "Monthly plans add the plan's credits every month until you cancel. One-time purchases add the same credits once, with no subscription. Monthly suits regular creators; one-time suits a single project.",
   },
   {
+    q: "How does Pay What You Want work?",
+    a: "Choose any amount from $5 and get the same amount in credits. A $12.50 payment adds $12.50 in credits with no subscription.",
+  },
+  {
     q: "Do unused credits expire?",
     a: "Never. Unused credits stay in your account and roll over, even after you cancel.",
   },

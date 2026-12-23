@@ -115,9 +115,51 @@ const heygenVideoInput = (tier: string) => usd((pricing(HEYGEN).inputVideoPerSec
 
 export const modelPages: ModelPage[] = [
   {
+    id: "bytedance:seedance@2.6-flash",
+    slug: "seedance-2-6-flash",
+    updated: "2026-12-23",
+    name: "Seedance 2.6 Flash",
+    maker: "ByteDance",
+    title: "Seedance 2.6 Flash AI Video Generator – Pricing & Prompts",
+    description: "Create 4–30 second videos with ByteDance Seedance 2.6 Flash at 720p or 1080p. Compare prices, try a sample prompt and learn how to edit or extend a clip.",
+    h1: "Seedance 2.6 Flash AI video generator",
+    summary: "Try several takes at 720p or 1080p with synchronized sound and up to 30 seconds per clip.",
+    intro: "Seedance 2.6 Flash is ByteDance’s lower-cost option for trying different takes of the same shot. Start with a prompt or a still image, then vary the camera move or the timing. Each clip runs 4 to 30 seconds at 24 fps, with optional synchronized audio.",
+    audio: true,
+    strengths: [
+      "Set the first and last frames to plan a reveal. For a product shot, start with a closed box and end with the product in view.",
+      "Use a reference video to guide movement and an image to show what the subject should look like.",
+      "Give sound a cue the viewer can see, like a bell ringing as a shop door swings open.",
+    ],
+    bestFor: [
+      { title: "Product demos", body: "Show one action in close-up, such as a fountain pen drawing its first line of ink." },
+      { title: "Social video", body: "Try two openings for a vertical clip. Keep the subject and setting fixed and change only the first camera move." },
+      { title: "Extending a shot", body: "Add a few seconds after the main action so the viewer has time to read a caption." },
+    ],
+    limits: [
+      "Choose 720p or 1080p. For 4K output, use [Seedance 2.6](/models/seedance-2-6).",
+      "Use first and last frames separately from reference media and input video. With a frame or input clip, choose a resolution preset so the source sets the aspect ratio.",
+      "The prices above apply to text and image prompts. An input clip or a reference video raises the per-second rate.",
+    ],
+    prompt: {
+      text: "Five seconds, one continuous shot. A silver bicycle bell fills the foreground against a softly blurred flower market. A thumb flicks the lever. The bell rings once, clear and bright. As the note fades, pull back to reveal a basket full of yellow tulips.",
+      note: "Listen for the ring as the thumb moves. If the camera pulls back too early, ask it to hold the close-up for the first two seconds.",
+    },
+    faqs: [
+      { q: "How does Seedance 2.6 Flash compare with Seedance 2.6?", a: "Both can make 30-second clips with sound. Flash costs less per second at 720p and 1080p. The standard model also supports 4K." },
+      { q: "Can I change an existing video and keep its length?", a: "Yes. Upload the clip, choose Edit and leave duration on Auto. Describe the change you want, such as replacing the flowers in the basket while keeping the camera movement." },
+    ],
+    alternatives: [
+      { slug: "seedance-2-6", why: "Render a shot in 4K for a larger screen." },
+      { slug: "seedance-2-5-flash", why: "Test a composition at 480p." },
+      { slug: "pixverse-v7", why: "Make a continuous shot longer than 30 seconds." },
+    ],
+    tools: ["/text-to-video", "/image-to-video", "/ai-video-editor", "/ai-video-extender"],
+  },
+  {
     id: "bytedance:seedance@2.6",
     slug: "seedance-2-6",
-    updated: "2026-12-19",
+    updated: "2026-12-23",
     name: "Seedance 2.6",
     maker: "ByteDance",
     title: "Seedance 2.6 AI Video Generator – 4K Video with Sound",
@@ -150,6 +192,7 @@ export const modelPages: ModelPage[] = [
       { q: "Can I change a clip without making it longer?", a: "Yes. Attach the clip, choose Edit and leave duration on Auto. Describe what should change and what should stay in place. Choose Extend when you want new footage after the last frame." },
     ],
     alternatives: [
+      { slug: "seedance-2-6-flash", why: "Try several takes at a lower price per second in 720p or 1080p." },
       { slug: "seedance-2-5", why: "Try a composition at 480p before spending more on a final shot." },
       { slug: "gemini-omni-flash-1-2", why: "Draft at 360p and render a short clip in 4K." },
       { slug: "pixverse-v7", why: "Generate a continuous take up to 60 seconds long." },

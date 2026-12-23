@@ -8,9 +8,12 @@ export interface CurrentPlan {
   tierId: Tier["id"];
 }
 
-const INTERVAL_TABS: { id: Interval; label: string }[] = [
+type PricingOption = Interval | "custom";
+
+const INTERVAL_TABS: { id: PricingOption; label: string }[] = [
   { id: "month", label: "Monthly" },
   { id: "once", label: "One-time" },
+  { id: "custom", label: "Pay What You Want" },
 ];
 
 /**
@@ -19,14 +22,13 @@ const INTERVAL_TABS: { id: Interval; label: string }[] = [
  */
 export function PlanPicker() {
   const [current, setCurrent] = useState<CurrentPlan | null>(null);
-  const [interval, setBillingInterval] = useState<Interval>("month");
+  const [interval, setBillingInterval] = useState<PricingOption>("month");
 
   useEffect(() => {
     let cancelled = false;
     getCurrentPlan().then((plan) => {
       if (cancelled || !plan) return;
       setCurrent(plan);
-      setBillingInterval("month");
     });
     return () => {
       cancelled = true;
@@ -49,7 +51,7 @@ export function PlanPicker() {
               role="radio"
               aria-checked={selected}
               onClick={() => setBillingInterval(tab.id)}
-              className={`flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 text-sm font-medium transition sm:px-4 ${
+              className={`flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-xs font-medium transition sm:px-4 sm:text-sm ${
                 selected
                   ? "bg-background text-foreground shadow-sm dark:bg-white/10"
                   : "text-zinc-600 hover:text-foreground dark:text-zinc-400"
@@ -61,11 +63,15 @@ export function PlanPicker() {
         })}
       </div>
 
-      <div className="grid w-full gap-6 md:grid-cols-3">
-        {TIERS.map((tier) => (
-          <PlanCard key={tier.id} tier={tier} interval={interval} current={current} />
-        ))}
-      </div>
+      {interval === "custom" ? (
+        <CustomTopUp />
+      ) : (
+        <div className="grid w-full gap-6 md:grid-cols-3">
+          {TIERS.map((tier) => (
+            <PlanCard key={tier.id} tier={tier} interval={interval} current={current} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -156,6 +162,39 @@ function Feature({ children }: { children: ReactNode }) {
 
 const PRIMARY =
   "flex h-10 w-full cursor-pointer items-center justify-center rounded-md bg-indigo-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-wait disabled:opacity-70";
+
+function CustomTopUp() {
+  const [state, action, pending] = useActionState<BillingActionState, FormData>(startCheckout, undefined);
+  const [amount, setAmount] = useState("");
+  return (
+    <form action={action} className="flex w-full max-w-md flex-col gap-6 rounded-2xl border border-black/10 p-6 dark:border-white/15">
+      <input type="hidden" name="interval" value="custom" />
+      <header className="space-y-1.5">
+        <h2 className="text-lg font-semibold">Choose your credit amount</h2>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Every $1 adds $1 in credits. Pay once and use them anytime.
+        </p>
+      </header>
+      <div className="space-y-2">
+        <label htmlFor="top-up" className="text-sm font-medium">Amount (USD)</label>
+        <div className="flex items-center gap-2 rounded-lg border border-black/15 px-4 py-3 text-2xl focus-within:ring-2 focus-within:ring-indigo-500 dark:border-white/20">
+          <span aria-hidden="true">$</span>
+          <input
+            id="top-up" name="amount" type="number" inputMode="decimal" required
+            min="5" step="0.01" placeholder="5.00" aria-describedby="minimum"
+            value={amount} onChange={(event) => setAmount(event.target.value)}
+            className="min-w-0 flex-1 bg-transparent font-semibold tabular-nums outline-none"
+          />
+        </div>
+        <p id="minimum" className="text-sm text-zinc-600 dark:text-zinc-400">$5 minimum</p>
+      </div>
+      <button type="submit" disabled={pending} className={PRIMARY}>
+        {pending ? "Opening checkout..." : "Continue to checkout"}
+      </button>
+      <ActionError state={state} />
+    </form>
+  );
+}
 
 function CheckoutButton({ tier, interval }: { tier: Tier; interval: Interval }) {
   const [state, action, pending] = useActionState<BillingActionState, FormData>(startCheckout, undefined);

@@ -9,6 +9,7 @@ import bytedanceSeedance20Mini from "./bytedance-seedance-2-0-mini.json";
 import bytedanceSeedance25Flash from "./bytedance-seedance-2-5-flash.json";
 import bytedanceSeedance25 from "./bytedance-seedance-2-5.json";
 import bytedanceSeedance26 from "./bytedance-seedance-2-6.json";
+import bytedanceSeedance26Flash from "./bytedance-seedance-2-6-flash.json";
 import googleGeminiOmniFlash12 from "./google-gemini-omni-flash-1-2.json";
 import heygenVideo10 from "./heygen-video-1-0.json";
 import klingaiVideo40Flash from "./klingai-video-4-0-flash.json";
@@ -38,6 +39,7 @@ export const runwareModels = [
   bytedanceSeedance25Flash,
   bytedanceSeedance25,
   bytedanceSeedance26,
+  bytedanceSeedance26Flash,
   googleGeminiOmniFlash12,
   heygenVideo10,
   klingaiVideo40Flash,
@@ -68,6 +70,7 @@ export {
   bytedanceSeedance25Flash,
   bytedanceSeedance25,
   bytedanceSeedance26,
+  bytedanceSeedance26Flash,
   googleGeminiOmniFlash12,
   heygenVideo10,
   klingaiVideo40Flash,
