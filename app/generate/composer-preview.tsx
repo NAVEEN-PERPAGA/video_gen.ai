@@ -11,7 +11,7 @@ import {
 import { Dropdown, type DropdownOption } from "@/app/generate/dropdown";
 import { AlertIcon, ChevronDownIcon, MediaIcon, PaperclipIcon, PlusIcon, SparklesIcon, XIcon } from "@/app/generate/icons";
 import { CAPABILITY_LABELS, OrgLogo } from "@/app/generate/model-picker";
-import { isUpscaler, type MediaType, modelsByOrganisation, type RunwareModel } from "@/lib/runware/models";
+import { isUpscaler, type MediaType, composerModels, type RunwareModel } from "@/lib/runware/models";
 import { type CostEstimate, formatCost } from "@/lib/runware/pricing";
 import { assetKinds, choiceLabel, type ComposerValues, humanize } from "@/lib/runware/request";
 
@@ -253,19 +253,16 @@ export function previewOf({
 }
 
 /**
- * Every model of a type, grouped by maker, with its capabilities underneath (as the model picker lists them).
+ * Every model of a type, newest first, with its capabilities underneath (as the model picker lists them).
  * Models to compare with leave the upscalers out (`upscalers: false`).
  */
 function modelOptions(type: MediaType, disabled: string[] = [], upscalers = true): DropdownOption[] {
-  return modelsByOrganisation(type, { upscalers }).flatMap(([organisation, models]) =>
-    models.map((m) => ({
-      value: m.value,
-      label: m.name,
-      group: organisation,
-      description: m.capabilities.map((c) => CAPABILITY_LABELS[c] ?? c).join(" · "),
-      disabled: disabled.includes(m.value),
-    })),
-  );
+  return composerModels(type, { upscalers }).map((m) => ({
+    value: m.value,
+    label: m.name,
+    description: m.capabilities.map((c) => CAPABILITY_LABELS[c] ?? c).join(" · "),
+    disabled: disabled.includes(m.value),
+  }));
 }
 
 /** `url`'s width / height once it loads; undefined until then, or without a URL. */

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
 import { CheckIcon, ChevronDownIcon, MediaIcon } from "@/app/generate/icons";
-import { modelsByOrganisation, organisationLogos, type RunwareModel } from "@/lib/runware/models";
+import { composerModels, organisationLogos, type RunwareModel } from "@/lib/runware/models";
 import { assetKinds, assetLimit } from "@/lib/runware/request";
 import { useDismiss } from "@/lib/use-dismiss";
 
@@ -112,52 +112,45 @@ export function ModelPicker({
           aria-label={model.type === "image" ? "Image model" : "Video model"}
           className={`scroll-inset absolute ${placement === "up" ? "bottom-full mb-2" : "top-full mt-2"} left-0 z-30 max-h-[min(28rem,70vh)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-white/10 bg-[#232842]/95 p-1.5 text-slate-100 shadow-2xl backdrop-blur-xl`}
         >
-          {modelsByOrganisation(model.type).map(([organisation, models]) => (
-            <div key={organisation} className="py-1">
-              <div className="flex items-center gap-2 px-2.5 pt-1 pb-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
-                <OrgLogo organisation={organisation} className="size-4 rounded" />
-                {organisation}
-              </div>
-              {models.map((m) => {
-                const selected = m.value === model.value;
-                return (
-                  <button
-                    key={m.value}
-                    type="button"
-                    role="option"
-                    aria-selected={selected}
-                    title={m.description}
-                    onClick={() => {
-                      onChange(m.value);
-                      setOpen(false);
-                    }}
-                    className={`flex w-full cursor-pointer items-start gap-3 rounded-xl px-2.5 py-2 text-left transition ${
-                      selected ? "bg-indigo-500/15 hover:bg-indigo-500/20" : "hover:bg-white/[0.06]"
-                    }`}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5">
-                        <span className="truncate text-sm font-medium">{m.name}</span>
-                        <FalBadge model={m} />
+          {composerModels(model.type).map((m) => {
+            const selected = m.value === model.value;
+            return (
+              <button
+                key={m.value}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                title={m.description}
+                onClick={() => {
+                  onChange(m.value);
+                  setOpen(false);
+                }}
+                className={`flex w-full cursor-pointer items-start gap-3 rounded-xl px-2.5 py-2 text-left transition ${
+                  selected ? "bg-indigo-500/15 hover:bg-indigo-500/20" : "hover:bg-white/[0.06]"
+                }`}
+              >
+                <OrgLogo organisation={m.organisation} className="size-5 rounded" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5">
+                    <span className="truncate text-sm font-medium">{m.name}</span>
+                    <FalBadge model={m} />
+                  </span>
+                  <span className="mt-1 flex flex-wrap gap-1">
+                    {m.capabilities.map((c) => (
+                      <span
+                        key={c}
+                        className="rounded-full bg-white/[0.08] px-1.5 py-px text-[10px] text-slate-400"
+                      >
+                        {CAPABILITY_LABELS[c] ?? c}
                       </span>
-                      <span className="mt-1 flex flex-wrap gap-1">
-                        {m.capabilities.map((c) => (
-                          <span
-                            key={c}
-                            className="rounded-full bg-white/[0.08] px-1.5 py-px text-[10px] text-slate-400"
-                          >
-                            {CAPABILITY_LABELS[c] ?? c}
-                          </span>
-                        ))}
-                      </span>
-                      <MediaLimits model={m} />
-                    </span>
-                    {selected && <CheckIcon className="mt-0.5 size-4 shrink-0 text-indigo-300" />}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+                    ))}
+                  </span>
+                  <MediaLimits model={m} />
+                </span>
+                {selected && <CheckIcon className="mt-0.5 size-4 shrink-0 text-indigo-300" />}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

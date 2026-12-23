@@ -32,12 +32,12 @@ export default async function AdminUploadPage() {
 
         <ExploreUploader models={models} />
 
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-5">
           <h2 className="text-xl font-semibold tracking-tight">Uploaded ({videos.length})</h2>
           {videos.length === 0 ? (
             <p className="text-sm text-zinc-600 dark:text-zinc-400">Nothing yet.</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-black/10 rounded-xl border border-black/10 dark:divide-white/15 dark:border-white/15">
+            <ul className="flex flex-col gap-4">
               {videos.map((v) => (
                 <VideoRow key={v.id} video={v} models={models} />
               ))}

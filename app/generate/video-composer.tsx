@@ -73,7 +73,7 @@ import {
   getModel,
   isUpscaler,
   type MediaType,
-  modelsByOrganisation,
+  composerModels,
   type RunwareModel,
   videoModels,
 } from "@/lib/runware/models";
@@ -1749,12 +1749,10 @@ function ComparePicker({
     () =>
       open
         ? new Map(
-            modelsByOrganisation(model.type, { upscalers: false }).flatMap(([, models]) =>
-              models.map((m) => [
-                m.value,
-                estimateCost(m, m.value === model.value ? values : compareValues(m, values, model)),
-              ]),
-            ),
+            composerModels(model.type, { upscalers: false }).map((m) => [
+              m.value,
+              estimateCost(m, m.value === model.value ? values : compareValues(m, values, model)),
+            ]),
           )
         : null,
     [open, model, values],
@@ -1782,42 +1780,40 @@ function ComparePicker({
             </p>
           </div>
           <div className="scroll-inset -mx-1.5 flex max-h-72 flex-col overflow-y-auto" role="group" aria-label="Models to compare">
-            {modelsByOrganisation(model.type, { upscalers: false }).flatMap(([organisation, models]) =>
-              models.map((m) => {
-                const main = m.value === model.value;
-                const on = main || selected.includes(m.value);
-                const total = costs?.get(m.value)?.total;
-                return (
-                  <button
-                    key={m.value}
-                    type="button"
-                    role="checkbox"
-                    aria-checked={on}
-                    disabled={main || (!on && full)}
-                    title={main ? "The main model" : !on && full ? `Up to ${MAX_COMPARE_MODELS} more models` : undefined}
-                    onClick={() => onChange(on ? selected.filter((id) => id !== m.value) : [...selected, m.value])}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-1.5 py-1.5 text-left transition hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:hover:bg-transparent [&:disabled:not([aria-checked=true])]:opacity-40"
+            {composerModels(model.type, { upscalers: false }).map((m) => {
+              const main = m.value === model.value;
+              const on = main || selected.includes(m.value);
+              const total = costs?.get(m.value)?.total;
+              return (
+                <button
+                  key={m.value}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={on}
+                  disabled={main || (!on && full)}
+                  title={main ? "The main model" : !on && full ? `Up to ${MAX_COMPARE_MODELS} more models` : undefined}
+                  onClick={() => onChange(on ? selected.filter((id) => id !== m.value) : [...selected, m.value])}
+                  className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-1.5 py-1.5 text-left transition hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:hover:bg-transparent [&:disabled:not([aria-checked=true])]:opacity-40"
+                >
+                  <span
+                    className={`flex size-4 shrink-0 items-center justify-center rounded border transition ${
+                      on ? "border-indigo-400 bg-indigo-500" : "border-white/25"
+                    } ${main ? "opacity-50" : ""}`}
                   >
-                    <span
-                      className={`flex size-4 shrink-0 items-center justify-center rounded border transition ${
-                        on ? "border-indigo-400 bg-indigo-500" : "border-white/25"
-                      } ${main ? "opacity-50" : ""}`}
-                    >
-                      {on && <CheckIcon className="size-3 text-white" />}
-                    </span>
-                    <OrgLogo organisation={organisation} className="size-5 rounded" />
-                    <span className="min-w-0 flex-1 truncate text-sm">{m.name}</span>
-                    {main ? (
-                      <span className="shrink-0 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">Main</span>
-                    ) : (
-                      total !== undefined && (
-                        <span className="shrink-0 text-[11px] tabular-nums text-amber-300/80">{formatCost(total)}</span>
-                      )
-                    )}
-                  </button>
-                );
-              }),
-            )}
+                    {on && <CheckIcon className="size-3 text-white" />}
+                  </span>
+                  <OrgLogo organisation={m.organisation} className="size-5 rounded" />
+                  <span className="min-w-0 flex-1 truncate text-sm">{m.name}</span>
+                  {main ? (
+                    <span className="shrink-0 text-[10px] font-semibold tracking-wide text-slate-400 uppercase">Main</span>
+                  ) : (
+                    total !== undefined && (
+                      <span className="shrink-0 text-[11px] tabular-nums text-amber-300/80">{formatCost(total)}</span>
+                    )
+                  )}
+                </button>
+              );
+            })}
           </div>
           {selected.length > 0 && (
             <button

@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./controls.module.css";
 import { useState, useTransition } from "react";
 import type { ExploreVideo } from "@/lib/explore";
 import { updateExploreVideo } from "./actions";
@@ -35,8 +36,8 @@ export function VideoRow({ video, models }: { video: ExploreVideo; models: Model
   }
 
   return (
-    <li className="flex flex-col gap-4 p-4">
-      <div className="flex items-center gap-4">
+    <li className="flex flex-col gap-5 rounded-2xl border border-zinc-200 p-4 sm:p-5 dark:border-white/10">
+      <div className="flex flex-wrap items-center gap-4">
         {video.url ? (
           <video
             src={`${video.url}#t=0.1`}
@@ -49,7 +50,7 @@ export function VideoRow({ video, models }: { video: ExploreVideo; models: Model
             Pending
           </span>
         )}
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
+        <div className="flex min-w-0 flex-1 basis-28 flex-col gap-1.5 text-sm">
           <p className="truncate font-medium">{video.title}</p>
           {video.description && <p className="truncate text-zinc-600 dark:text-zinc-400">{video.description}</p>}
           <p className="truncate text-zinc-500">
@@ -57,12 +58,12 @@ export function VideoRow({ video, models }: { video: ExploreVideo; models: Model
             {video.status === "pending" && " · upload never finished"}
           </p>
         </div>
-        <div className="flex shrink-0 items-start gap-2">
+        <div className="ml-auto flex shrink-0 items-start gap-3">
           {!editing && (
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="cursor-pointer rounded-md border border-black/10 px-3 py-1.5 text-sm font-medium transition hover:border-indigo-500/50 hover:text-indigo-600 dark:border-white/15 dark:hover:text-indigo-400"
+              className={styles.secondary}
             >
               Edit
             </button>
@@ -74,9 +75,9 @@ export function VideoRow({ video, models }: { video: ExploreVideo; models: Model
       {editing && (
         <form
           onSubmit={onSubmit}
-          className="flex flex-col gap-4 rounded-xl border border-black/10 bg-black/[0.02] p-4 dark:border-white/15 dark:bg-white/[0.03]"
+          className="flex flex-col gap-6 border-t border-zinc-200 pt-5 sm:gap-7 sm:pt-6 dark:border-white/10"
         >
-          <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+          <div className="grid gap-6 sm:grid-cols-[2fr_1fr]">
             <Field label="Title">
               <input name="title" required maxLength={MAX.title} defaultValue={video.title} className={INPUT} />
             </Field>
@@ -106,11 +107,11 @@ export function VideoRow({ video, models }: { video: ExploreVideo; models: Model
             </p>
           )}
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:translate-y-0 disabled:cursor-default disabled:opacity-70"
+              className={styles.primary}
             >
               {pending && <Spinner />}
               {pending ? "Saving…" : "Save changes"}
@@ -122,7 +123,7 @@ export function VideoRow({ video, models }: { video: ExploreVideo; models: Model
                 setEditing(false);
                 setError(null);
               }}
-              className="h-10 cursor-pointer rounded-xl px-4 text-sm font-medium text-zinc-600 transition hover:text-foreground disabled:cursor-default dark:text-zinc-400"
+              className={styles.secondary}
             >
               Cancel
             </button>

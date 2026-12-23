@@ -1,12 +1,12 @@
 "use client";
 
+import styles from "./controls.module.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EXPLORE_VIDEO_TYPES } from "@/lib/explore";
 import type { UploadTarget } from "@/lib/uploads";
 import { completeExploreUpload, deleteExploreVideo, importExploreVideo, startExploreUpload } from "./actions";
 
-export const INPUT =
-  "w-full rounded-lg border border-black/15 bg-transparent px-3 py-2 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/20";
+export const INPUT = styles.control;
 
 /** Same limits as node_scalable's explore.schema.ts. */
 export const MAX = { title: 120, description: 2000, prompt: 4000, objectKey: 1024 };
@@ -130,17 +130,17 @@ export function ExploreUploader({ models }: { models: ModelOption[] }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="flex flex-col gap-6 rounded-2xl border border-black/10 p-6 shadow-sm dark:border-white/15"
+      className="flex flex-col gap-6 rounded-3xl border border-zinc-200 bg-white p-4 shadow-[0_8px_36px_#18183a09] sm:gap-7 sm:p-8 dark:border-white/10 dark:bg-zinc-900"
     >
       <div
         role="tablist"
         aria-label="Video source"
-        className="flex gap-1 self-start rounded-lg bg-black/5 p-1 text-sm dark:bg-white/10"
+        className="grid grid-cols-2 gap-2 rounded-2xl bg-zinc-100 p-1.5 text-sm dark:bg-zinc-950"
       >
         {(
           [
             ["file", "Upload a file"],
-            ["r2", "Already in R2"],
+            ["r2", "Import from R2"],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -153,7 +153,7 @@ export function ExploreUploader({ models }: { models: ModelOption[] }) {
               setSource(value);
               setError(null);
             }}
-            className="cursor-pointer rounded-md px-3 py-1.5 font-medium text-zinc-600 transition hover:text-foreground aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm disabled:cursor-default dark:text-zinc-400"
+            className="min-h-11 rounded-xl px-2 font-semibold text-zinc-600 transition hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-indigo-400 aria-selected:bg-white aria-selected:text-indigo-700 aria-selected:shadow-sm dark:text-zinc-400 dark:aria-selected:bg-zinc-800 dark:aria-selected:text-indigo-300"
           >
             {label}
           </button>
@@ -163,7 +163,7 @@ export function ExploreUploader({ models }: { models: ModelOption[] }) {
       {source === "file" ? (
         <Dropzone file={file} disabled={busy} onPick={pick} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+        <div className="grid items-start gap-6 sm:grid-cols-[2fr_1fr]">
           <Field label="Object key" hint="Path inside the uploads bucket, without a leading slash.">
             <input
               name="objectKey"
@@ -174,23 +174,24 @@ export function ExploreUploader({ models }: { models: ModelOption[] }) {
             />
           </Field>
           <Field label="File name" optional hint="Defaults to the key's last part.">
-            <input name="fileName" maxLength={255} className={INPUT} />
+            <input name="fileName" placeholder="neon-city.mp4" maxLength={255} className={INPUT} />
           </Field>
         </div>
       )}
 
       <Field label="Title" count={[lengths.title, MAX.title]}>
-        <input name="title" required maxLength={MAX.title} onChange={count("title")} className={INPUT} />
+        <input name="title" placeholder="Give your video a title" required maxLength={MAX.title} onChange={count("title")} className={INPUT} />
       </Field>
-      <Field label="Prompt" optional count={[lengths.prompt, MAX.prompt]} hint="The prompt that made the video.">
-        <textarea name="prompt" rows={4} maxLength={MAX.prompt} onChange={count("prompt")} className={INPUT} />
+      <Field label="Prompt" optional count={[lengths.prompt, MAX.prompt]}>
+        <textarea name="prompt" placeholder="Paste the prompt used to generate this video" rows={4} maxLength={MAX.prompt} onChange={count("prompt")} className={INPUT} />
       </Field>
-      <Field label="Model" optional hint="Shown on the card and in the viewer on /explore.">
+      <Field label="Model" optional>
         <ModelSelect models={models} defaultValue={DEFAULT_MODEL} />
       </Field>
-      <Field label="Description" optional count={[lengths.description, MAX.description]} hint="Shown in the video viewer on /explore.">
+      <Field label="Description" optional count={[lengths.description, MAX.description]}>
         <textarea
           name="description"
+          placeholder="Add a short description for Explore viewers"
           rows={3}
           maxLength={MAX.description}
           onChange={count("description")}
@@ -223,11 +224,11 @@ export function ExploreUploader({ models }: { models: ModelOption[] }) {
         </div>
       )}
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-end gap-3 pt-1 [&>button]:grow sm:[&>button]:grow-0">
         <button
           type="submit"
           disabled={busy}
-          className="group inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-indigo-500/30 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-0 disabled:translate-y-0 disabled:cursor-default disabled:opacity-70 disabled:shadow-none"
+          className={styles.primary}
         >
           {busy ? <Spinner /> : <UploadIcon />}
           {saving
@@ -242,7 +243,7 @@ export function ExploreUploader({ models }: { models: ModelOption[] }) {
           <button
             type="button"
             onClick={() => abort.current?.abort()}
-            className="h-11 cursor-pointer rounded-xl px-4 text-sm font-medium text-zinc-600 transition hover:text-foreground dark:text-zinc-400"
+            className={styles.secondary}
           >
             Cancel
           </button>
@@ -267,14 +268,14 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1.5 text-sm">
+    <label className="flex min-w-0 flex-col gap-2.5 text-sm">
       <span className="flex items-baseline justify-between gap-2">
-        <span className="font-medium">
+        <span className="inline-flex flex-wrap items-baseline gap-x-2 gap-y-1 font-semibold">
           {label}
-          {optional && <span className="font-normal text-zinc-500"> (optional)</span>}
+          {optional && <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">Optional</span>}
         </span>
-        {count && count[0] > 0 && (
-          <span className={`text-xs ${count[0] >= count[1] ? "text-red-600" : "text-zinc-500"}`}>
+        {count && (
+          <span className={`text-xs ${count[0] >= count[1] ? "text-red-600" : "tabular-nums text-zinc-500 dark:text-zinc-400"}`}>
             {count[0]}/{count[1]}
           </span>
         )}
@@ -293,9 +294,9 @@ function Dropzone({ file, disabled, onPick }: { file: File | null; disabled: boo
 
   if (file && preview) {
     return (
-      <div className="flex flex-col gap-3 rounded-xl border border-black/10 p-3 sm:flex-row sm:items-center dark:border-white/15">
+      <div className="flex flex-col gap-5 rounded-xl border border-black/10 p-4 sm:flex-row sm:items-center dark:border-white/15">
         <video src={preview} muted controls playsInline className="aspect-video w-full rounded-lg bg-black object-contain sm:w-56" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 text-sm">
           <p className="truncate font-medium">{file.name}</p>
           <p className="text-zinc-500">
             {formatBytes(file.size)} · {file.type.replace("video/", "").toUpperCase()}
@@ -304,7 +305,7 @@ function Dropzone({ file, disabled, onPick }: { file: File | null; disabled: boo
             type="button"
             disabled={disabled}
             onClick={() => onPick(null)}
-            className="mt-1 cursor-pointer self-start text-sm font-medium text-indigo-600 hover:underline disabled:cursor-default disabled:opacity-60 dark:text-indigo-400"
+            className={`${styles.secondary} mt-2 self-start`}
           >
             Choose another video
           </button>
@@ -325,20 +326,20 @@ function Dropzone({ file, disabled, onPick }: { file: File | null; disabled: boo
         setOver(false);
         if (!disabled) onPick(e.dataTransfer.files[0] ?? null);
       }}
-      className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition ${
+      className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-4 py-10 text-center transition focus-within:ring-4 focus-within:ring-indigo-400/30 ${
         over
-          ? "border-indigo-500 bg-indigo-500/5"
-          : "border-black/15 hover:border-indigo-400 hover:bg-indigo-500/5 dark:border-white/20"
+          ? "border-indigo-500 bg-indigo-500/15"
+          : "border-indigo-200 bg-indigo-50/60 hover:border-indigo-400 hover:bg-indigo-100/60 dark:border-indigo-400/35 dark:bg-indigo-500/5 dark:hover:bg-indigo-500/10"
       }`}
     >
-      <span className="flex size-12 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+      <span className="mb-1 flex size-12 items-center justify-center rounded-2xl bg-white shadow-sm dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400">
         <UploadIcon className="size-6" />
       </span>
       <span className="text-sm">
         <span className="font-semibold text-indigo-600 dark:text-indigo-400">Click to choose a video</span> or drag it
         here
       </span>
-      <span className="text-xs text-zinc-500">MP4, WebM, MOV, MKV, OGV, MPEG, AVI or 3GP</span>
+      <span className="text-xs text-zinc-500 dark:text-zinc-400">MP4, WebM, MOV, MKV, OGV, MPEG, AVI or 3GP</span>
       <input
         type="file"
         accept={EXPLORE_VIDEO_TYPES.join(",")}
@@ -361,19 +362,24 @@ const DEFAULT_MODEL = "google:gemini@omni-flash-1.2";
 export function ModelSelect({ models, defaultValue = "" }: { models: ModelOption[]; defaultValue?: string }) {
   const known = !defaultValue || models.some((m) => m.value === defaultValue);
   return (
-    <select name="model" defaultValue={defaultValue} className={INPUT}>
-      <option value="">None</option>
-      {!known && <option value={defaultValue}>{defaultValue}</option>}
-      {groupByOrganisation(models).map(([org, list]) => (
-        <optgroup key={org} label={org}>
-          {list.map((m) => (
-            <option key={m.value} value={m.value}>
-              {m.name}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+    <span className="relative block">
+      <select name="model" defaultValue={defaultValue} className={INPUT}>
+        <option value="">None</option>
+        {!known && <option value={defaultValue}>{defaultValue}</option>}
+        {groupByOrganisation(models).map(([org, list]) => (
+          <optgroup key={org} label={org}>
+            {list.map((m) => (
+              <option key={m.value} value={m.value}>
+                {m.name}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-zinc-500 dark:text-zinc-400">
+        <path d="m5 8 5 5 5-5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
   );
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./controls.module.css";
 import { useState, useTransition } from "react";
 import { deleteExploreVideo } from "./actions";
 
@@ -9,7 +10,7 @@ export function DeleteVideoButton({ videoId, title }: { videoId: number; title: 
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col items-end gap-2">
       <button
         type="button"
         disabled={pending}
@@ -20,7 +21,7 @@ export function DeleteVideoButton({ videoId, title }: { videoId: number; title: 
             setError(result.ok ? null : result.error);
           });
         }}
-        className="cursor-pointer rounded-md border border-black/10 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:border-red-600/40 disabled:cursor-default disabled:opacity-60 dark:border-white/15"
+        className={styles.danger}
       >
         {pending ? "Deleting…" : "Delete"}
       </button>
