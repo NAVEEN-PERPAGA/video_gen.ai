@@ -1,5 +1,7 @@
+import styles from "./tool-showcase.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { ComposerPreset } from "@/app/generate/video-composer";
 import { PlainHeader } from "@/app/_seo/article";
 import { type Faq, faqPageLd, JsonLd } from "@/app/_seo/json-ld";
@@ -42,13 +44,8 @@ export function toolMetadata(tool: ToolContent): Metadata {
   };
 }
 
-/**
- * A tool landing page, prerendered with no auth or data fetching so it's
- * static and fast: keyword H1 and intro, a prompt box that opens the studio
- * (/generate) with this tool's preset, then a how-to, feature sections, use
- * cases, FAQ and related tools.
- */
-export function ToolPage({ tool }: { tool: ToolContent }) {
+/** Keep navigation and structured data consistent across tool page layouts. */
+export function ToolLayout({ tool, children }: { tool: ToolContent; children: ReactNode }) {
   return (
     <>
       <PlainHeader />
@@ -56,42 +53,60 @@ export function ToolPage({ tool }: { tool: ToolContent }) {
         { "@type": "ListItem", position: 1, name: "AI Video Generator", item: absoluteUrl("/") },
         { "@type": "ListItem", position: 2, name: tool.h1, item: absoluteUrl(tool.path) }
       ] }} />
-      <main className="flex w-full flex-1 flex-col gap-8 px-4 lg:px-[4%] pt-12 pb-16">
-        <div className="flex flex-col gap-4">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{tool.h1}</h1>
-          <p className="max-w-3xl text-lg leading-8 text-zinc-700 dark:text-zinc-300">
-            <RichText text={tool.intro} />
-          </p>
-        </div>
+      <ToolJsonLd tool={tool} />
+      {children}
+      <SiteFooter wide className="pb-12" />
+    </>
+  );
+}
 
-        <PromptBox hidden={{ tool: tool.path.slice(1) }} placeholder={tool.preset.placeholder} />
-        {tool.examplePrompt && (
-          <Link prefetch={false} className="font-medium underline" href={{pathname:"/generate", query:{tool:tool.path.slice(1),prompt:tool.examplePrompt}}}>
-            Use the example prompt in the studio
-          </Link>
-        )}
-        {tool.path === "/ai-video-editor" && (
-          <p className="-mt-4 text-sm text-zinc-600 dark:text-zinc-400">
-            Want to cut clips together, add captions or music?{" "}
-            <Link href="/edit" className="font-medium text-indigo-700 underline underline-offset-2 dark:text-indigo-300">
-              Open the timeline editor
-            </Link>
-            .
-          </p>
-        )}
+/** The default static tool landing page. */
+export function ToolPage({ tool }: { tool: ToolContent }) {
+  const { h1, path, examplePrompt } = tool;
+  const split = h1.includes(":") ? h1.indexOf(":") + 1 : h1.indexOf(" Generator");
 
-        <ToolJsonLd tool={tool} />
+  return (
+    <ToolLayout tool={tool}>
+      <main className={styles.page}>
+        <header className={styles.hero}>
+          <div className="mx-auto grid max-w-7xl items-center gap-7 px-5 py-10 max-lg:max-w-[46rem] sm:px-8 sm:py-14 lg:w-[90%] lg:grid-cols-[1.12fr_1fr] lg:gap-[7%] lg:px-0 lg:py-[clamp(4rem,6vw,6rem)]">
+            <div className="flex flex-col gap-5">
+              <h1 className={styles.title}>
+                {split > 0 ? <><span>{h1.slice(0, split)}</span>{h1.slice(split)}</> : h1}
+              </h1>
+              <p className="leading-[1.75] text-pretty text-zinc-600 dark:text-zinc-300">
+                <RichText text={tool.intro} />
+              </p>
+            </div>
+            <div className={styles.prompt}>
+              <PromptBox hidden={{ tool: path.slice(1) }} placeholder={tool.preset.placeholder} />
+              {examplePrompt && (
+                <Link
+                  prefetch={false}
+                  className="mt-4 inline-flex text-sm font-medium text-indigo-700 underline-offset-4 hover:underline dark:text-indigo-300"
+                  href={{ pathname: "/generate", query: { tool: path.slice(1), prompt: examplePrompt } }}
+                >
+                  Use the example prompt in the studio
+                </Link>
+              )}
+            </div>
+          </div>
+        </header>
 
-        <article className="mt-8 flex flex-col gap-14">
-          <Section id="how-to" title={tool.howTo.title}>
+        <article className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:w-[90%] lg:px-0">
+          <section aria-labelledby="how-to" className="py-14 sm:py-20">
+            <h2 id="how-to" className="mb-9 text-center">{tool.howTo.title}</h2>
             <Steps steps={tool.howTo.steps} />
-          </Section>
+          </section>
 
           {tool.sections.map((s) => (
-            <Section key={s.title} title={s.title}>
-              {s.paragraphs && <Paragraphs items={s.paragraphs} />}
-              {s.bullets && <Bullets items={s.bullets} />}
-            </Section>
+            <section key={s.title} className={styles.row}>
+              <h2>{s.title}</h2>
+              <div className="space-y-4">
+                {s.paragraphs && <Paragraphs items={s.paragraphs} />}
+                {s.bullets && <Bullets items={s.bullets} />}
+              </div>
+            </section>
           ))}
 
           {tool.models && (
@@ -101,19 +116,19 @@ export function ToolPage({ tool }: { tool: ToolContent }) {
             </Section>
           )}
 
-          <Section id="use-cases" title={tool.useCases.title}>
+          <section aria-labelledby="use-cases" className="border-t border-zinc-200 py-12 dark:border-zinc-800">
+            <h2 id="use-cases" className="mb-6">{tool.useCases.title}</h2>
             <Cards items={tool.useCases.items} />
-          </Section>
+          </section>
 
-          <Section id="faq" title="Frequently asked questions">
+          <section className={styles.row} aria-labelledby="faq">
+            <h2 id="faq">Frequently asked questions</h2>
             <FaqList faqs={tool.faqs} />
-          </Section>
-
+          </section>
           <RelatedTools paths={tool.related} />
         </article>
       </main>
-      <SiteFooter wide className="pb-12" />
-    </>
+    </ToolLayout>
   );
 }
 
@@ -153,12 +168,12 @@ export function RelatedTools({ paths }: { paths: string[] }) {
   if (related.length === 0) return null;
   return (
     <Section id="related" title="More AI video tools">
-      <ul className="flex flex-wrap gap-2">
+      <ul className="flex flex-wrap gap-2.5">
         {related.map((l) => (
           <li key={l.href}>
             <Link
               href={l.href}
-              className="inline-flex rounded-full border border-black/10 px-4 py-2 text-sm font-medium transition hover:border-indigo-400 hover:text-indigo-700 dark:border-white/15 dark:hover:text-indigo-300"
+              className="inline-flex min-h-11 items-center rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-medium transition-colors hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 dark:border-white/15 dark:bg-zinc-900 dark:hover:text-indigo-300"
             >
               {l.label}
             </Link>
@@ -181,12 +196,14 @@ export function PromptBox({
   id = "prompt",
   modes = false,
   media = "video",
+  submitIcon,
 }: {
   hidden?: Record<string, string>;
   placeholder?: string;
   id?: string;
   modes?: boolean;
   media?: "video" | "image";
+  submitIcon?: ReactNode;
 }) {
   return (
     <form
@@ -223,11 +240,12 @@ export function PromptBox({
         className="w-full resize-none bg-transparent px-2 py-1 text-base outline-none placeholder:text-zinc-500"
       />
       <div className="flex items-center justify-between gap-3">
-        <p className="px-2 text-sm text-zinc-600 dark:text-zinc-400">Free sign-up · see the cost before you generate</p>
+        <p className="px-2 text-sm text-zinc-600 dark:text-zinc-400">See the cost before you generate</p>
         <button
           type="submit"
           className="flex h-10 shrink-0 cursor-pointer items-center rounded-md bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
         >
+          {submitIcon}
           <span className="group-has-[input[value=image]:checked]:hidden">Generate {media}</span>
           <span className="hidden group-has-[input[value=image]:checked]:inline">Generate image</span>
         </button>

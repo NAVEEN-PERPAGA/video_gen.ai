@@ -1076,6 +1076,7 @@ export function VideoComposer({
               {!agentMode && kinds.length > 0 && (
                 <div className="pb-1">
                   <AttachMenu
+                    key={model.value}
                     model={model}
                     kinds={kinds}
                     values={values}
@@ -1847,17 +1848,19 @@ function AttachMenu({
   attachFiles: (files: File[], target?: AssetKind) => Promise<void>;
   onSelectModel: (id: string) => void;
 }) {
-  const { open, setOpen, ref } = usePopover();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   const [kind, setKind] = useState<AssetKind | null>(null);
   const [draft, setDraft] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const remaining = kind ? kind.max - (values.assets[kind.key]?.length ?? 0) : 0;
 
-  function close() {
+  const close = useCallback(() => {
     setOpen(false);
     setKind(null);
     setDraft("");
-  }
+  }, []);
+  useDismiss(ref, open, close);
 
   function attach() {
     if (!kind || !draft.trim()) return;

@@ -47,5 +47,8 @@ export default async function Guide(props:Props) {
     <Section title="What to check">
       <Paragraphs items={[guide.inspect,guide.change]} />
     </Section>
+    <Section title={guide.followUp.title}>
+      <Paragraphs items={guide.followUp.paragraphs} />
+    </Section>
   </Article>;
 }

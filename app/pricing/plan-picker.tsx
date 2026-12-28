@@ -36,11 +36,11 @@ export function PlanPicker() {
   }, []);
 
   return (
-    <div className="flex flex-col items-center gap-10">
+    <div className="flex flex-col items-center gap-10 [&_button[type=submit]]:h-12 [&_button[type=submit]]:rounded-xl [&_button[type=submit]]:font-semibold">
       <div
         role="radiogroup"
         aria-label="Billing"
-        className="inline-flex rounded-lg border border-black/10 bg-black/[0.03] p-1 dark:border-white/15 dark:bg-white/[0.04]"
+        className="inline-flex max-w-full rounded-2xl border border-zinc-200 bg-zinc-100 p-1 dark:border-white/10 dark:bg-zinc-900"
       >
         {INTERVAL_TABS.map((tab) => {
           const selected = tab.id === interval;
@@ -51,9 +51,9 @@ export function PlanPicker() {
               role="radio"
               aria-checked={selected}
               onClick={() => setBillingInterval(tab.id)}
-              className={`flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-xs font-medium transition sm:px-4 sm:text-sm ${
+              className={`flex min-h-10 cursor-pointer items-center justify-center rounded-xl px-2 text-xs font-medium transition sm:px-5 sm:text-sm ${
                 selected
-                  ? "bg-background text-foreground shadow-sm dark:bg-white/10"
+                  ? "bg-white text-indigo-700 shadow-sm dark:bg-white/10 dark:text-indigo-200"
                   : "text-zinc-600 hover:text-foreground dark:text-zinc-400"
               }`}
             >
@@ -66,7 +66,7 @@ export function PlanPicker() {
       {interval === "custom" ? (
         <CustomTopUp />
       ) : (
-        <div className="grid w-full gap-6 md:grid-cols-3">
+        <div className="grid w-full gap-7 md:grid-cols-3 md:gap-4 lg:gap-6">
           {TIERS.map((tier) => (
             <PlanCard key={tier.id} tier={tier} interval={interval} current={current} />
           ))}
@@ -85,10 +85,10 @@ function PlanCard({ tier, interval, current }: { tier: Tier; interval: Interval;
   return (
     <section
       aria-labelledby={`tier-${tier.id}`}
-      className={`relative flex flex-col gap-6 rounded-2xl border p-6 ${
+      className={`relative flex flex-col gap-6 rounded-3xl border bg-white p-6 md:px-5 lg:p-8 dark:bg-zinc-950 ${
         tier.highlight
-          ? "border-indigo-600 shadow-lg shadow-indigo-600/10 dark:border-indigo-400"
-          : "border-black/10 dark:border-white/15"
+          ? "border-indigo-500 bg-linear-to-b from-indigo-500/10 to-transparent shadow-xl shadow-indigo-600/10 ring-1 ring-indigo-500 dark:border-indigo-400"
+          : "border-zinc-200 shadow-sm dark:border-white/15"
       }`}
     >
       {tier.highlight && (
@@ -98,7 +98,7 @@ function PlanCard({ tier, interval, current }: { tier: Tier; interval: Interval;
       )}
 
       <header className="flex flex-col gap-1.5">
-        <h2 id={`tier-${tier.id}`} className="text-lg font-semibold">
+        <h2 id={`tier-${tier.id}`} className="text-xl font-semibold tracking-tight">
           {tier.name}
         </h2>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">{tier.tagline}</p>
@@ -106,7 +106,7 @@ function PlanCard({ tier, interval, current }: { tier: Tier; interval: Interval;
 
       <div className="flex flex-col gap-1">
         <p className="flex items-baseline gap-1.5">
-          <span className="text-4xl font-semibold tracking-tight tabular-nums">
+          <span className="text-[clamp(2rem,3.4vw,3rem)] leading-tight font-semibold tracking-[-0.045em] tabular-nums">
             {formatUsd(price)}
           </span>
           <span className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -118,7 +118,7 @@ function PlanCard({ tier, interval, current }: { tier: Tier; interval: Interval;
         </p>
       </div>
 
-      <ul className="flex flex-1 flex-col gap-2.5 text-sm">
+      <ul className="flex flex-1 flex-col gap-3 border-t border-black/10 pt-5 text-sm dark:border-white/10">
         <Feature>
           <strong className="font-semibold">{formatUsd(tier.monthlyCredits)} in credits</strong>{" "}
           {interval === "month" ? "every month" : "to use any time"}
@@ -167,7 +167,7 @@ function CustomTopUp() {
   const [state, action, pending] = useActionState<BillingActionState, FormData>(startCheckout, undefined);
   const [amount, setAmount] = useState("");
   return (
-    <form action={action} className="flex w-full max-w-md flex-col gap-6 rounded-2xl border border-black/10 p-6 dark:border-white/15">
+    <form action={action} className="flex w-full max-w-md flex-col gap-6 rounded-3xl border border-zinc-200 bg-white p-7 shadow-lg shadow-indigo-500/5 dark:border-white/15 dark:bg-zinc-950">
       <input type="hidden" name="interval" value="custom" />
       <header className="space-y-1.5">
         <h2 className="text-lg font-semibold">Choose your credit amount</h2>

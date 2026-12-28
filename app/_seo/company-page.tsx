@@ -1,3 +1,4 @@
+import styles from "@/app/_seo/public.module.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PlainHeader } from "@/app/_seo/article";
@@ -34,20 +35,22 @@ export function CompanyPage({
   return (
     <>
       <PlainHeader />
-      <main className="w-full flex-1 px-4 lg:px-[4%] pt-10 pb-20">
-        <header className="mb-10 flex flex-col gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-          {updated && (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              Last updated{" "}
-              <time dateTime={updated}>
-                {new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}
-              </time>
-            </p>
-          )}
-          {intro && <Paragraphs items={[intro]} />}
-        </header>
-        <div className="grid gap-10 xl:grid-cols-2">{children}</div>
+      <main className={styles.page}>
+        <div className="mx-auto w-[90%] max-w-6xl pt-12 pb-16 sm:pt-20">
+          <header className="mb-10 flex max-w-3xl flex-col gap-5 sm:mb-14">
+            <h1 className={styles.title}>{title}</h1>
+            {updated && (
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                Last updated{" "}
+                <time dateTime={updated}>
+                  {new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}
+                </time>
+              </p>
+            )}
+            {intro && <Paragraphs items={[intro]} />}
+          </header>
+          <div className="divide-y divide-(--line) border-t border-(--line)">{children}</div>
+        </div>
       </main>
       <SiteFooter wide className="pb-12" />
     </>
@@ -68,11 +71,13 @@ export function Clause({
   after?: string[];
 }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-      <Paragraphs items={paragraphs} />
-      {bullets && <Bullets items={bullets} />}
-      <Paragraphs items={after} />
+    <section className="grid items-start gap-4 py-8 md:grid-cols-[32%_minmax(0,1fr)] md:gap-[8%] md:py-11">
+      <h2 className="text-xl leading-tight font-semibold tracking-[-0.03em] text-balance md:text-2xl">{title}</h2>
+      <div className="space-y-4">
+        <Paragraphs items={paragraphs} />
+        {bullets && <Bullets items={bullets} />}
+        <Paragraphs items={after} />
+      </div>
     </section>
   );
 }

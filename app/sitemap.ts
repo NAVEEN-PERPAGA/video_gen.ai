@@ -39,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...companyLinks.map((l) => ({
       url: absoluteUrl(l.href),
-      lastModified: LEGAL_UPDATED,
+      lastModified: "updated" in l ? l.updated : LEGAL_UPDATED,
     })),
   ];
 }

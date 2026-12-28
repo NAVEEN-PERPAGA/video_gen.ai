@@ -11,7 +11,7 @@ import { TIERS } from "@/lib/plans";
  * Keep the claims true to the product: model names, inputs and limits come
  * from data/video/models; images and videos upload from the device, audio is
  * attached to a generation by URL (the timeline editor at /edit takes audio
- * uploads). Generating always costs credits, so only sign-up is ever called free.
+ * uploads). Generating always costs credits.
  *
  * Voice: write like a person who uses the tool, talking to someone about to.
  * Open with the reader's situation, not "Our X generator…". Use real examples,
@@ -28,8 +28,8 @@ const LOWEST_PLAN = Math.min(...TIERS.map((t) => t.price.month));
 
 /** One answer about cost, shared by every page, so it's changed in one place. */
 const PRICING_FAQ = {
-  q: "Is it free?",
-  a: `Signing up is free, and you can open every model, setting and tool before you spend anything. Generating costs credits, and the price depends on the model, the length and the resolution. You'll always see the estimate next to the Generate button first, so there are no surprises. A quick 3-second test at 360p on Gemini Omni Flash costs about ${QUICK_TEST}.`,
+  q: "How much does it cost to generate a video?",
+  a: `Generating costs credits, and the price depends on the model, the length and the resolution. You'll always see the estimate next to the Generate button first, so there are no surprises. A quick 3-second test at 360p on Gemini Omni Flash costs about ${QUICK_TEST}.`,
 };
 
 export const home: ToolContent = {
@@ -37,7 +37,7 @@ export const home: ToolContent = {
   title: `AI Video Generator – Compare ${modelSpecs.length} Models Online`,
   description: "Create AI videos from text, photos or music. Compare up to four models side by side, generate synchronized sound and check the price before you start.",
   h1: `AI Video Generator with ${modelSpecs.length} Models`,
-  intro: "Turn text, photos or music into video. Try the same prompt on up to four models at once, compare the results and edit your favorite take online. Sign up free. Generating clips costs credits.",
+  intro: "Turn text, photos or music into video. Try the same prompt on up to four models at once, compare the results and edit your favorite take online. Generating clips costs credits.",
   preset: {},
   howTo: {
     title: "How to make an AI video in three steps",
@@ -71,6 +71,18 @@ export const home: ToolContent = {
         "Draft cheaply. Test the idea at 360p or 720p, and only render the final at 1080p or 4K once you're happy with the shot. Our guide on [how to make an AI video](/blog/how-to-make-ai-video) goes into more detail.",
       ],
     },
+    {
+      title: "How to choose the right starting point",
+      paragraphs: [
+        "Think about what the viewer must recognise. For a travel film about an imaginary island, [a written prompt](/text-to-video) gives you room to explore. For a holiday rental, start with [a photo of the actual room](/image-to-video). If you already filmed the view and only need to change the weather, try [editing the clip](/ai-video-editor).",
+      ],
+    },
+    {
+      title: "How many clips does a short ad need?",
+      paragraphs: [
+        "Plan backwards from the closing frame. For a 15-second coffee ad, allow three seconds for the pack, seven for the pour and five for the opening shot of the beans. Generate each shot separately. If the pour misses the cup, you can replace those seven seconds and keep both ends of the ad. The [video cost guide](/blog/ai-video-generation-cost) shows how to budget for retries.",
+      ],
+    },
   ],
   models: {
     title: "Which video model should I try first?",
@@ -90,7 +102,7 @@ export const home: ToolContent = {
     PRICING_FAQ,
     {
       q: "What is the best AI video generator?",
-      a: "It really depends on the shot. Seedance 2.5 is great for long, consistent scenes. LTX-2.5 Fast is quick and cheap for drafts. Gemini Omni Flash goes all the way to 4K. Since they're all here, the practical answer is to send your prompt to two or three at once and keep the best. For the wider market, see our roundup of the [best free AI video generators](/blog/best-free-ai-video-generators).",
+      a: "It really depends on the shot. Seedance 2.5 is great for long, consistent scenes. LTX-2.5 Fast is quick and cheap for drafts. Gemini Omni Flash goes all the way to 4K. Since they're all here, the practical answer is to send your prompt to two or three at once and keep the best. For the wider market, see our roundup of the [best AI video generators](/blog/best-ai-video-generators).",
     },
     {
       q: "How long can an AI video be?",
@@ -134,11 +146,15 @@ export const home: ToolContent = {
     },
     {
       q: "Is VideoGenEditor an alternative to Sora or Veo?",
-      a: "In a way. Those are single models from single companies. VideoGenEditor gives you Seedance (ByteDance), Kling, Wan (Alibaba), Gemini Omni Flash (Google), MiniMax, LTX, FLUX and Grok in one place, and you can buy credits once or subscribe. If one model can't get a shot right, you try another without signing up anywhere new. Our [best free AI video generators](/blog/best-free-ai-video-generators) guide covers how the others compare.",
+      a: "In a way. Those are single models from single companies. VideoGenEditor gives you Seedance (ByteDance), Kling, Wan (Alibaba), Gemini Omni Flash (Google), MiniMax, LTX, FLUX and Grok in one place, and you can buy credits once or subscribe. If one model can't get a shot right, you try another without signing up anywhere new. Our [best AI video generators](/blog/best-ai-video-generators) guide covers how the others compare.",
     },
     {
       q: "Do I need to install anything?",
       a: "No. It runs in the browser on desktop and mobile. Sign in with Google and you're ready to go.",
+    },
+    {
+      q: "How do I compare two AI video generators for the same project?",
+      a: "Choose the hardest shot in your brief. For a fashion clip, that might be a model turning to show the back of a jacket. Use the same reference and framing in both runs. Check the seams and pattern through the turn, then compare how much of each clip you could actually use.",
     },
   ],
   related: ["/text-to-video", "/image-to-video", "/ai-video-editor", "/ai-music-video-generator", "/ai-video-generator-with-sound", "/4k-ai-video-generator", "/ai-animation-generator", "/ai-shorts-generator", "/ai-product-video-generator", "/cinematic-ai-video-generator"],
@@ -208,6 +224,13 @@ export const imageToVideo: ToolContent = {
         "A slideshow pans and zooms across a still image. Photo to video AI draws brand-new frames, so people blink and turn, water flows and the camera moves through the scene. Starting from words instead? Try [text to video AI](/text-to-video). Want the motion to follow a song? Use the [AI music video generator](/ai-music-video-generator).",
       ],
     },
+    {
+      title: "How to animate part of a still photo",
+      paragraphs: [
+        "Imagine a photograph of a cabin beside a lake. You want ripples and a little chimney smoke, but the cabin needs to stay still. Give each moving element a direction. Try “Small ripples travel towards the shore. A thin trail of smoke drifts left. Locked camera. The roof and window frames stay straight.”",
+        "Compare the corners of the windows in the first and last frames. If the building shifts, remove the smoke instruction and test the water alone. For a photo where every architectural detail matters, hold the original still in the [timeline editor](/edit) and cut to a separate close-up of the moving water.",
+      ],
+    },
   ],
   useCases: {
     title: "What people animate",
@@ -239,6 +262,10 @@ export const imageToVideo: ToolContent = {
     {
       q: "Can I animate old family photos?",
       a: "Yes, and it's one of the most popular uses. Scan prints at high resolution, ask for small movements like a smile or a slow blink, and keep clips short. Our guide on [how to make an AI video](/blog/how-to-make-ai-video) has a section on tribute videos.",
+    },
+    {
+      q: "Why does my photo zoom in when I animate it?",
+      a: "A request to move closer or reveal something beyond the frame can introduce camera movement. Match the output shape to the photo, describe a fixed camera and name one thing inside the picture that moves. Leave room around the subject when you crop the source.",
     },
   ],
   related: ["/", "/text-to-video", "/ai-video-extender", "/ai-ugc-video-generator"],
@@ -299,6 +326,13 @@ export const textToVideo: ToolContent = {
         "Would you rather start from a picture? Use the [AI image to video](/image-to-video) generator. Need to change a clip afterwards? Open it in the [AI video editor](/ai-video-editor).",
       ],
     },
+    {
+      title: "How to turn a voice-over into a shot list",
+      paragraphs: [
+        "Read the narration aloud and mark the words that need a matching picture. Take the line “By the time the city wakes up, our first loaves are on the shelves.” Start on a quiet street, cut to a baker opening the oven on “wakes up” and show the bread rack as the sentence ends.",
+        "Write a separate prompt for each image. For the middle shot, try “Side view of a baker opening a steel oven door. Steam rolls up into the light from a small window. Fixed camera.” Put the recording on the [timeline](/edit) and trim each picture to the spoken cue.",
+      ],
+    },
   ],
   useCases: {
     title: "What you can make from text",
@@ -326,6 +360,10 @@ export const textToVideo: ToolContent = {
     {
       q: "How long does it take to generate a video?",
       a: "Anywhere from under a minute to a few minutes, depending on the model, the length and the resolution. Fast models like LTX-2.5 Fast come back quickest.",
+    },
+    {
+      q: "Why does my AI video skip the last action in my prompt?",
+      a: "The earlier actions may take up the whole shot. Start closer to the moment you need. If a baker has to walk across the room, pick up a tray and open the oven, try beginning with the tray already in hand. Give the next action its own clip if timing still feels rushed.",
     },
   ],
   related: ["/", "/image-to-video", "/ai-video-editor", "/ai-video-extender"],
@@ -395,6 +433,13 @@ export const lyricVideo: ToolContent = {
         "Want scenes rather than words? The [AI music video generator](/ai-music-video-generator) uses the same audio-to-video approach for performance shots and story scenes. You can also animate your cover art with the [AI image to video](/image-to-video) tool and use it as the background for your lyrics.",
       ],
     },
+    {
+      title: "How to sync lyrics with a vocal track",
+      paragraphs: [
+        "Listen through one verse and tap where each new phrase begins. Put the lyric lines on the [timeline](/edit) at those points. Split a long line where the singer takes a breath. Keep words that belong together, such as a name or a place, on the same line.",
+        "Play the verse once with the sound off. If you finish reading a line after it disappears, bring it in a little earlier or hold it through the pause. Listen again with the track on, especially where a verse leads straight into the chorus.",
+      ],
+    },
   ],
   useCases: {
     title: "Who makes lyric videos here",
@@ -422,6 +467,10 @@ export const lyricVideo: ToolContent = {
     {
       q: "Can I upload an MP3 file?",
       a: "Not into the generator yet: there, audio is attached by URL, such as a link to the file in your cloud storage. The [timeline editor](/edit) does take uploads (MP3, WAV, M4A and more), so you can drop in the full song there and lay your clips over it.",
+    },
+    {
+      q: "How can I keep lyrics readable over a moving background?",
+      a: "Check the lightest and darkest moments behind the words. A white title may look clear over a night sky and disappear when a headlight passes. Reserve a quiet area of the frame for lyrics, or use a simpler background for the fastest verse.",
     },
   ],
   related: ["/ai-music-video-generator", "/image-to-video", "/text-to-video", "/"],
@@ -480,9 +529,16 @@ export const musicVideo: ToolContent = {
       ],
     },
     {
-      title: "Looking for a free AI music video generator?",
+      title: "How much does an AI music video cost?",
       paragraphs: [
-        "Free tools usually add a watermark, cap the resolution or tie you to one model. We'll be straight with you: we don't give videos away either. But signing up is free, you can try several leading models, and you see each clip's price before you make it, so your money only goes on the shots you actually want. For a wider comparison, see our guide to the [best free AI video generators](/blog/best-free-ai-video-generators).",
+        "The price depends on the model, resolution and length of each clip. Start with a short section of the chorus to test the look, then check the estimate before generating longer shots. Compare your options in our guide to the [best AI video generators](/blog/best-ai-video-generators).",
+      ],
+    },
+    {
+      title: "Plan cuts around the beat of your song",
+      paragraphs: [
+        "At 120 beats per minute, a beat lasts half a second. In a song with four beats per bar, two bars take four seconds. That gives you a starting length for a chorus shot. For a slower verse, let the same shot run through four bars and cut when the next vocal phrase begins.",
+        "Try one chorus with a cut on every downbeat. Then try holding the wide shot until the drummer hits a fill. Listen for which version gives the next close-up more impact. If the cut needs a few extra frames, [extend the shot](/ai-video-extender) before you change the timing of the track.",
       ],
     },
   ],
@@ -516,6 +572,10 @@ export const musicVideo: ToolContent = {
     {
       q: "Do I own the music video?",
       a: "Your music stays yours. You can use the generated visuals under each model provider's terms, including on YouTube and streaming platforms.",
+    },
+    {
+      q: "How can I make a music video from album artwork?",
+      a: "Start with [image to video](/image-to-video). Pick one detail to animate, such as a reflection moving across a record sleeve. Keep the camera fixed and add the original lettering separately if it needs to stay exact. Trim the motion into a loop for the instrumental passages.",
     },
   ],
   related: ["/lyric-video-generator", "/image-to-video", "/ai-video-extender", "/"],
@@ -578,6 +638,13 @@ export const videoExtender: ToolContent = {
         "Describe what happens next in the same scene. The smoothest extensions keep the camera moving the same way at the same speed. Big changes, like a new location or a hard cut, work better as a separate shot made with [text to video AI](/text-to-video). Extend in small steps and check each one. Steering a story a few seconds at a time is far easier than doing it in one long jump.",
       ],
     },
+    {
+      title: "How to fix a jump between the original and extended clip",
+      paragraphs: [
+        "Watch the last second of the source and the first second of the extension together. Follow one point, such as a boat's bow. If the boat slows down at the join, describe its speed and direction in the continuation prompt. Try “The boat keeps crossing left to right at walking speed. The camera stays on the pier.”",
+        "If the source ends in a fade or a whip pan, trim back to a clear frame in the [video editor](/edit) and extend from there. Check the join with sound off first. Then listen for a change in background noise.",
+      ],
+    },
   ],
   useCases: {
     title: "Who uses the extender",
@@ -605,6 +672,10 @@ export const videoExtender: ToolContent = {
     {
       q: "How do I add my video?",
       a: "Drop the file onto the prompt box or pick it with the + button, and it uploads to your workspace. MP4, MOV, WebM, MKV, AVI, MPEG, OGG and 3GP all work. You can also paste a link to a video that's already online.",
+    },
+    {
+      q: "Should I extend a video or slow it down?",
+      a: "Extend the shot when you need new action, such as a boat reaching the dock. Slow motion stretches the action already in the clip. If you only need extra reading time for an end card, holding the final still may be enough.",
     },
   ],
   related: ["/ai-video-editor", "/text-to-video", "/image-to-video", "/"],
@@ -655,7 +726,15 @@ export const videoEditor: ToolContent = {
     {
       title: "Models for editing video",
       paragraphs: [
-        "Seedance 2.5 is built for precise edits that leave the rest of the shot alone, and switches between Edit and Extend with one setting. Gemini Omni Flash 1.2 edits and extends video with output up to 4K, and can take reference images while editing. Wan 3.0, MiniMax H3 and FLUX 3 Video take video as input for video-to-video restyling: your footage sets the motion and your prompt sets the new look.",
+        "[Seedance 2.5](/models/seedance-2-5) is built for precise edits that leave the rest of the shot alone, and switches between Edit and Extend with one setting. [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2) edits and extends video with output up to 4K, and can take reference images while editing. Wan 3.0, MiniMax H3 and FLUX 3 Video take video as input for video-to-video restyling: your footage sets the motion and your prompt sets the new look.",
+        "For a first pass in Seedance, attach the shot as the Input video and check that Edit is selected under the clip. Duration switches to Auto to follow your footage. Try the 480p preset to check the motion before spending credits on a higher resolution. If you need a specific detail, such as the pattern on a jacket, try Gemini with a clear reference photo of that detail.",
+      ],
+    },
+    {
+      title: "How to change a video background without a green screen",
+      paragraphs: [
+        "Start with a single shot where you can see the outline of the subject. In a product demo, decide where the new background should begin. Keeping the original tabletop and replacing just the wall behind it gives the product a surface to sit on and preserves its contact shadow.",
+        "Describe where the light comes from and how sharp the background should be. If your presenter is in focus and the room is blurry, ask for a softly blurred room lit from the same side. Play through the moment they turn their head or raise a hand. If the old room shows around their hair, try a simpler backdrop with less contrast.",
       ],
     },
     {
@@ -668,6 +747,20 @@ export const videoEditor: ToolContent = {
       title: "Prompt edits and a timeline, side by side",
       paragraphs: [
         "Prompt editing is for the jobs that used to need VFX: replacing skies, restyling shots, adding objects. For everything else, there's a regular [timeline editor](/edit) built in, where you trim and reorder clips, add captions and music, and export an MP4 in 16:9, 9:16 or 1:1. If you need multi-track compositing or colour grading, keep your pro editor for that. Starting from nothing? Generate footage first with [text to video AI](/text-to-video) or the [AI image to video](/image-to-video) tool.",
+      ],
+    },
+    {
+      title: "Edit a before-and-after video for Reels, TikTok or YouTube Shorts",
+      paragraphs: [
+        "For a six-second edit of the coastal drive, use the moment the car passes a bend as your cut. Add the original clip and the sunset version to a 9:16 project in the [timeline editor](/edit). Keep the first three seconds of the original. Trim the edited clip to start at the same bend and play for the next three seconds. The car should keep moving forward as the light changes.",
+        "For landscape footage, select the clip and try Fill to cover the vertical frame. If that crops out the car or the sun, choose Fit to show the whole shot. Use the same setting on both clips, add a short caption and preview the cut before exporting your MP4. To make a vertical clip from a script, start with the [AI Shorts generator](/ai-shorts-generator).",
+      ],
+    },
+    {
+      title: "How to change one part of a longer video",
+      paragraphs: [
+        "Suppose a shop sign needs changing in the middle of a walking tour. Find the first frame where the sign enters view and the last frame where it appears. Keep a short margin on both sides when you prepare that section for the AI edit.",
+        "Describe the replacement sign and the details to preserve, including the window reflections and the walking pace. Put the edited clip back in the [timeline editor](/edit). Compare it with the original at both joins. If the colour shifts at the cut, move the join to a moment when a passer-by briefly fills the frame.",
       ],
     },
   ],
@@ -697,6 +790,30 @@ export const videoEditor: ToolContent = {
     {
       q: "Is there a length limit for editing?",
       a: "It depends on the model. Most AI edits work on short clips, so split longer footage into shots, edit them one at a time, and join them again in the timeline editor.",
+    },
+    {
+      q: "Can I remove an object from a video if someone walks in front of it?",
+      a: "You can try. Identify the object by its position, describe what should appear behind it and say who should stay in the shot. Check the frames just before and after the person passes. If the object is hidden for most of the clip, try editing only the section where it is visible.",
+    },
+    {
+      q: "Why did my video change more than I asked for?",
+      a: "Broad instructions like “make it cinematic” can change the lighting, colours and framing together. Start again from the original clip and name one change, such as “warm the light on the wall behind the singer”. If the camera angle or expression matters, say so in the same prompt.",
+    },
+    {
+      q: "What’s the difference between an input video and a reference video?",
+      a: "Choose Input video when you want to edit that exact shot. A reference video guides a new generation, for example by showing how a dancer moves. If you want to keep the original take and change the dancer’s outfit, use Input video and choose Edit.",
+    },
+    {
+      q: "How do I keep a product label or logo readable during an AI edit?",
+      a: "Ask for changes around the product and check the lettering at full size, especially when the product turns. AI can redraw small letters even when the prompt asks to preserve them. If the wording must be exact, keep the original close-up and use the edited footage for the wider shots.",
+    },
+    {
+      q: "Which video formats can I upload to the online editor?",
+      a: "Sign in and select a workspace to upload a clip. The studio accepts MP4, MOV, WebM, MKV, AVI, MPEG, OGG and 3GP files. Individual models can have additional input limits. If a file fails, try exporting a short MP4 of just the shot you want to edit.",
+    },
+    {
+      q: "Can I keep my original voice-over after changing a scene?",
+      a: "Keep a copy of the narration as its own audio track. Use the edited picture for the same stretch of time and check a visible cue, such as the moment the speaker points to a sign. Listen for doubled speech before you export.",
     },
   ],
   related: ["/ai-video-extender", "/text-to-video", "/image-to-video", "/ai-ugc-video-generator"],
@@ -766,6 +883,13 @@ export const ugcVideo: ToolContent = {
         "Generate fictional people, never real creators or celebrities, and don't show your product doing things it can't really do. Many ad platforms ask you to label AI-generated content, so check each network's policy before you publish.",
       ],
     },
+    {
+      title: "Plan a 15-second product demo for a vertical ad",
+      paragraphs: [
+        "Give the viewer one question to answer. For a folding travel bag, try “Will it fit in a desk drawer?” Open with the folded bag by the drawer. Spend the middle of the clip showing the bag opening, then cut back to the bag being put away.",
+        "Use real footage for a size or performance claim. You can build the opening and closing shots from [product photos](/ai-product-video-generator) and assemble the sequence in the [timeline editor](/edit). Watch the ad without sound to see whether the demonstration answers the opening question.",
+      ],
+    },
   ],
   useCases: {
     title: "Who uses AI UGC ads",
@@ -794,6 +918,10 @@ export const ugcVideo: ToolContent = {
       q: "Can the person in the video speak?",
       a: "Yes. Models with native audio generate background sound and spoken lines you write in the prompt. [HeyGen Video 1.0](/models/heygen-video-1-0) is built for exactly this: put the line in quotes and the person says it, lips in sync. For a long, exact script, record a voice-over and add it in the [timeline editor](/edit).",
     },
+    {
+      q: "How can I test two openings for the same UGC ad?",
+      a: "Keep the demonstration, ending and running time identical. Start one version with the problem and the other with the product in use. Compare how many viewers reach the demonstration in each version before you change the rest of the ad.",
+    },
   ],
   related: ["/image-to-video", "/ai-video-editor", "/text-to-video", "/"],
 };
@@ -811,6 +939,25 @@ export const workflows: ToolContent[] = ([
     "reviewBody": "Play the result at half speed and listen for the clink as the cup touches the counter. If it drifts, shorten the action or replace the sound in the editor.",
     "q": "Can I use an exact voice recording?",
     "a": "For precise narration, keep the recording as a separate track in the [timeline editor](/edit). For visuals driven by a song, use the [music video generator](/ai-music-video-generator).",
+    "guides": [
+      {
+        title: "How to prompt dialogue and background sound",
+        paragraphs: [
+          "Start with where the microphone would be. From the counter in a café you can hear the barista clearly, a grinder behind her and traffic outside. Give the speaker one short line, leave a pause and say which sound comes next.",
+          "Try “Medium shot at a quiet café counter. The barista looks up and says ‘One oat latte?’ She waits for a nod, then sets down a cup. A soft tap on wood. Traffic is faint behind the closed window.”",
+        ],
+      },
+      {
+        title: "What to check when the sound is out of sync",
+        paragraphs: [
+          "Check the first and last visible sounds separately. If both are late by the same amount, listen to the downloaded file through the device speakers to rule out a playback delay. If only the last sound drifts, try a shorter shot. This [audio timing test](/blog/ai-video-sound-test) uses a clap to make the offset easier to spot.",
+        ],
+      },
+    ],
+    "question": {
+      q: "How do I stop background noise from covering dialogue?",
+      a: "Ask for a quiet location and put any loud effects in a pause between lines. In the café example, let the grinder start after the order. If you already have a clean recording, lower the clip volume in the [editor](/edit) and use your recording for the speech.",
+    },
     "second": "A station clock ticks beneath soft rain. A train whistle fades in the distance."
   },
   {
@@ -825,6 +972,25 @@ export const workflows: ToolContent[] = ([
     "reviewBody": "Check the downloaded dimensions and view at full size. Regeneration can change the composition, so compare the new take with the draft.",
     "q": "Does choosing a 4K model automatically generate 4K?",
     "a": "No. Check the selected output size and its price. The [model table](/models) lists maximum resolution and minimum price separately.",
+    "guides": [
+      {
+        title: "When does a 4K AI video make a difference?",
+        paragraphs: [
+          "A wide shot of a tiled roof, a forest or a shelf of small products gives you fine detail to inspect. A close-up against a soft background may look much the same at 1080p. Compare a short section at the size your audience will actually see it before rendering the rest of a sequence.",
+          "Extra pixels also give you room to reframe. A 3840 × 2160 landscape clip contains enough pixels for a central 1080 × 1920 portrait crop. Check the entire move before you crop. A subject near the edge of the wide shot can disappear from the vertical version.",
+        ],
+      },
+      {
+        title: "How to compare 4K generation with upscaling",
+        paragraphs: [
+          "Upscaling starts with a finished clip and enlarges its frames. Generating again at 4K creates another take. If a specific smile or camera move matters, save the original before trying another render. Use the [4K model comparison](/blog/4k-video-models) to test fine lines in motion.",
+        ],
+      },
+    ],
+    "question": {
+      q: "Why does my 4K video look soft after export?",
+      a: "Compare the downloaded generation with your exported edit. Check the dimensions of both files, then pause on a still object in each. If only the export looks soft, review the timeline size, cropping and compression before paying for another generation.",
+    },
     "second": "A fixed wide shot of a harbor at dawn with fine rigging against pale sky and small ripples."
   },
   {
@@ -839,6 +1005,25 @@ export const workflows: ToolContent[] = ([
     "reviewBody": "Pause at the beginning, middle and end. If the shape changes unexpectedly, simplify the gesture and reuse the original drawing.",
     "q": "How can I turn a sketch into a looping clip?",
     "a": "Start with [image to video](/image-to-video) and describe a motion that returns to the starting pose. Trim the seam where the two poses match.",
+    "guides": [
+      {
+        title: "How to animate a character drawing",
+        paragraphs: [
+          "Choose a pose that makes the next movement easy to read. For a gardener pulling a carrot, show both hands gripping the leaves and both boots planted on the soil. A drawing with the arms hidden behind the body gives the model less information about how the hands should move.",
+          "Give the action a beginning, a moment of effort and a release. Try “The gardener bends both knees, leans back and tugs. The carrot pops free. The gardener lands sitting down, still holding the leaves.” Keep the camera wide enough to see the landing.",
+        ],
+      },
+      {
+        title: "Keep the same animation style across scenes",
+        paragraphs: [
+          "Reuse the original character art with [image to video](/image-to-video). Pick two or three features to carry between shots, such as clay fingerprints, yellow boots and soft shadows. If the next scene turns glossy, check the lighting and material words in the new prompt before changing the character design.",
+        ],
+      },
+    ],
+    "question": {
+      q: "How do I get a hand-drawn look from a text prompt?",
+      a: "Describe the marks you want to see. Try uneven pencil outlines, flat blocks of colour and visible paper grain. Start with a small action like blinking or waving, then pause on the moving hand to check whether the line weight stays consistent.",
+    },
     "second": "A folded paper bird opens its wings once and settles on a teal branch. Cut-paper shadows."
   },
   {
@@ -853,6 +1038,25 @@ export const workflows: ToolContent[] = ([
     "reviewBody": "Make the reveal a separate clip if it needs more time. Join the takes on a 9:16 timeline and check the result on a phone.",
     "q": "Can I reuse a landscape clip?",
     "a": "Crop a copy in the [editor](/edit) and watch the edges throughout the shot. Regenerate vertically if the subject leaves the frame.",
+    "guides": [
+      {
+        title: "A 15-second YouTube Shorts storyboard",
+        paragraphs: [
+          "Give the first two seconds a clear question. A blue bowl wobbles on an empty table. From two to six seconds, a hand lifts the bowl and reveals a tiny birthday cake. Spend the next five seconds on a close-up as a single candle lights. For the final four seconds, lower the bowl until it fills the screen.",
+          "Make the reveal and the candle close-up as separate [text to video shots](/text-to-video). Use the same table colour, cake decoration and light direction in both. Trim the takes to those timings once you can see them together.",
+        ],
+      },
+      {
+        title: "How to make a vertical video loop smoothly",
+        paragraphs: [
+          "Use an object that briefly covers the camera. End one take as the blue bowl fills the frame. Start the next with the same blue surface moving away. In the [timeline editor](/edit), move the cut to the point where the colour and direction match, then play the join twice without sound.",
+        ],
+      },
+    ],
+    "question": {
+      q: "Where should captions go in a YouTube Short or Reel?",
+      a: "Preview the vertical video on a phone with the player controls visible. Put the words above the bottom controls and away from the icons on the right. If a caption hides the reveal, move it earlier or shorten the line.",
+    },
     "second": "A red umbrella pops open in the middle of a gray crowd. Overhead view, vertical frame."
   },
   {
@@ -867,6 +1071,25 @@ export const workflows: ToolContent[] = ([
     "reviewBody": "Compare the first and last frames with the original. Add text and prices as separate layers to keep them legible.",
     "q": "How can I show someone using the product?",
     "a": "Make a separate demonstration shot with the [UGC video generator](/ai-ugc-video-generator). Cut back to the original product photo for the closing frame.",
+    "guides": [
+      {
+        title: "How to turn one product photo into three ad shots",
+        paragraphs: [
+          "Start with a full view that shows the shape of the product. For a perfume bottle, keep the camera still while a reflection travels along the glass. Make a second shot from a close crop of the cap to show the finish. End with the original photo and space for the offer.",
+          "If you only have a front view, a full rotation asks the model to invent the back of the bottle. Use a small push towards the label or a moving reflection instead. For a side view, start another [image to video clip](/image-to-video) from a photograph of that side.",
+        ],
+      },
+      {
+        title: "Check packaging before publishing a product video",
+        paragraphs: [
+          "Pause where the light crosses the label. Look at the smallest letters, the cap seam and the shape of the base. Check the product colour beside the source photo. If the fine print changes, cut to a still of the actual package for the shot where viewers need to read it.",
+        ],
+      },
+    ],
+    "question": {
+      q: "Can I make square and vertical ads from the same photo?",
+      a: "Yes. Prepare a square crop for the feed and a tall crop for [Shorts and Reels](/ai-shorts-generator). Keep the whole package in both, including its shadow. Leave clear space for the offer so you can position it separately in each edit.",
+    },
     "second": "A soft reflection sweeps across the face of a stationary watch on navy linen."
   },
   {
@@ -881,6 +1104,25 @@ export const workflows: ToolContent[] = ([
     "reviewBody": "Watch straight edges and shadows as the camera passes. If they bend, shorten the travel distance or switch to a fixed camera.",
     "q": "How do I keep lighting consistent across cuts?",
     "a": "Carry the same light direction and color description into each [text to video](/text-to-video) prompt. Use a reference still when available.",
+    "guides": [
+      {
+        title: "Choose a camera move for a cinematic AI shot",
+        paragraphs: [
+          "A tracking shot travels with the subject. Ask the camera to stay level with a cyclist while the shopfronts pass behind. A dolly-in moves closer. Try starting across the street and ending on the cyclist’s hand gripping the brake. A pan stays in one place and turns to follow the rider past the camera.",
+          "Give each shot one job. Track the rider to establish speed, push towards the brake to build tension or pan past the rider to reveal where the street leads. The [Seedance and Kling camera test](/blog/seedance-vs-kling) shows how to compare two takes of the same movement.",
+        ],
+      },
+      {
+        title: "How to match two shots across a cut",
+        paragraphs: [
+          "If the bicycle exits to the right in the wide shot, let it enter the next frame from the left and continue right. Cut as a wheel passes a doorway or a lamp post. That shared landmark helps the viewer follow the rider even when the camera moves closer.",
+        ],
+      },
+    ],
+    "question": {
+      q: "Why does my cinematic video feel like a still image zooming in?",
+      a: "Put something close to the lens and something far away. Ask the camera to move sideways past a fence with a distant skyline behind it. The fence should cross the frame faster than the skyline. That difference in movement gives the shot depth.",
+    },
     "second": "Slow dolly toward a lighthouse window, sea mist crossing the foreground, warm light inside."
   }
 ]).map(w => {
@@ -893,12 +1135,12 @@ export const workflows: ToolContent[] = ([
       { title: "Generate a draft", body: `Start with [${model.name}](/models/${model.slug}). Try this prompt in the box above. “${w.prompt}” Check the settings and estimated cost before generating.` },
       { title: w.review, body: w.reviewBody },
     ] },
-    sections: [{title:"Try another scene", paragraphs:[w.second]}],
+    sections: [{ title: "Try another scene", paragraphs: [w.second] }, ...w.guides],
     useCases: { title:"Next steps", items:[
       {title:"Compare takes", body:"Open the [AI video generator](/) and run the same prompt across compatible models. Change one setting at a time."},
       {title:"Finish your clip", body:"Trim the take and add captions in the [timeline editor](/edit), then export an MP4."},
     ] },
-    faqs: [{q:w.q, a:w.a}, PRICING_FAQ],
+    faqs: [{ q: w.q, a: w.a }, PRICING_FAQ, w.question],
     related: ["/text-to-video", "/image-to-video", "/ai-video-editor"],
   };
 });

@@ -9,7 +9,7 @@ function imagePage(copy: Omit<ModelPage, "name" | "maker" | "audio" | "tools" | 
     name: model.name,
     maker: model.organisation,
     h1: `${model.name} – ${copy.h1}`,
-    updated: "2026-12-21",
+    updated: "2026-12-28",
     audio: false,
     tools: ["/image-to-video"],
   };
@@ -39,6 +39,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "Will the same seed lock the composition?", a: "A seed helps you compare similar runs. Changing the prompt, size or references can still move objects in the frame." },
+    {
+      q: "How do I choose a storyboard angle before animating a scene?",
+      a: "Shrink the drafts until each one is about the size of a phone thumbnail. Check where the courier enters, where the bike is heading and whether the path is clear. Use the frame that shows all three as the starting image for an [animation test](/image-to-video).",
+    },
     ],
     alternatives: [
       { slug: "flux-3-image", why: "Place objects within specific regions and use up to ten references." },
@@ -67,6 +71,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "Can I use FLUX 3 Image without a reference?", a: "Yes. Start with a prompt and an exact supported size. A bounding box can mark where the new subject belongs." },
+    {
+      q: "How do I keep space for ad copy when changing aspect ratios?",
+      a: "Plan the narrowest crop first. Place the product and its shadow inside that area, then reserve the remaining space for the headline. For a teapot, include the handle and the tip of the spout in the product area. Test the real headline over each crop before exporting.",
+    },
     ],
     alternatives: [
       { slug: "flux-3-1-image", why: "Add masked edits or compare fast mode with standard pricing." },
@@ -95,6 +103,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "How do I compare fast and standard mode?", a: "Use the same references, mask, instructions and size for both runs. Compare the edges at full size and check the two rates in the pricing table." },
+    {
+      q: "How can I change a material without losing the shape underneath?",
+      a: "Separate the texture you want from the structure you need to keep. For upholstery, describe the weave and colour of the new cloth, then name the folds and piping that should follow the original cushion. Check the corners where the material curves away from the light.",
+    },
     ],
     alternatives: [
       { slug: "flux-3-image", why: "Plan a composition with source and target boxes." },
@@ -123,6 +135,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "Can I upscale a video with Nano Banana 3?", a: "The upscale task accepts one still image. A video can guide a separate generation, which produces an image you can then enlarge." },
+    {
+      q: "How do I pick a moment from a video for a still image?",
+      a: "Identify an action with a clear visual peak. For a recipe thumbnail, describe the moment the spoon clears the tart while the filling still stretches. Include the camera angle and the part of the dish you want in focus. If you need an exact frame, extract it from the source video.",
+    },
     ],
     alternatives: [
       { slug: "nano-banana-2-1", why: "Compose a still from video references at up to 4K." },
@@ -151,6 +167,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "How do I keep the fan recognizable across shots?", a: "Attach the same clear product photo each time. Repeat its distinctive features and check the grille, stand and controls between shots." },
+    {
+      q: "How do I plan a consistent set of product photos?",
+      a: "Choose a front view, an overhead view and one close-up of a distinctive part. Use the same source image and light direction for all three. Arrange the results side by side and compare the colour of the metal, the position of the switch and the shape of the base.",
+    },
     ],
     alternatives: [
       { slug: "gemini-nano-banana-3", why: "Add an edit mask or upscale the chosen image to 8K." },
@@ -179,6 +199,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "Can Nano Banana 2 Lite generate a 4K version?", a: "Lite has a 1K tier. For a larger version, take the draft into Nano Banana 2.1 as a reference and choose 4K." },
+    {
+      q: "How do I test two thumbnail designs with the same subject?",
+      a: "Keep the canoe and water colours identical. In one version place the canoe in the middle. In the other, move it to one side and leave room for a short title. View both beside the surrounding thumbnails and check whether the subject is still easy to identify.",
+    },
     ],
     alternatives: [
       { slug: "nano-banana-2-1", why: "Choose from three size tiers up to 4K." },
@@ -207,6 +231,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "What changes the price of a Nano Banana 2 edit?", a: "The size tier sets the output rate. The number of reference images and use of grounded search can increase the total." },
+    {
+      q: "How do I turn a landscape photo into a vertical cover without cutting off the subject?",
+      a: "Choose a landmark that must survive the crop. For a lighthouse, keep the lantern room and the path to the base in view. Ask for more sky above the tower if you need room for a title. Compare the coastline against the original before using the result.",
+    },
     ],
     alternatives: [
       { slug: "nano-banana-2-lite", why: "Use a single 1K tier for thumbnail experiments." },
@@ -235,6 +263,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "How does Muse Image differ from Muse Image 2 on size?", a: "Muse Image offers a 2K reference preset and a list of exact sizes. Muse Image 2 takes custom dimensions within its aspect ratio and pixel limits." },
+    {
+      q: "How can I make objects from two photos look like they belong together?",
+      a: "Compare the camera height in each reference. If you can see the top of the desk, you should also see inside the cup. Pick photos with similar viewpoints and describe one window lighting both objects. Check the direction of the handle's shadow against the other shadows on the desk.",
+    },
     ],
     alternatives: [
       { slug: "muse-image-2", why: "Choose custom dimensions for a poster or opening frame." },
@@ -263,6 +295,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "Why does my cutout have a solid background?", a: "Check the background option and file type. JPG cannot store transparency. Open the PNG or WEBP in an editor that shows a checkerboard." },
+    {
+      q: "How can I check the edges of a transparent product cutout?",
+      a: "Place the PNG over a light surface and then a dark one. Inspect gaps between the laces, the inside of the handle or other fine openings. A coloured fringe is easier to spot on the opposite background. Check again at the size the product will appear in the final design.",
+    },
     ],
     alternatives: [
       { slug: "gpt-image-2-6-flare", why: "Use a drawn markup layer to point out a problem edge." },
@@ -291,6 +327,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "What should I include in the mask?", a: "Cover the band you want to replace. Leave the cap, rim and surrounding glass outside the edit area so you can compare them with the original." },
+    {
+      q: "How do I make a replacement label follow a curved jar?",
+      a: "Show the complete jar in the source and use a straight view of the pattern as the design reference. Ask for the pattern to narrow towards the sides while the glass reflection stays in place. Compare the top and bottom edges with the curve of the original band.",
+    },
     ],
     alternatives: [
       { slug: "gpt-image-2-5-flare", why: "Prepare a transparent cutout for the finished product." },
@@ -319,6 +359,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "Why is the markup misaligned?", a: "Check that the first attachment is the photo you drew over. Export the overlay at the original pixel dimensions with no crop or rescaling." },
+    {
+      q: "How do I select one item in a crowded image for editing?",
+      a: "Mark the item and describe its location relative to its neighbours. For a bookshelf, identify the book between the red atlas and the blue notebook. Say which part changes, such as the cloth colour, and check the books on either side after the edit.",
+    },
     ],
     alternatives: [
       { slug: "gpt-image-2-5-sunburst", why: "Use a mask for a detailed packaging edit." },
@@ -347,6 +391,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "Can I reuse the icon as a reference for GIF output?", a: "GIF generation takes a text prompt without reference images. Describe the icon in words and keep each side at or below 960 pixels." },
+    {
+      q: "How can I keep an SVG icon set visually consistent?",
+      a: "Use one finished icon as the style reference. Specify the same canvas shape, line weight, corner treatment and padding for the next icon. Place the icons in a row at their intended size. Check that a narrow shape looks as prominent as a wide one before adjusting the spacing.",
+    },
     ],
     alternatives: [
       { slug: "gpt-image-2-6-flare", why: "Try a markup-guided correction on a single illustration." },
@@ -375,6 +423,10 @@ export const imageModelPages = [
     },
     faqs: [
       { q: "Does changing quality affect the price?", a: "Yes. The listed base rates use low quality. Medium quality adds a charge, and reference images are priced separately." },
+    {
+      q: "How do I change the weather in a street photo while keeping the buildings recognisable?",
+      a: "Identify two fixed details, such as the roofline and the number of shop windows. Describe the weather through its effects on existing surfaces. For rain, ask for wet paving, softer shadows and reflections below the shop lights. Compare the window frames and street signs with the original.",
+    },
     ],
     alternatives: [
       { slug: "muse-image", why: "Combine more than three photos in a single scene." },

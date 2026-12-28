@@ -36,8 +36,15 @@ export default function AboutPage() {
           "The leading models in one place: Seedance, Kling, Wan, LTX, MiniMax, Gemini Omni Flash, FLUX, Grok and more. Send one prompt to up to four at once.",
           "Every way to start: [text to video](/text-to-video), [image to video](/image-to-video), audio-driven [music videos](/ai-music-video-generator), plus an [AI video editor](/ai-video-editor) and [extender](/ai-video-extender).",
           "A [timeline editor](/edit) to cut your clips together, add captions and music, and export an MP4.",
-          "Upfront pricing: the estimated cost of every clip is shown before you generate it, and failed generations are free.",
+          "Upfront pricing: the estimated cost of every clip is shown before you generate it. You only pay for successful generations.",
           "Workspaces, so teams and clients can keep projects organised and shared.",
+        ]}
+      />
+      <Clause
+        title="How to compare models in the studio"
+        paragraphs={[
+          "Start with the part of your project that has to work. For a product demo, that could be the moment a hand picks up a bottle. Choose models that accept your photo in the [model directory](/models), give each the same brief and compare how the label looks as the bottle turns.",
+          "Our [video guides](/blog) include prompts you can try on your own material. You can also [browse example videos](/explore) to see how a written direction translates into a moving shot.",
         ]}
       />
       <Clause

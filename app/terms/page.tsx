@@ -38,7 +38,7 @@ export default function TermsPage() {
       <Clause
         title="4. Pricing and payment"
         paragraphs={[
-          "Creating an account is free. Generating videos may incur charges, which depend on the model, length, resolution and settings you choose. Before each generation, the Service shows an estimated cost. Some providers bill by usage, so the final charge can differ slightly from the estimate. If you buy a plan or credits, the price, billing terms and any usage limits are shown at purchase. Prices exclude applicable taxes unless stated otherwise.",
+          "Generating videos may incur charges, which depend on the model, length, resolution and settings you choose. Before each generation, the Service shows an estimated cost. Some providers bill by usage, so the final charge can differ slightly from the estimate. If you buy a plan or credits, the price, billing terms and any usage limits are shown at purchase. Prices exclude applicable taxes unless stated otherwise.",
           "Refunds are covered by our [Refund Policy](/refund-policy). We may change our prices with notice. Changes don't affect charges for generations you've already started.",
         ]}
       />
@@ -89,7 +89,7 @@ export default function TermsPage() {
       <Clause
         title="12. Disclaimers"
         paragraphs={[
-          "The Service and all Outputs are provided “as is” and “as available”. To the fullest extent the law allows, we disclaim all warranties, express or implied, including warranties of merchantability, fitness for a particular purpose, non-infringement, and that the Service will be uninterrupted, error-free or that Outputs will be accurate or meet your expectations.",
+          "The Service and all Outputs are provided “as is” and “as available”. To the fullest extent the law allows, we disclaim all warranties, express or implied, including warranties of merchantability, fitness for a particular purpose, non-infringement, and that the Service will run without interruptions or errors, or that Outputs will be accurate or meet your expectations.",
         ]}
       />
       <Clause

@@ -1,3 +1,4 @@
+import styles from "@/app/_seo/public.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -41,6 +42,7 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
   // The shortest clip quoted in prices: 5 seconds, or the model's minimum if longer.
   const short = Math.max(5, spec?.minSeconds ?? 5);
   const faqs = [...page.faqs, ...(page.faqs.some((f) => /cost/i.test(f.q)) ? [] : [costFaq(page, model, short)])];
+  const nameAt = page.h1.indexOf(page.name);
   const tools = page.tools.map((href) => toolLinks.find((l) => l.href === href)).filter((l) => l !== undefined);
 
   return (
@@ -59,102 +61,108 @@ export default async function ModelPageView({ params }: PageProps<"/models/[slug
       />
       <JsonLd data={faqPageLd(faqs)} />
 
-      <main className="flex w-full flex-1 flex-col gap-8 px-4 lg:px-[4%] pt-10 pb-20">
-        <nav aria-label="Breadcrumb" className="text-sm text-zinc-600 dark:text-zinc-400">
-          <Link href="/models" className="hover:underline">
-            AI models
-          </Link>
-          <span aria-hidden="true"> / </span>
-          <span>{page.maker}</span>
-        </nav>
+      <main className={styles.page}>
+        <article className={styles.shell}>
+          <div className="mb-14 grid items-center gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-[7%]">
+            <header className="flex flex-col gap-5">
+              <nav aria-label="Breadcrumb" className={styles.crumb}>
+                <Link href="/models" className="hover:underline">
+                  AI models
+                </Link>
+                <span aria-hidden="true"> / </span>
+                <span>{page.maker}</span>
+              </nav>
+              <h1 className={styles.title}>
+                {nameAt < 0 ? page.h1 : (
+                  <>{page.h1.slice(0, nameAt)}<span>{page.name}</span>{page.h1.slice(nameAt + page.name.length)}</>
+                )}
+              </h1>
+              <p className={styles.intro}>
+                <RichText text={page.intro} />
+              </p>
+              {model.type === "image" && (
+                <Link href={`/generate?mode=image&model=${encodeURIComponent(page.id)}`}
+                  className={`${styles.action} self-start`}>
+                  Try {page.name}
+                </Link>
+              )}
+            </header>
+            <Section id="specs" title={`${page.name} specs`}>
+              {spec ? <Specs page={page} model={model} spec={spec} /> : <ImageSpecs model={model} />}
+            </Section>
+          </div>
 
-        <header className="flex flex-col gap-4">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{page.h1}</h1>
-          <p className="text-lg leading-8 text-zinc-700 dark:text-zinc-300">
-            <RichText text={page.intro} />
-          </p>
-          {model.type === "image" && (
-            <Link href={`/generate?mode=image&model=${encodeURIComponent(page.id)}`}
-              className="self-start rounded-full bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700">
-              Try {page.name}
-            </Link>
-          )}
-        </header>
+          <div className={styles.stack}>
+            <Section split id="pricing" title={`${page.name} pricing`}>
+              <Pricing model={model} short={short} />
+            </Section>
 
-        <article className="flex flex-col gap-14">
-          <Section id="specs" title={`${page.name} specs`}>
-            {spec ? <Specs page={page} model={model} spec={spec} /> : <ImageSpecs model={model} />}
-          </Section>
+            <Section split id="strengths" title="What it's good at">
+              <Bullets items={page.strengths} />
+            </Section>
 
-          <Section id="pricing" title={`${page.name} pricing`}>
-            <Pricing model={model} short={short} />
-          </Section>
+            <Section id="best-for" title="Best for">
+              <Cards items={page.bestFor} />
+            </Section>
 
-          <Section id="strengths" title="What it's good at">
-            <Bullets items={page.strengths} />
-          </Section>
+            <Section split id="limits" title="Things to know">
+              <Bullets items={page.limits} />
+            </Section>
 
-          <Section id="best-for" title="Best for">
-            <Cards items={page.bestFor} />
-          </Section>
+            <Section split id="prompt" title={`A ${page.name} prompt to try`}>
+              <blockquote className="rounded-xl border-l-4 border-indigo-500 bg-indigo-500/5 px-5 py-4 leading-7 text-zinc-800 dark:text-zinc-200">
+                {page.prompt.text}
+              </blockquote>
+              <Paragraphs items={[page.prompt.note]} />
+            </Section>
 
-          <Section id="limits" title="Things to know">
-            <Bullets items={page.limits} />
-          </Section>
+            {page.alternatives.length > 0 && (
+              <Section id="alternatives" title={`Alternatives to ${page.name}`}>
+                <ul className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
+                  {page.alternatives.map((alt) => {
+                    const other = modelPageBySlug(alt.slug)!;
+                    return (
+                      <li key={alt.slug}>
+                        <Link
+                          href={`/models/${other.slug}`}
+                          className={styles.collection}
+                        >
+                          <span className="text-lg font-semibold tracking-tight">{other.name}</span>
+                          <span className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">{alt.why}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                  <Link href="/models" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+                    Browse all AI models
+                  </Link>
+                </p>
+              </Section>
+            )}
 
-          <Section id="prompt" title={`A ${page.name} prompt to try`}>
-            <blockquote className="rounded-xl border-l-4 border-indigo-500 bg-indigo-500/5 px-5 py-4 leading-7 text-zinc-800 dark:text-zinc-200">
-              {page.prompt.text}
-            </blockquote>
-            <Paragraphs items={[page.prompt.note]} />
-          </Section>
-
-          {page.alternatives.length > 0 && (
-            <Section id="alternatives" title={`Alternatives to ${page.name}`}>
-              <ul className="grid gap-4 sm:grid-cols-3">
-                {page.alternatives.map((alt) => {
-                  const other = modelPageBySlug(alt.slug)!;
-                  return (
-                    <li key={alt.slug}>
+            {tools.length > 0 && (
+              <Section id="tools" title={model.type === "image" ? "Turn your image into a video" : `Use ${page.name} for`}>
+                <ul className="flex flex-wrap gap-2">
+                  {tools.map((l) => (
+                    <li key={l.href}>
                       <Link
-                        href={`/models/${other.slug}`}
-                        className="flex h-full flex-col gap-1.5 rounded-xl border border-black/10 p-5 transition hover:border-indigo-400 dark:border-white/15"
+                        href={l.href}
+                        className="inline-flex rounded-full border border-black/10 px-4 py-2 text-sm font-medium transition hover:border-indigo-400 hover:text-indigo-700 dark:border-white/15 dark:hover:text-indigo-300"
                       >
-                        <span className="font-semibold">{other.name}</span>
-                        <span className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">{alt.why}</span>
+                        {l.label}
                       </Link>
                     </li>
-                  );
-                })}
-              </ul>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                <Link href="/models" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
-                  Browse all AI models
-                </Link>
-              </p>
-            </Section>
-          )}
+                  ))}
+                </ul>
+              </Section>
+            )}
 
-          {tools.length > 0 && (
-            <Section id="tools" title={model.type === "image" ? "Turn your image into a video" : `Use ${page.name} for`}>
-              <ul className="flex flex-wrap gap-2">
-                {tools.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      className="inline-flex rounded-full border border-black/10 px-4 py-2 text-sm font-medium transition hover:border-indigo-400 hover:text-indigo-700 dark:border-white/15 dark:hover:text-indigo-300"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            <Section split id="faq" title="Frequently asked questions">
+              <FaqList faqs={faqs} />
             </Section>
-          )}
-
-          <Section id="faq" title="Frequently asked questions">
-            <FaqList faqs={faqs} />
-          </Section>
+          </div>
         </article>
       </main>
       <SiteFooter wide className="pb-12" />
@@ -208,11 +216,11 @@ function Specs({
 
 function SpecRows({ rows }: { rows: [string, string][] }) {
   return (
-    <dl className="divide-y divide-black/10 rounded-xl border border-black/10 dark:divide-white/15 dark:border-white/15">
+    <dl className="divide-y divide-(--line) rounded-2xl border border-(--line) bg-(--surface) px-5 shadow-[0_18px_48px_-24px_#28214f30] sm:px-6">
       {rows.map(([label, value]) => (
-        <div key={label} className="grid gap-1 px-5 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
+        <div key={label} className="grid items-baseline gap-1 py-3 sm:grid-cols-[28%_1fr] sm:gap-4">
           <dt className="text-sm font-medium text-zinc-600 dark:text-zinc-400">{label}</dt>
-          <dd className="leading-7">{value}</dd>
+          <dd className="text-[0.9375rem] leading-6 font-medium">{value}</dd>
         </div>
       ))}
     </dl>

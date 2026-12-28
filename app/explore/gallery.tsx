@@ -40,7 +40,7 @@ export function ExploreGallery({ videos }: { videos: ExploreCard[] }) {
   return (
     <>
       {/* Justified rows: the cards in a row share one height (about --row-h), each as wide as its video needs. */}
-      <ul className="flex flex-wrap gap-3 [--row-h:170px] sm:[--row-h:220px] lg:[--row-h:260px]">
+      <ul className="flex flex-wrap gap-3 [--row-h:190px] sm:gap-4 sm:[--row-h:245px] lg:gap-5 lg:[--row-h:315px]">
         {videos.map((v) => (
           <ExploreTile key={v.id} video={v} onOpen={() => setOpenId(v.id)} />
         ))}
@@ -87,7 +87,7 @@ function ExploreTile({ video: v, onOpen }: { video: ExploreCard; onOpen: () => v
           video.currentTime = 0.1;
         }}
         aria-label={`Open "${v.title}"`}
-        className="group block w-full cursor-pointer overflow-hidden rounded-xl bg-white text-left shadow-sm transition duration-200 outline-none group-hover/card:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 focus-visible:ring-2 focus-visible:ring-indigo-500/50 active:translate-y-0 dark:bg-zinc-800"
+        className="group block w-full cursor-pointer overflow-hidden rounded-2xl bg-white text-left shadow-md shadow-indigo-950/10 motion-safe:transition duration-200 outline-none group-hover/card:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 focus-visible:ring-2 focus-visible:ring-indigo-500/50 active:translate-y-0 dark:bg-zinc-800"
       >
         <div className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: ratio }}>
           <video
@@ -107,7 +107,7 @@ function ExploreTile({ video: v, onOpen }: { video: ExploreCard; onOpen: () => v
         </div>
       </button>
       <Link prefetch={false} href={`/explore/${v.id}`} aria-label={`Watch ${v.title} and see details`}
-        className="absolute top-2 left-2 z-10 rounded-full bg-black/70 px-3 py-1 text-xs text-white hover:underline">Details</Link>
+        className="absolute top-3 left-3 z-10 rounded-full border border-white/20 bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md hover:underline">Details</Link>
       <ExploreInfo video={v} />
       {/* The other hover buttons, left of the info icon; they wrap upward on narrow cards. */}
       <div className="pointer-events-none absolute right-12 bottom-2 left-2 z-20 flex flex-row-reverse flex-wrap-reverse items-center gap-2 transition duration-200 group-hover/card:-translate-y-1">
@@ -190,7 +190,7 @@ function ExploreInfo({ video: v }: { video: ExploreCard }) {
       <div
         id={`explore-info-${v.id}`}
         role="tooltip"
-        className="pointer-events-none invisible absolute inset-0 z-10 flex flex-col justify-end gap-1.5 overflow-hidden rounded-xl bg-zinc-950/85 p-3 pb-12 text-sm text-zinc-100 opacity-0 backdrop-blur-sm transition duration-200 group-hover/card:-translate-y-1 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
+        className="pointer-events-none invisible absolute inset-0 z-10 flex flex-col justify-end gap-1.5 overflow-hidden rounded-2xl bg-zinc-950/85 p-3 pb-12 text-sm text-zinc-100 opacity-0 backdrop-blur-sm transition duration-200 group-hover/card:-translate-y-1 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
       >
         <h2 className="line-clamp-2 text-sm font-medium">{v.title}</h2>
         {v.prompt && <p className="line-clamp-4 text-xs leading-4 break-words text-zinc-300">{v.prompt}</p>}
@@ -293,9 +293,9 @@ function ExploreViewer({
           </div>
         </div>
 
-        <aside className="flex max-h-[40%] shrink-0 flex-col gap-4 overflow-y-auto border-t border-white/10 p-5 text-sm lg:max-h-none lg:w-80 lg:border-t-0 lg:border-l">
+        <aside className="flex max-h-[40%] shrink-0 flex-col gap-5 overflow-y-auto border-t border-white/10 bg-zinc-900 p-6 text-sm lg:max-h-none lg:w-[24rem] lg:border-t-0 lg:border-l">
           <div className="flex flex-col gap-1.5">
-            <h2 className="text-base font-semibold">{v.title}</h2>
+            <h2 className="text-xl font-semibold tracking-tight">{v.title}</h2>
             {v.description && <p className="leading-relaxed text-zinc-300">{v.description}</p>}
           </div>
           {v.prompt && (

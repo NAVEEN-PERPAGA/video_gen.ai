@@ -1,7 +1,8 @@
+import styles from "@/app/_seo/public.module.css";
 import { PlainHeader } from "@/app/_seo/article";
 import { companyMetadata } from "@/app/_seo/company-page";
 import { type Faq, faqPageLd, JsonLd } from "@/app/_seo/json-ld";
-import { FaqList, Section } from "@/app/_seo/sections";
+import { FaqList, Paragraphs, Section } from "@/app/_seo/sections";
 import { SiteFooter } from "@/app/site-footer";
 import { TIERS } from "@/lib/plans";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
@@ -64,16 +65,26 @@ export default function PricingPage() {
       />
       <JsonLd data={faqPageLd(FAQS)} />
 
-      <main className="flex w-full flex-1 flex-col gap-16 px-4 lg:px-[4%] pt-12 pb-20">
-        <header className="flex flex-col items-center gap-3 text-center">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Simple pricing for every model</h1>
-        </header>
+      <main className={styles.page}>
+        <div className={`${styles.shell} ${styles.stack}`}>
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-9">
+            <header className="text-center">
+              <h1 className={styles.title}>Simple pricing for <span>every model</span></h1>
+            </header>
+            <PlanPicker />
+          </div>
 
-        <PlanPicker />
+          <Section split title="How many AI videos can I make with my credits?">
+            <Paragraphs items={[
+              "Use the estimate for one generation in the studio. If a five-second clip costs $0.50 with your settings, $9 in credits covers 18 attempts at that price. Allowing three attempts for each finished shot gives you six shots, or 30 seconds of footage before trimming.",
+              "Your total changes with the model, length and settings. For a project with several scenes, [estimate the cost of drafts and final takes](/blog/ai-video-generation-cost) separately. Include any extra input charges shown in the studio.",
+            ]} />
+          </Section>
 
-        <Section id="faq" title="Frequently asked questions">
-          <FaqList faqs={FAQS} />
-        </Section>
+          <Section split id="faq" title="Frequently asked questions">
+            <FaqList faqs={FAQS} />
+          </Section>
+        </div>
       </main>
       <SiteFooter wide className="pb-12" />
     </>

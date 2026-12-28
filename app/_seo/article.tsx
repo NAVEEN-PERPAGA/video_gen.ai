@@ -1,3 +1,4 @@
+import styles from "@/app/_seo/public.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -105,9 +106,9 @@ function ModelsMenu({ type }: { type: "video" | "image" }) {
 
 export function PlainHeader() {
   return (
-    <header className="sticky top-0 z-10 border-b border-black/10 bg-background dark:border-white/15">
-      <div className="flex h-14 w-full items-center justify-between gap-1 px-2 sm:px-4 lg:px-[4%]">
-        <SiteLogo className="text-[0px] min-[480px]:text-sm font-semibold tracking-tight" />
+    <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-background/95 backdrop-blur-xl dark:border-white/10">
+      <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-1 px-2 sm:h-16 sm:px-5 lg:w-[90%] lg:px-0">
+        <SiteLogo className="text-[0px] min-[480px]:text-sm font-semibold tracking-tight lg:text-base" />
         <nav aria-label="Site" className="relative flex items-center gap-1 sm:gap-2">
           <ModelsMenu type="video" />
           <ModelsMenu type="image" />
@@ -126,14 +127,14 @@ export function PlainHeader() {
             <Link
               key={l.href}
               href={l.href}
-              className="hidden h-9 items-center rounded-md px-3 text-sm font-medium text-zinc-600 transition hover:text-foreground lg:flex dark:text-zinc-400"
+              className="hidden h-9 items-center rounded-lg px-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-indigo-500/10 hover:text-indigo-700 lg:flex dark:text-zinc-300 dark:hover:text-indigo-200"
             >
               {l.label}
             </Link>
           ))}
           <Link
             href="/login"
-            className="hidden sm:flex h-9 items-center rounded-md px-3 text-sm font-medium text-zinc-600 transition hover:text-foreground dark:text-zinc-400"
+            className="hidden h-9 items-center rounded-full bg-zinc-950 px-5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 sm:flex dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-indigo-200"
           >
             Log in
           </Link>
@@ -171,15 +172,13 @@ export function Article({ article, faqs, children }: { article: ArticleInfo; faq
       ] }} />
       <JsonLd data={faqPageLd(faqs)} />
 
-      <main className="w-full flex-1 px-4 lg:px-[4%] pt-10 pb-20">
-        <nav aria-label="Breadcrumb" className="mb-6 text-sm text-zinc-600 dark:text-zinc-400">
-          <Link href="/blog" className="hover:underline">
-            Guides
-          </Link>
-        </nav>
-        <article className="flex flex-col gap-12">
-          <header className="flex flex-col gap-3">
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{article.h1}</h1>
+      <main className={styles.page}>
+        <article className="mx-auto flex w-[90%] max-w-[52rem] flex-col gap-12 pt-10 pb-20 sm:gap-14 sm:pt-16">
+          <header className="flex flex-col gap-5 border-b border-(--line) pb-9">
+            <nav aria-label="Breadcrumb" className={styles.crumb}>
+              <Link href="/blog">Guides</Link>
+            </nav>
+            <h1 className={styles.title}>{article.h1}</h1>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               By the {SITE_NAME} team · Updated <time dateTime={article.updated}>{formatDate(article.updated)}</time>
             </p>
@@ -191,15 +190,15 @@ export function Article({ article, faqs, children }: { article: ArticleInfo; faq
             <FaqList faqs={faqs} />
           </Section>
 
-          <aside className="flex flex-col items-start gap-4 rounded-2xl bg-indigo-600 p-8 text-white">
-            <p className="text-xl font-semibold">Make your first AI video</p>
+          <aside className="flex flex-col items-start gap-4 rounded-3xl bg-linear-to-br from-indigo-700 to-violet-800 p-6 text-white sm:p-10">
+            <p className="text-2xl font-semibold tracking-tight">Make your first AI video</p>
             <p className="text-indigo-100">
               Try Seedance, Wan, LTX, MiniMax and Gemini models in one place, and see what each clip costs before you
               generate it.
             </p>
             <Link
               href="/generate"
-              className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50"
+              className="mt-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 focus-visible:outline-white"
             >
               Open the AI video generator
             </Link>

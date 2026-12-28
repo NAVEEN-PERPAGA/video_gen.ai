@@ -1,3 +1,4 @@
+import styles from "@/app/_seo/public.module.css";
 import Image from "next/image";
 import Link from "next/link";
 import { PlainHeader } from "@/app/_seo/article";
@@ -67,9 +68,9 @@ export async function HomePage() {
   return (
     <>
       <PlainHeader />
-      <main className="flex w-full flex-1 flex-col pb-16">
+      <main className={styles.page}>
         <Hero />
-        <div className="flex w-full flex-col gap-20 px-4 lg:px-[4%]">
+        <div className={`${styles.shell} ${styles.stack}`}>
           {examples.length > 0 && <Showcase clips={examples} />}
           <Section id="compare" title="One prompt, different AI video models">
             {matched.length ? <>
@@ -78,16 +79,16 @@ export async function HomePage() {
             </> : <>
               <p>Try this camera test in the studio. Choose Compare and add Seedance, Kling, Wan and Gemini. Match the duration and resolution where possible.</p>
               <blockquote className="rounded-xl bg-indigo-500/10 p-5 leading-7">{comparisonPrompt.prompt}</blockquote>
-              <Link prefetch={false} className="font-medium underline" href={{pathname:"/generate", query:{prompt:comparisonPrompt.prompt,model:comparisonPrompt.model}}}>Start with Seedance →</Link>
+              <Link prefetch={false} className="self-start font-medium text-(--accent) underline-offset-4 hover:underline" href={{pathname:"/generate", query:{prompt:comparisonPrompt.prompt,model:comparisonPrompt.model}}}>Start with Seedance →</Link>
             </>}
             <p>Watch the same moment in each take. Does the subject keep its shape? Does the camera follow the requested path? Replay with sound to check timing.</p>
-            <Link className="underline" href="/blog/seedance-vs-kling">Compare Seedance and Kling settings and costs →</Link>
+            <Link className="self-start font-medium text-(--accent) underline-offset-4 hover:underline" href="/blog/seedance-vs-kling">Compare Seedance and Kling settings and costs →</Link>
           </Section>
           <Makers />
           <Workflow />
           <Illustrations />
 
-          <article className="grid gap-14 lg:grid-cols-2">
+          <article className="grid gap-12 lg:grid-cols-2 lg:gap-x-16">
             <div className="lg:col-span-2">
               <Section id="how-to" title={home.howTo.title}>
                 <Steps steps={home.howTo.steps} />
@@ -107,13 +108,13 @@ export async function HomePage() {
                 <Paragraphs items={[home.models.intro]} />
               </div>
               <ModelTable models={models} />
-              <Link className="font-medium underline" href="/models">Compare all {modelSpecs.length} video models →</Link>
+              <Link className="self-start font-medium text-(--accent) underline-offset-4 hover:underline" href="/models">Compare all {modelSpecs.length} video models →</Link>
             </Section>
           )}
 
           <Pricing />
 
-          <article className="grid gap-14 xl:grid-cols-2">
+          <article className="grid gap-12 xl:grid-cols-2 xl:gap-14">
             <Section id="use-cases" title={home.useCases.title}>
               <Cards items={home.useCases.items} />
             </Section>
@@ -127,7 +128,7 @@ export async function HomePage() {
               title: a.h1,
               body: `${a.description} [Read the guide](${a.path})`,
             }))} />
-            <Link className="underline" href="/blog">All guides</Link>
+            <Link className="self-start font-medium text-(--accent) underline-offset-4 hover:underline" href="/blog">All guides</Link>
           </Section>
           <RelatedTools paths={home.related} />
         </div>
@@ -161,22 +162,25 @@ export async function HomePage() {
 }
 
 function Hero() {
+  const split = home.h1.indexOf(" with ");
   return (
-    <section className="relative isolate overflow-hidden border-b border-black/5 dark:border-white/10">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgb(99_102_241/0.18),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgb(99_102_241/0.25),transparent_60%)]"
-      />
-      <div className="flex w-full flex-col items-center gap-6 px-4 lg:px-[4%] pt-8 pb-10 text-center sm:pt-14">
-        <p className="rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300">
+    <section className="border-b border-(--line)">
+      <div className="mx-auto flex w-[90%] flex-col items-center gap-6 py-12 text-center sm:py-16 lg:py-20">
+        <p className="rounded-full border border-indigo-500/15 bg-indigo-500/5 px-3.5 py-1.5 text-xs font-medium text-indigo-700 sm:text-sm dark:text-indigo-300">
           {distinctVideoModels.length} video models · {imageModels.length} image models · one prompt box
         </p>
-        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">{home.h1}</h1>
-        <p className="max-w-3xl text-lg leading-8 text-pretty text-zinc-700 dark:text-zinc-300">
+        <h1 className="max-w-5xl text-[clamp(2.5rem,6vw,5.25rem)] leading-[1.03] font-semibold tracking-[-0.055em] text-balance">
+          {split < 0 ? home.h1 : (
+            <>{home.h1.slice(0, split)}<span className="block text-(--accent)">{home.h1.slice(split)}</span></>
+          )}
+        </h1>
+        <p className={styles.intro}>
           <RichText text={home.intro} />
         </p>
 
-        <GoogleSignInButton next="/generate" label="Continue with Google" />
+        <div className="mt-1 [&_button]:h-12 [&_button]:rounded-full [&_button]:px-6 [&_button]:shadow-md [&_button]:shadow-indigo-500/10">
+          <GoogleSignInButton next="/generate" label="Continue with Google" />
+        </div>
       </div>
     </section>
   );
@@ -184,7 +188,7 @@ function Hero() {
 
 function Makers() {
   return (
-    <section aria-labelledby="makers" className="flex flex-col items-center gap-4 pt-10 text-center">
+    <section aria-labelledby="makers" className="flex flex-col items-center gap-6 border-y border-(--line) py-10 text-center">
       <h2 id="makers" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
         Models from the labs behind the best AI video and images
       </h2>
@@ -208,7 +212,7 @@ function Makers() {
 
 function Showcase({ clips }: { clips: Clip[] }) {
   return <Section id="showcase" title="AI video generator examples">
-    <div className={`grid grid-cols-2 gap-4 ${clips.length <= 4 ? "md:grid-cols-4" : "sm:grid-cols-3 xl:grid-cols-6"}`}>
+    <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 ${clips.length <= 4 ? "lg:grid-cols-4" : clips.length === 5 ? "lg:grid-cols-5" : "xl:grid-cols-6"}`}>
       {clips.map(c => (
         <HoverVideo
           key={c.id}
@@ -218,7 +222,7 @@ function Showcase({ clips }: { clips: Clip[] }) {
         />
       ))}
     </div>
-    <Link href="/explore" className="font-medium underline">Explore more videos and prompts →</Link>
+    <Link href="/explore" className="self-start font-medium text-(--accent) underline-offset-4 hover:underline">Explore more videos and prompts →</Link>
   </Section>;
 }
 
@@ -232,7 +236,7 @@ function ClipGrid({ clips }: { clips: Clip[] }) {
           aria-label={c.title} src={clipSource(c)} className="aspect-video w-full bg-black object-contain" />
         <figcaption className="flex flex-col gap-2 p-4 text-sm">
           <Link href={`/explore/${c.id}`} prefetch={false} className="font-semibold hover:underline">{c.title}</Link>
-          {model && <Link href={`/models/${model.slug}`} className="underline">{model.name}</Link>}
+          {model && <Link href={`/models/${model.slug}`} className="self-start font-medium text-(--accent) underline-offset-4 hover:underline">{model.name}</Link>}
           {c.prompt && <>
             <p className="line-clamp-3 leading-6">{c.prompt}</p>
             <Link prefetch={false} className="font-medium text-indigo-700 dark:text-indigo-300" href={reuse(c)}>Try this prompt →</Link>
@@ -248,8 +252,8 @@ function Workflow() {
     <Section id="workflow" title="From first idea to finished video, all in one tab">
       <ol className="grid gap-4 md:grid-cols-3">
         {WORKFLOW.map((w, i) => (
-          <li key={w.title} className="flex flex-col gap-3 rounded-xl border border-black/10 p-5 dark:border-white/15">
-            <span className="flex size-8 items-center justify-center rounded-full bg-indigo-500/15 text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+          <li key={w.title} className="flex flex-col gap-3 rounded-2xl bg-(--tint) p-6">
+            <span className="mb-1 grid size-10 place-items-center rounded-xl bg-indigo-500/10 font-mono text-base font-semibold text-(--accent)">
               {i + 1}
             </span>
             <h3 className="text-lg font-semibold">{w.title}</h3>
@@ -284,15 +288,15 @@ function Illustrations() {
   return (
     <section aria-label="Examples" className="grid gap-6 sm:grid-cols-2">
       {items.map((it) => (
-        <figure key={it.title} className="flex flex-col overflow-hidden rounded-xl border border-black/10 dark:border-white/15">
+        <figure key={it.title} className="flex flex-col overflow-hidden rounded-3xl border border-(--line) bg-(--surface) xl:grid xl:grid-cols-2 xl:items-center">
           <Image
             src={it.art}
             alt={it.alt}
             sizes="(min-width: 1024px) 480px, (min-width: 640px) 50vw, 100vw"
-            className="aspect-[4/5] w-full object-cover object-top"
+            className="aspect-[4/5] h-auto w-full object-cover object-top xl:aspect-[2/3] xl:h-full"
           />
-          <figcaption className="flex flex-col gap-1 p-5">
-            <span className="font-semibold">{it.title}</span>
+          <figcaption className="flex flex-col gap-3 p-6 sm:p-7">
+            <span className="text-2xl font-semibold tracking-tight">{it.title}</span>
             <span className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">
               <RichText text={it.body} />
             </span>
@@ -310,11 +314,11 @@ function Pricing() {
         Every plan unlocks every model. It adds its price in credits to your wallet each month, and one credit buys
         one dollar of generation. Rather not subscribe? Buy a one-time top-up instead. Either way, credits never expire.
       </p>
-      <ul className="grid gap-4 sm:grid-cols-3">
+      <ul className="grid gap-5 md:grid-cols-3">
         {TIERS.map((t) => (
           <li
             key={t.id}
-            className={`flex flex-col gap-2 rounded-xl border p-5 ${t.highlight ? "border-indigo-400 ring-1 ring-indigo-400" : "border-black/10 dark:border-white/15"}`}
+            className={`flex flex-col gap-3 rounded-2xl border p-6 ${t.highlight ? "border-indigo-400 bg-indigo-500/5 ring-1 ring-indigo-400" : "border-(--line) bg-(--surface)"}`}
           >
             <p className="flex items-center justify-between font-semibold">
               {t.name}

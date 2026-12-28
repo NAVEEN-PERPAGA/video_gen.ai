@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: "/blog/best-free-ai-video-generators",
+        destination: "/blog/best-ai-video-generators",
+        permanent: true,
+      },
       // Retired model pages go to their successor, so links and rankings carry over.
       {
         source: "/models/gemini-omni-flash-1-1",

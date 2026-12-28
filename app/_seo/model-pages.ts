@@ -117,7 +117,7 @@ export const modelPages: ModelPage[] = [
   {
     id: "bytedance:seedance@2.6-flash",
     slug: "seedance-2-6-flash",
-    updated: "2026-12-23",
+    updated: "2026-12-28",
     name: "Seedance 2.6 Flash",
     maker: "ByteDance",
     title: "Seedance 2.6 Flash AI Video Generator – Pricing & Prompts",
@@ -148,6 +148,10 @@ export const modelPages: ModelPage[] = [
     faqs: [
       { q: "How does Seedance 2.6 Flash compare with Seedance 2.6?", a: "Both can make 30-second clips with sound. Flash costs less per second at 720p and 1080p. The standard model also supports 4K." },
       { q: "Can I change an existing video and keep its length?", a: "Yes. Upload the clip, choose Edit and leave duration on Auto. Describe the change you want, such as replacing the flowers in the basket while keeping the camera movement." },
+    {
+      q: "How can I test sound timing in a Seedance 2.6 Flash draft?",
+      a: "Use a close-up where you can see the cause of the sound. For a bicycle bell, ask for one thumb movement and one ring with a quiet pause on either side. Check when the ring starts. The sound can keep fading after the hand moves away. Try the [clap and dialogue test](/blog/ai-video-sound-test) for speech.",
+    },
     ],
     alternatives: [
       { slug: "seedance-2-6", why: "Render a shot in 4K for a larger screen." },
@@ -159,7 +163,7 @@ export const modelPages: ModelPage[] = [
   {
     id: "bytedance:seedance@2.6",
     slug: "seedance-2-6",
-    updated: "2026-12-23",
+    updated: "2026-12-28",
     name: "Seedance 2.6",
     maker: "ByteDance",
     title: "Seedance 2.6 AI Video Generator – 4K Video with Sound",
@@ -190,6 +194,10 @@ export const modelPages: ModelPage[] = [
     faqs: [
       { q: "What changed from Seedance 2.5 to 2.6?", a: "Seedance 2.6 adds 4K output and improves fast motion and camera control. Both versions support 30-second clips. [Seedance 2.5](/models/seedance-2-5) also offers a lower-cost 480p setting." },
       { q: "Can I change a clip without making it longer?", a: "Yes. Attach the clip, choose Edit and leave duration on Auto. Describe what should change and what should stay in place. Choose Extend when you want new footage after the last frame." },
+    {
+      q: "How can I keep a fast subject in frame during a tracking shot?",
+      a: "Describe the distance between the camera and the subject. For a skateboarding shot, ask the camera to travel parallel to the board with both wheels visible. Leave room ahead of the front wheel. If the rider accelerates, say whether the camera should match that speed or let the rider exit.",
+    },
     ],
     alternatives: [
       { slug: "seedance-2-6-flash", why: "Try several takes at a lower price per second in 720p or 1080p." },
@@ -202,7 +210,7 @@ export const modelPages: ModelPage[] = [
   {
     id: "meta:muse@image-2",
     slug: "muse-image-2",
-    updated: "2026-12-21",
+    updated: "2026-12-28",
     name: "Muse Image 2",
     maker: "Meta",
     title: "Meta Muse Image 2 – AI Image Generator and Editor",
@@ -232,6 +240,10 @@ export const modelPages: ModelPage[] = [
     faqs: [
       { q: "How do I combine two photos in Muse Image 2?", a: "Attach both photos in the studio. Refer to the first as @Image1 and the second as @Image2. For example, place the chair from @Image1 beside the window in @Image2 and match the direction of the shadows." },
       { q: "What size should I use for a video’s first frame?", a: "Try 1920 × 1080 for landscape or 1080 × 1920 for portrait. Save the result and attach it as the first frame in [image to video](/image-to-video)." },
+    {
+      q: "How do I leave room for a headline on an AI poster?",
+      a: "Sketch the text area into your description. For the ferry poster, keep the boat and harbour in the bottom half and ask for open cream paper above the horizon. Place a rough copy of the real headline over the draft to check the space before refining the artwork.",
+    },
     ],
     alternatives: [
       { slug: "muse-image", why: "Use the original Muse model with a 2K reference preset." },
@@ -242,7 +254,7 @@ export const modelPages: ModelPage[] = [
   {
     id: SEEDANCE,
     slug: "seedance-2-5",
-    updated: "2026-12-08",
+    updated: "2026-12-28",
     name: "Seedance 2.5",
     maker: "ByteDance",
     title: "Seedance 2.5 AI Video Generator – Try It Online",
@@ -290,6 +302,10 @@ export const modelPages: ModelPage[] = [
         q: "Is Seedance 2.5 good for ads?",
         a: "It's one of the best fits. It follows detailed briefs, keeps a product consistent from a reference photo, and can run long enough for a full ad in one clip.",
       },
+    {
+      q: "How do I use the same character in several Seedance 2.5 shots?",
+      a: "Use one clear portrait as the character reference throughout the sequence. Give the outfit and location separate descriptions. If the barista changes when the camera pulls back, check that the reference shows the apron too. A close crop of the face leaves the clothing open to interpretation.",
+    },
     ],
     alternatives: [
       { slug: "wan-3-0", why: "A similar reference-heavy workflow at a lower price per second." },
@@ -301,7 +317,7 @@ export const modelPages: ModelPage[] = [
   {
     id: SEEDANCE_FLASH,
     slug: "seedance-2-5-flash",
-    updated: "2026-11-27",
+    updated: "2026-12-28",
     name: "Seedance 2.5 Flash",
     maker: "ByteDance",
     title: "Seedance 2.5 Flash AI Video Generator – Try It Online",
@@ -348,6 +364,10 @@ export const modelPages: ModelPage[] = [
         q: "Can Seedance 2.5 Flash edit a video?",
         a: "Yes. Attach a clip, pick Edit and describe the change. Pick Extend instead to continue the clip past its last frame.",
       },
+    {
+      q: "What should I check before moving a Flash draft to Seedance 2.5?",
+      a: "Use the draft to decide when the action starts and where it ends. For a food shot, check that the noodles rise above the pan and land inside it before the clip ends. Save the prompt, reference order and aspect ratio. Review the new take again because the timing can change.",
+    },
     ],
     alternatives: [
       { slug: "seedance-2-5", why: "The full model, with 1080p and bigger reference sets." },
@@ -359,7 +379,7 @@ export const modelPages: ModelPage[] = [
   {
     id: SEEDANCE_MINI,
     slug: "seedance-2-0-mini",
-    updated: "2026-12-01",
+    updated: "2026-12-28",
     name: "Seedance 2.0 Mini",
     maker: "ByteDance",
     title: "Seedance 2.0 Mini AI Video Generator – Try It Online",
@@ -406,6 +426,10 @@ export const modelPages: ModelPage[] = [
         q: "Does Seedance 2.0 Mini make sound?",
         a: "Yes. Audio is on by default and is generated along with the picture. You can also attach reference audio alongside an image or video.",
       },
+    {
+      q: "How can I compare camera angles on a short Seedance clip?",
+      a: "Use one action with a clear endpoint, such as a puppy catching a bubble. Make a low side view and an overhead view with the same starting distance and duration. Watch both at phone size. Pick the angle where you can see the bubble burst without losing the puppy's face.",
+    },
     ],
     alternatives: [
       { slug: "seedance-2-5-flash", why: "Up to 30 seconds, bigger reference sets, plus edit and extend." },
@@ -417,7 +441,7 @@ export const modelPages: ModelPage[] = [
   {
     id: WAN,
     slug: "wan-3-0",
-    updated: "2026-10-08",
+    updated: "2026-12-28",
     name: "Wan 3.0",
     maker: "Alibaba",
     title: "Wan 3.0 AI Video Generator – Specs, Prices & Tips",
@@ -465,6 +489,10 @@ export const modelPages: ModelPage[] = [
         q: "Can Wan 3.0 use a document or a website?",
         a: "Yes, one document or one URL per generation. It reads it as context for the video, which suits explainers and product videos.",
       },
+    {
+      q: "How do I turn a product page into a focused Wan 3.0 video?",
+      a: "Choose one detail from the page that a viewer can see in action. For a bottle with a flip lid, ask for a close-up of the hinge opening and the lid clicking shut. Use the source page to check the feature and the original product photo to check its shape. Add exact offer text during editing.",
+    },
     ],
     alternatives: [
       { slug: "wan-3-0-prime", why: "Same model and quality, generated faster." },
@@ -476,7 +504,7 @@ export const modelPages: ModelPage[] = [
   {
     id: WAN_PRIME,
     slug: "wan-3-0-prime",
-    updated: "2026-10-08",
+    updated: "2026-12-28",
     name: "Wan 3.0 Prime",
     maker: "Alibaba",
     title: "Wan 3.0 Prime – Faster Wan 3.0 AI Video Online",
@@ -518,6 +546,10 @@ export const modelPages: ModelPage[] = [
         q: "How much does Wan 3.0 Prime cost?",
         a: `${rate(WAN_PRIME, "480p")} a second at 480p, ${rate(WAN_PRIME, "720p")} at 720p and ${rate(WAN_PRIME, "1080p")} at 1080p. A 5-second 720p clip comes to about ${clip(WAN_PRIME, "720p", 5)}.`,
       },
+    {
+      q: "When is Wan 3.0 Prime worth trying for client revisions?",
+      a: "If a client needs to approve a camera move during a review session, time one representative shot and record its cost. Compare it with [Wan 3.0](/models/wan-3-0) using the same inputs. Include the time it takes to review and retry the shot when deciding how many revisions will fit.",
+    },
     ],
     alternatives: [
       { slug: "wan-3-0", why: "Identical results for less, if you can wait a little longer." },
@@ -529,7 +561,7 @@ export const modelPages: ModelPage[] = [
   {
     id: HAPPYWAN,
     slug: "happywan",
-    updated: "2026-12-08",
+    updated: "2026-12-28",
     name: "HappyWan",
     maker: "Alibaba",
     title: "HappyWan AI Video Generator – 45-Second Clips Online",
@@ -583,6 +615,10 @@ export const modelPages: ModelPage[] = [
         q: "How is HappyWan different from Wan 3.0?",
         a: `Both are Alibaba all-in-one models at the same per-second prices. HappyWan makes longer clips (up to 45 seconds against 30) and takes much bigger reference sets, while [Wan 3.0](/models/wan-3-0) can also read a document or a web page.`,
       },
+    {
+      q: "How do I organise references for a long HappyWan ad?",
+      a: "List the role of each reference before describing the action. Use one image for the runner, one for the shoe and one for the location. At the first close-up, name the shoe reference again. Watch the transition back to the wide shot for changes to the laces and sole.",
+    },
     ],
     alternatives: [
       { slug: "happywan-prime", why: "Same model and quality, generated faster." },
@@ -594,7 +630,7 @@ export const modelPages: ModelPage[] = [
   {
     id: HAPPYWAN_PRIME,
     slug: "happywan-prime",
-    updated: "2026-12-08",
+    updated: "2026-12-28",
     name: "HappyWan Prime",
     maker: "Alibaba",
     title: "HappyWan Prime – Faster HappyWan AI Video Online",
@@ -641,6 +677,10 @@ export const modelPages: ModelPage[] = [
         q: "How long can a HappyWan Prime video be?",
         a: "Up to 45 seconds in one generation, the same as HappyWan. Extend mode can keep a clip going after that.",
       },
+    {
+      q: "How can I stop two characters from swapping lines in a dialogue scene?",
+      a: "Give each speaker a consistent position and a distinctive feature, such as a red sleeve on the left and a striped apron on the right. Write one turn at a time with a short reaction in between. If voices still overlap, make a separate close-up for each line and cut between them.",
+    },
     ],
     alternatives: [
       { slug: "happywan", why: "Identical results for less, if you can wait a little longer." },
@@ -652,7 +692,7 @@ export const modelPages: ModelPage[] = [
   {
     id: GEMINI,
     slug: "gemini-omni-flash-1-2",
-    updated: "2026-11-27",
+    updated: "2026-12-28",
     name: "Gemini Omni Flash 1.2",
     maker: "Google",
     title: "Gemini Omni Flash 1.2 AI Video – 360p to 4K Online",
@@ -672,7 +712,7 @@ export const modelPages: ModelPage[] = [
       "Editing and extending cost the same per second as generating from scratch.",
     ],
     bestFor: [
-      { title: "Testing prompts cheaply", body: `A 3-second 360p test costs about ${clip(GEMINI, "360p", 3)}, so you can try ideas freely.` },
+      { title: "Testing prompts cheaply", body: `A 3-second 360p test costs about ${clip(GEMINI, "360p", 3)}.` },
       { title: "4K deliverables", body: "Render the final at 4K once the shot works." },
       { title: "Transitions", body: "Animate the move between two stills, like day to night or before and after." },
       { title: "Extending and editing", body: "Grow a short shot in the [AI video extender](/ai-video-extender), or restyle it in the [AI video editor](/ai-video-editor)." },
@@ -709,6 +749,10 @@ export const modelPages: ModelPage[] = [
         q: "What changed from Gemini Omni Flash 1.1?",
         a: "Version 1.2 replaces 1.1 in our studio. It costs less at every resolution, makes clips of up to 15 seconds instead of 10, takes up to 10 reference images instead of 7, and no longer charges extra per second for editing or extending a video.",
       },
+    {
+      q: "What can I judge from a 360p draft before generating in 4K?",
+      a: "Use the small draft to check direction, pace and framing. For the paper boat, follow its path past a drain or kerb. Once you like the movement, inspect the higher-resolution version for paper folds and reflections. Compare the files at the same playback speed using the [4K test](/blog/4k-video-models).",
+    },
     ],
     alternatives: [
       { slug: "ltx-2-5-fast", why: "Another route to 4K, with longer clips at HD." },
@@ -720,7 +764,7 @@ export const modelPages: ModelPage[] = [
   {
     id: LTX_25,
     slug: "ltx-2-5-fast",
-    updated: "2026-11-27",
+    updated: "2026-12-28",
     name: "LTX-2.5 Fast",
     maker: "Lightricks",
     title: "LTX-2.5 Fast AI Video Generator – Fast Drafts to 4K",
@@ -763,6 +807,10 @@ export const modelPages: ModelPage[] = [
         q: "Can LTX-2.5 Fast generate 4K?",
         a: `Yes, for clips of up to 10 seconds, at ${rate(LTX_25, "4K")} a second.`,
       },
+    {
+      q: "Should I describe camera movement when using an LTX camera preset?",
+      a: "Let the preset define the move and describe the framing you want at the end. For a dolly towards a lighthouse, ask for the lantern room to fill the upper third of the frame by the final moment. A second instruction to orbit the tower can make the intended path unclear.",
+    },
     ],
     alternatives: [
       { slug: "ltx-2-3-fast", why: "Cheaper still, and built for audio-driven video." },
@@ -774,7 +822,7 @@ export const modelPages: ModelPage[] = [
   {
     id: LTX_23,
     slug: "ltx-2-3-fast",
-    updated: "2026-10-08",
+    updated: "2026-12-28",
     name: "LTX-2.3 Fast",
     maker: "Lightricks",
     title: "LTX-2.3 Fast – Low-Cost, Audio-Driven AI Video",
@@ -817,6 +865,10 @@ export const modelPages: ModelPage[] = [
         q: "How much does LTX-2.3 Fast cost?",
         a: `${rate(LTX_23, "720p")} a second at 720p, ${rate(LTX_23, "1080p")} at 1080p and ${rate(LTX_23, "2K")} at 2K. A 10-second 720p clip is about ${clip(LTX_23, "720p", 10)}.`,
       },
+    {
+      q: "How do I cut a music video when the tempo changes?",
+      a: "Choose a short passage on each side of the tempo change. Plan a separate visual for each passage and put the original recording under both on the [timeline](/edit). Trim the first visual on the last beat of the slower section and check that the new movement lands with the faster rhythm.",
+    },
     ],
     alternatives: [
       { slug: "ltx-2-5-fast", why: "Higher resolutions, up to 4K, and camera presets." },
@@ -828,7 +880,7 @@ export const modelPages: ModelPage[] = [
   {
     id: H3,
     slug: "minimax-h3",
-    updated: "2026-10-08",
+    updated: "2026-12-28",
     name: "MiniMax H3",
     maker: "MiniMax",
     title: "MiniMax H3 AI Video Generator – Cinematic, Up to 1440p",
@@ -871,6 +923,10 @@ export const modelPages: ModelPage[] = [
         q: "Does MiniMax H3 generate sound?",
         a: "Yes, natively and in sync with the picture. It can also take audio references to keep a voice consistent.",
       },
+    {
+      q: "How do I keep a musician recognisable in a performance close-up?",
+      a: "Start with a reference that shows the face at the angle you want. For a trumpet player, frame the eyes above the instrument and let the musician lift it slowly. Pause as the mouthpiece crosses the face. If the features shift, begin with the instrument already in playing position.",
+    },
     ],
     alternatives: [
       { slug: "minimax-h3-max", why: "Faster and cheaper, for image-to-video without references." },
@@ -882,7 +938,7 @@ export const modelPages: ModelPage[] = [
   {
     id: H3_MAX,
     slug: "minimax-h3-max",
-    updated: "2026-10-08",
+    updated: "2026-12-28",
     name: "MiniMax H3 Max",
     maker: "MiniMax",
     title: "MiniMax H3 Max – Expressive Image to Video AI",
@@ -924,6 +980,10 @@ export const modelPages: ModelPage[] = [
         q: "How much does MiniMax H3 Max cost?",
         a: `${rate(H3_MAX, "480p")} a second at 480p and ${rate(H3_MAX, "768p")} at 768p, so a 5-second 768p clip is about ${clip(H3_MAX, "768p", 5)}.`,
       },
+    {
+      q: "How can I animate a subtle facial expression from one photo?",
+      a: "Describe the order of the small movements. For the reading scene, try a glance above the page, a brief pause, then a smile. Keep the head angle steady. If the expression feels exaggerated, change the smile to a slight lift at the corners of the mouth.",
+    },
     ],
     alternatives: [
       { slug: "minimax-h3-max-turbo", why: "The same idea for less, when volume matters." },
@@ -935,7 +995,7 @@ export const modelPages: ModelPage[] = [
   {
     id: H3_TURBO,
     slug: "minimax-h3-max-turbo",
-    updated: "2026-10-08",
+    updated: "2026-12-28",
     name: "MiniMax H3 Max Turbo",
     maker: "MiniMax",
     title: "MiniMax H3 Max Turbo – Low-Cost AI Video Online",
@@ -976,6 +1036,10 @@ export const modelPages: ModelPage[] = [
         q: "How much does MiniMax H3 Max Turbo cost?",
         a: `${rate(H3_TURBO, "480p")} a second at 480p and ${rate(H3_TURBO, "768p")} at 768p, so a 5-second 480p clip is about ${clip(H3_TURBO, "480p", 5)}.`,
       },
+    {
+      q: "How do I compare different opening shots for a vertical video?",
+      a: "Make two takes of the same reveal. In one, start on the closed pizza box. In the other, begin as the lid lifts and steam escapes. Keep the ending identical. Play the first second of each without audio and see which one makes the action easier to recognise on a phone.",
+    },
     ],
     alternatives: [
       { slug: "minimax-h3-max", why: "A bit more quality for a bit more money." },
@@ -987,7 +1051,7 @@ export const modelPages: ModelPage[] = [
   {
     id: H3_FAST,
     slug: "minimax-h3-fast",
-    updated: "2026-10-08",
+    updated: "2026-12-28",
     name: "MiniMax H3 Fast",
     maker: "MiniMax",
     title: "MiniMax H3 Fast – Quick 480p AI Video With References",
@@ -1027,6 +1091,10 @@ export const modelPages: ModelPage[] = [
         q: "How much does MiniMax H3 Fast cost?",
         a: `A flat ${rate(H3_FAST, "480p")} a second, so a 5-second clip is about ${clip(H3_FAST, "480p", 5)}.`,
       },
+    {
+      q: "What makes a useful 480p character test?",
+      a: "Pick a feature you can recognise from a distance, such as a long scarf or a bright coat. Have the character turn sideways or pass behind a tree. Check the silhouette as they reappear. Save close inspection of fabric and facial detail for the higher-resolution take.",
+    },
     ],
     alternatives: [
       { slug: "minimax-h3", why: "The full model: 1440p and native sound." },
@@ -1038,7 +1106,7 @@ export const modelPages: ModelPage[] = [
   {
     id: H3_HIGHSPEED,
     slug: "minimax-h3-highspeed",
-    updated: "2026-11-10",
+    updated: "2026-12-28",
     name: "MiniMax H3 Highspeed",
     maker: "MiniMax",
     title: "MiniMax H3 Highspeed – Fast 768p AI Video",
@@ -1078,6 +1146,10 @@ export const modelPages: ModelPage[] = [
         q: "How much does MiniMax H3 Highspeed cost?",
         a: `${rate(H3_HIGHSPEED, "480p")} a second at 480p and ${rate(H3_HIGHSPEED, "768p")} at 768p, so a 5-second 768p clip is about ${clip(H3_HIGHSPEED, "768p", 5)}.`,
       },
+    {
+      q: "How do I stop a prop from changing hands during a scene?",
+      a: "Describe the hand, the object and the place where the movement ends. For a latte, ask the barista to push the saucer with one hand until it reaches the edge of the counter. Keep the other hand visible on the worktop. Review the instant the fingers leave the saucer.",
+    },
     ],
     alternatives: [
       { slug: "minimax-h3-fast", why: "Cheaper 480p drafts with references." },
@@ -1089,7 +1161,7 @@ export const modelPages: ModelPage[] = [
   {
     id: H3_LITE,
     slug: "minimax-h3-lite",
-    updated: "2026-11-10",
+    updated: "2026-12-28",
     name: "MiniMax H3 Lite",
     maker: "MiniMax",
     title: "MiniMax H3 Lite – Low-Cost AI Video With References",
@@ -1129,6 +1201,10 @@ export const modelPages: ModelPage[] = [
         q: "How much does MiniMax H3 Lite cost?",
         a: `${rate(H3_LITE, "480p")} a second at 480p and ${rate(H3_LITE, "768p")} at 768p, so a 5-second 768p clip is about ${clip(H3_LITE, "768p", 5)}.`,
       },
+    {
+      q: "How can I preview a product rotation with one reference photo?",
+      a: "Start with a small turn that keeps most of the photographed surface visible. Watch the edge of the label and the shape of the base. If you need to show the reverse side accurately, photograph it separately and use that view for a second [product shot](/ai-product-video-generator).",
+    },
     ],
     alternatives: [
       { slug: "minimax-h3-highspeed", why: "Same inputs, a step up in quality." },
@@ -1140,7 +1216,7 @@ export const modelPages: ModelPage[] = [
   {
     id: FLUX,
     slug: "flux-3-video",
-    updated: "2026-12-10",
+    updated: "2026-12-28",
     name: "FLUX 3 Video",
     maker: "Black Forest Labs",
     title: "FLUX 3 Video AI Generator – Text, Titles & Drafts",
@@ -1184,6 +1260,10 @@ export const modelPages: ModelPage[] = [
         q: "What is FLUX 3 Video's draft mode?",
         a: "A quick, low-resolution preview that costs less. If you like it, you finalise the draft at full quality instead of generating from scratch.",
       },
+    {
+      q: "How can I check a sign for spelling and flicker in FLUX 3 Video?",
+      a: "Review the sign before, during and after the lighting change. Pause when the letters are brightest and check their spacing. If the wording shifts, leave the sign lit and move the reflection on the pavement instead. For text that must be exact, add a separate title in the [editor](/edit).",
+    },
     ],
     alternatives: [
       { slug: "flux-3-1-video", why: "The newer FLUX: up to 4K, big reference sets, and cheaper at 720p." },
@@ -1195,7 +1275,7 @@ export const modelPages: ModelPage[] = [
   {
     id: FLUX_31,
     slug: "flux-3-1-video",
-    updated: "2026-12-10",
+    updated: "2026-12-28",
     name: "FLUX 3.1 Video",
     maker: "Black Forest Labs",
     title: "FLUX 3.1 Video AI Generator – 4K Clips With Sound",
@@ -1248,6 +1328,10 @@ export const modelPages: ModelPage[] = [
         q: "Can FLUX 3.1 Video edit an existing clip?",
         a: "Yes. Attach the clip as a reference video and describe the change, such as “make it snow, keep everything else the same”. Or describe a new subject and the model carries the clip's motion and timing over to it.",
       },
+    {
+      q: "How do I use a motion reference without copying the background?",
+      a: "Assign a specific role to each input. Describe the person's appearance from the portrait, the jacket from the product image and the stride from the reference video. Name the new location in the scene description. A reference clip with a plain backdrop can help isolate the movement.",
+    },
     ],
     alternatives: [
       { slug: "flux-3-video", why: "Draft mode, up to 10 keyframes and clean on-screen text." },
@@ -1259,7 +1343,7 @@ export const modelPages: ModelPage[] = [
   {
     id: HAPPYHORSE,
     slug: "happyhorse-1-1",
-    updated: "2026-10-08",
+    updated: "2026-12-28",
     name: "HappyHorse 1.1",
     maker: "Alibaba",
     title: "HappyHorse 1.1 AI Video Generator – Specs & Prices",
@@ -1301,6 +1385,10 @@ export const modelPages: ModelPage[] = [
         q: "How much does HappyHorse 1.1 cost?",
         a: `${rate(HAPPYHORSE, "720p")} a second at 720p and ${rate(HAPPYHORSE, "1080p")} at 1080p, so a 5-second 1080p clip is about ${clip(HAPPYHORSE, "1080p", 5)}.`,
       },
+    {
+      q: "How do I prompt a believable handoff between two characters?",
+      a: "Use a shared surface as a waypoint. Ask the first person to slide the photograph to the middle of the table and withdraw their hand. Let the other person look down before picking it up. Check that the same edge of the photo faces the camera throughout the exchange.",
+    },
     ],
     alternatives: [
       { slug: "minimax-h3", why: "Character work with native sound and 1440p." },
@@ -1312,7 +1400,7 @@ export const modelPages: ModelPage[] = [
   {
     id: GROK,
     slug: "grok-imagine-video-1-5",
-    updated: "2026-10-08",
+    updated: "2026-12-28",
     name: "Grok Imagine Video 1.5",
     maker: "xAI",
     title: "Grok Imagine Video 1.5 – Image to Video AI With Voices",
@@ -1355,6 +1443,10 @@ export const modelPages: ModelPage[] = [
         q: "What's the difference between Grok Imagine Video 1.5 and 1.5 Lite?",
         a: "The full version is aimed at image-to-video, takes reference images and supports preset voices. [Lite](/models/grok-imagine-video-1-5-lite) is the low-cost tier: text or a single starting frame, with native audio.",
       },
+    {
+      q: "How can I make an illustrated character speak more clearly?",
+      a: "Choose an illustration where you can see the mouth and jaw. Give the character a moment to face the camera before the line starts. Test a short sentence with a pause at the end. If the mouth keeps moving, put the next gesture after the pause and simplify the dialogue.",
+    },
     ],
     alternatives: [
       { slug: "grok-imagine-video-1-5-lite", why: "The same family for much less." },
@@ -1366,7 +1458,7 @@ export const modelPages: ModelPage[] = [
   {
     id: GROK_LITE,
     slug: "grok-imagine-video-1-5-lite",
-    updated: "2026-10-08",
+    updated: "2026-12-28",
     name: "Grok Imagine Video 1.5 Lite",
     maker: "xAI",
     title: "Grok Imagine Video 1.5 Lite – Low-Cost AI Video",
@@ -1408,6 +1500,10 @@ export const modelPages: ModelPage[] = [
         q: "Does Grok Imagine Video 1.5 Lite have sound?",
         a: "Yes. It generates native audio with the video.",
       },
+    {
+      q: "When should I start from a still instead of a prompt in Grok Lite?",
+      a: "Try text first if you are deciding what should happen. Once the exact look of the subject matters, attach a clear first frame. For a dog jumping into leaves, choose a picture where you can see the markings and the landing area. Describe the jump and where the leaves scatter.",
+    },
     ],
     alternatives: [
       { slug: "grok-imagine-video-1-5", why: "Reference images and preset voices." },
@@ -1419,7 +1515,7 @@ export const modelPages: ModelPage[] = [
   {
     id: KLING,
     slug: "kling-video-4-0",
-    updated: "2026-12-08",
+    updated: "2026-12-28",
     name: "Kling VIDEO 4.0",
     maker: "Kling AI",
     title: "Kling VIDEO 4.0 AI Video Generator – 30s Clips Online",
@@ -1473,6 +1569,10 @@ export const modelPages: ModelPage[] = [
         q: "Can Kling VIDEO 4.0 edit an existing video?",
         a: "Yes. Attach the clip as the input video and describe the change, such as “turn the daylight into a rainy night, keep the people the same”.",
       },
+    {
+      q: "Where should I put a middle keyframe in a Kling video?",
+      a: "Choose the point where the route is hardest to guess. On a spiral staircase, that could be the landing where the keeper turns towards a door. Match the lantern hand, step height and camera direction in the surrounding frames. Preview the turn before adding more keyframes.",
+    },
     ],
     alternatives: [
       { slug: "kling-video-4-0-flash", why: "The same family at 720p, for less per second." },
@@ -1484,7 +1584,7 @@ export const modelPages: ModelPage[] = [
   {
     id: KLING_FLASH,
     slug: "kling-video-4-0-flash",
-    updated: "2026-12-08",
+    updated: "2026-12-28",
     name: "Kling VIDEO 4.0 Flash",
     maker: "Kling AI",
     title: "Kling VIDEO 4.0 Flash – 720p Kling AI Video Online",
@@ -1532,6 +1632,10 @@ export const modelPages: ModelPage[] = [
         q: "Can Kling VIDEO 4.0 Flash keep the original audio when editing?",
         a: "Yes. Turn on Preserve audio and the edited clip keeps the sound of the input video (or of the first reference video) instead of getting new audio.",
       },
+    {
+      q: "How do I frame fast action for a vertical Kling clip?",
+      a: "Leave space above the highest point of the movement. For a pancake flip, frame the pan near the lower third and keep the cook's hand visible. Watch the top of the arc. If the pancake leaves the frame, widen the view or ask for a lower toss.",
+    },
     ],
     alternatives: [
       { slug: "kling-video-4-0", why: "1080p, clips up to 30 seconds and up to 10 keyframes." },
@@ -1543,7 +1647,7 @@ export const modelPages: ModelPage[] = [
   {
     id: KLING_45,
     slug: "kling-4-5-preview",
-    updated: "2026-12-15",
+    updated: "2026-12-28",
     name: "Kling 4.5 Preview",
     maker: "Kling AI",
     title: "Kling 4.5 Preview AI Video Generator – 45s Clips Online",
@@ -1597,6 +1701,10 @@ export const modelPages: ModelPage[] = [
         q: "Does Kling 4.5 Preview generate sound?",
         a: "Yes. Every clip comes with audio generated alongside the picture, so describe the sounds you want in the prompt.",
       },
+    {
+      q: "How do I connect a first frame and last frame that look very different?",
+      a: "Give the scene a reason to change. For the bakery, keep the camera facing the counter in both images and let the baker switch on the lights. If the final frame also needs a different viewpoint, separate that camera move into its own shot.",
+    },
     ],
     alternatives: [
       { slug: "kling-video-4-0", why: "References, up to 10 keyframes, video editing and a 720p tier." },
@@ -1608,7 +1716,7 @@ export const modelPages: ModelPage[] = [
   {
     id: HEYGEN,
     slug: "heygen-video-1-0",
-    updated: "2026-12-10",
+    updated: "2026-12-28",
     name: "HeyGen Video 1.0",
     maker: "HeyGen",
     title: "HeyGen Video 1.0 AI Generator – Talking Clips Online",
@@ -1621,7 +1729,7 @@ export const modelPages: ModelPage[] = [
     strengths: [
       "Dialogue, ambience and sound effects generated with the picture, with no separate lip-sync step.",
       `Low prices: ${rate(HEYGEN, "480p")} a second at 480p and ${rate(HEYGEN, "768p")} at 768p.`,
-      `2K costs the same as 1080p (${rate(HEYGEN, "2K")} a second), so the sharper final costs nothing extra.`,
+      `2K costs the same as 1080p (${rate(HEYGEN, "2K")} a second).`,
       "Clips of 5 to 30 seconds, or Auto, which sets the length from the dialogue in quotes (at least 8 seconds).",
       "A first frame, or up to 9 reference images, 3 reference videos and 3 audio clips.",
       "Automatic prompt rewriting at four levels, from off to ultra quality, plus a seed for repeatable results.",
@@ -1660,6 +1768,10 @@ export const modelPages: ModelPage[] = [
         q: "Is this the same as a HeyGen avatar?",
         a: "No. This is HeyGen's video generation model: it creates the whole shot from your prompt, a first frame or references, the person included. It doesn't use a saved avatar.",
       },
+    {
+      q: "How can I fit a spoken script into a short HeyGen video?",
+      a: "Read the line aloud at the pace you want and time it with the pauses included. Leave room for a breath or a glance at the product. If the copy barely fits, move one detail to a caption. Use the [dialogue timing guide](/blog/ai-video-sound-test) to check the ending.",
+    },
     ],
     alternatives: [
       { slug: "grok-imagine-video-1-5", why: "Talking characters from a still, with preset voices." },
@@ -1671,7 +1783,7 @@ export const modelPages: ModelPage[] = [
   {
     id: PIXVERSE,
     slug: "pixverse-v7",
-    updated: "2026-12-15",
+    updated: "2026-12-28",
     name: "PixVerse V7",
     maker: "PixVerse",
     title: "PixVerse V7 AI Video Generator – 60-Second Clips Online",
@@ -1684,7 +1796,7 @@ export const modelPages: ModelPage[] = [
     strengths: [
       "Clips of 3 to 60 seconds in one generation, the longest of any model in the studio.",
       "Prompts of up to 20,000 characters, with timestamps to place actions, cuts and dialogue.",
-      "Up to 30 reference images, 5 reference videos and 5 audio clips, mixed freely, each named in the prompt (@Image1, @Video1, @Audio1).",
+      "Up to 30 reference images, 5 reference videos and 5 audio clips, in any combination, each named in the prompt (@Image1, @Video1, @Audio1).",
       "One rate per resolution: references and sound don't cost extra.",
       "480p to 2K, in eight shapes from wide ~21:9 to vertical 9:16.",
       "A first-frame image to set the opening shot, and up to 4 variations per run.",
@@ -1723,6 +1835,10 @@ export const modelPages: ModelPage[] = [
         q: "Can I control when things happen in the clip?",
         a: "Yes. Write timestamps in the prompt, such as \"0–5s\" and \"5–10s\", and PixVerse V7 times the actions, cuts and dialogue to them. It's the easiest way to plan a long take.",
       },
+    {
+      q: "What should I do if PixVerse skips a timed scene?",
+      a: "Look at the interval just before the missing action. If the lighthouse keeper has to climb the stairs, unlock a door and light a lamp in that interval, move the start closer to the door. Test the shortened sequence before extending the total duration.",
+    },
     ],
     alternatives: [
       { slug: "happywan", why: "Clips up to 45 seconds, plus editing and extending footage you already have." },
@@ -1734,7 +1850,7 @@ export const modelPages: ModelPage[] = [
   {
     id: MAGI,
     slug: "magi-2",
-    updated: "2026-12-15",
+    updated: "2026-12-28",
     name: "Magi-2",
     maker: "Sand AI",
     title: "Magi-2 AI Video Generator – 1080p Clips up to 30s",
@@ -1786,6 +1902,10 @@ export const modelPages: ModelPage[] = [
         q: "Which aspect ratios does Magi-2 support?",
         a: "21:9, 16:9, 4:3, 1:1, 3:4 and 9:16, all at 1080p. Pick one in the size menu; when you start from a first frame, choose the shape that matches your image.",
       },
+    {
+      q: "How do I match the lighting in the first and last frames?",
+      a: "Look for a shadow or a highlight that appears in both pictures. At a food stall, use the reflection on the counter to judge the direction of the light. If it swaps sides, choose a closer match or describe a light moving across the scene between the two frames.",
+    },
     ],
     alternatives: [
       { slug: "pixverse-v7", why: "Clips up to 60 seconds, from 480p to 2K, with mixed references." },
@@ -1797,7 +1917,7 @@ export const modelPages: ModelPage[] = [
   {
     id: MUSE,
     slug: "muse-video-2",
-    updated: "2026-12-17",
+    updated: "2026-12-28",
     name: "Muse Video 2",
     maker: "Meta",
     title: "Muse Video 2 AI Video Generator – Edit, Extend, 30s Clips",
@@ -1849,6 +1969,10 @@ export const modelPages: ModelPage[] = [
         q: "Can Muse Video 2 extend a video?",
         a: "Yes. Choose Extend on an attached clip, or use Extend in the gallery, and describe what happens next. It continues from the clip's last frame and returns 4 to 30 seconds of new footage.",
       },
+    {
+      q: "How do I continue a bakery scene without repeating the previous action?",
+      a: "Watch the last frame and describe the new starting position. If the tray is already out of the oven, begin with the baker carrying it to a cooling rack. Keep a detail such as the colour of the oven gloves in the prompt and check it across the join.",
+    },
     ],
     alternatives: [
       { slug: "seedance-2-5", why: "Edit and extend too, with 1080p and up to 30 reference images." },

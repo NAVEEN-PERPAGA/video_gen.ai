@@ -1,0 +1,170 @@
+.page {
+  --ink: #101122;
+  --accent: #5941e8;
+  --line: #e7e7ee;
+  --wash: #f6f6ff;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.hero {
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(ellipse at 82% 44%, #9983ff26, transparent 54%),
+    linear-gradient(150deg, var(--background) 25%, var(--wash));
+}
+
+.title {
+  font-size: clamp(1.65rem, 8.4vw, 3.625rem);
+  font-weight: 670;
+  line-height: 1.06;
+  letter-spacing: -0.047em;
+  text-wrap: balance;
+}
+
+.title span {
+  display: block;
+  color: var(--accent);
+}
+
+.prompt form {
+  gap: 0.625rem;
+  border: 1px solid #8884b453;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 8px #23205505, 0 12px 36px -14px #39366324;
+}
+
+.prompt form:focus-within {
+  border-color: var(--accent);
+  outline: 3px solid #8175ff30;
+}
+
+.prompt textarea {
+  field-sizing: content;
+  min-height: 3.75rem;
+  max-height: 12.5rem;
+}
+
+.prompt form p {
+  font-size: 0.8125rem;
+  text-wrap: pretty;
+}
+
+.prompt button {
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(105deg, #6845ef, #5036df);
+  box-shadow: inset 0 1px 1px #ffffff3d, 0 3px 8px #372bb323;
+}
+
+.prompt button:hover {
+  filter: brightness(1.09);
+}
+
+/* A standalone prompt has room for a longer description than a preview layout. */
+header.hero .prompt textarea {
+  min-height: 7rem;
+}
+
+.page h2 {
+  scroll-margin-top: 5rem;
+  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  font-weight: 630;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.page li h3 {
+  margin-block: 1rem 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 610;
+  letter-spacing: -0.02em;
+}
+
+.page li p {
+  color: #555669;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.stepIcon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  background: #674eff17;
+  color: var(--accent);
+}
+
+li:nth-child(2) .stepIcon {
+  background: #0f91ff16;
+  color: #166acd;
+}
+
+li:nth-child(3) .stepIcon {
+  background: #00c79817;
+  color: #008669;
+}
+
+.row {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+  padding-block: clamp(2.5rem, 4vw, 4.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.row h2 {
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+}
+
+@media (min-width: 64rem) {
+  .title {
+    font-size: min(4.05vw, 3.625rem);
+  }
+  .row {
+    grid-template-columns: 33% minmax(0, 1fr);
+    column-gap: 8%;
+  }
+  header.hero .prompt form {
+    padding: 1.25rem;
+  }
+  header.hero .prompt textarea {
+    min-height: 9rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+  }
+}
+
+@media (max-width: 30rem) {
+  .prompt form > div {
+    flex-direction: column-reverse;
+    gap: 0.65rem;
+  }
+  .prompt button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .page {
+    --ink: #f6f5ff;
+    --accent: #b0a3ff;
+    --line: #2a2933;
+    --wash: #12101c;
+  }
+  .page li p {
+    color: #c0c0ce;
+  }
+  .prompt textarea::placeholder {
+    color: #a1a1aa;
+  }
+  li:nth-child(2) .stepIcon {
+    color: #76bcff;
+  }
+  li:nth-child(3) .stepIcon {
+    color: #52dbc1;
+  }
+}

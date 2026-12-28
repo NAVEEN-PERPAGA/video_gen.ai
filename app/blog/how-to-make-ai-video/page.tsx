@@ -8,8 +8,8 @@ export const metadata = articleMetadata(howToMakeAiVideo);
 
 const faqs: Faq[] = [
   {
-    q: "How do I make an AI video for free?",
-    a: "Use a tool with a free tier and keep your clips short, or run an open-source model such as Wan or LTX-Video on your own computer for unlimited free videos. On [VideoGenEditor](/) signing up is free but generating isn't. You see each clip's price before you make it, and a quick 360p test costs a few cents.",
+    q: "How much does it cost to make an AI video?",
+    a: "The total depends on the model, resolution, clip length and number of takes. On [VideoGenEditor](/), check the estimate for one clip and multiply it by the number of shots you need. Allow for a few retakes.",
   },
   {
     q: "How long does it take to make an AI video?",
@@ -98,7 +98,7 @@ export default function HowToMakeAiVideo() {
         />
         <Paragraphs
           items={[
-            "On [VideoGenEditor](/) all of these share one prompt box. Switching models keeps your prompt and attachments, and you can send one prompt to up to four models at once, which is the quickest way to learn what each one is good at. For a look at the wider market, see the [best free AI video generators](/blog/best-free-ai-video-generators).",
+            "On [VideoGenEditor](/) all of these share one prompt box. Switching models keeps your prompt and attachments, and you can send one prompt to up to four models at once, which is the quickest way to learn what each one is good at. For a look at the wider market, see the [best AI video generators](/blog/best-ai-video-generators).",
           ]}
         />
       </Section>
@@ -130,12 +130,12 @@ export default function HowToMakeAiVideo() {
         />
       </Section>
 
-      <Section title="How to generate video with AI for free">
+      <Section title="How to keep AI video costs down">
         <Bullets
           items={[
-            "Use free tiers. Many hosted generators hand out free credits that refresh daily or monthly. Keep clips short to make them last.",
-            "Run an open-source model. Wan and LTX-Video run on your own computer if you have a strong graphics card, for free and without watermarks.",
-            "Draft cheaply. On [VideoGenEditor](/) generating isn't free, but every clip shows its price first, and a 3-second 360p test costs a few cents. Rough out your shots that way and only pay for premium renders once you know what you want.",
+            "Plan your shots. List the clips you need and how long each one should last before you start generating.",
+            "Test the motion first. A short, low-resolution draft can show whether the camera and subject move the way you intended.",
+            "Save the high-resolution render for the final take. Check the estimate on [VideoGenEditor](/) before you generate each clip.",
           ]}
         />
       </Section>
@@ -172,6 +172,15 @@ export default function HowToMakeAiVideo() {
             "Describing a character differently from shot to shot. Copy the description exactly, or use a reference image.",
             "Asking for paragraphs of on-screen text. Add captions in the editor instead.",
             "Rendering every draft at full resolution. Draft small, then render the keeper.",
+          ]}
+        />
+      </Section>
+
+      <Section title="Example shot list for a 20-second recipe video">
+        <Paragraphs
+          items={[
+            "Open with three seconds of the finished dish so viewers know what they are making. Give the next five seconds to a close-up of a lemon being squeezed. Hold the overhead mixing shot for eight seconds and finish with four seconds of the dressing pouring onto the salad.",
+            "Use the same bowl and work surface in each [reference photo](/image-to-video). Record the narration before trimming. If the mixing instructions take longer than eight seconds, cut back to the finished dish while the voice continues. Check the sequence once without sound to make sure viewers can follow each step.",
           ]}
         />
       </Section>

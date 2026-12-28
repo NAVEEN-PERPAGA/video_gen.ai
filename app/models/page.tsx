@@ -1,3 +1,4 @@
+import styles from "@/app/_seo/public.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlainHeader } from "@/app/_seo/article";
@@ -68,72 +69,81 @@ export default function ModelsIndex() {
       />
       <JsonLd data={faqPageLd(FAQS)} />
 
-      <main className="flex w-full flex-1 flex-col gap-8 px-4 lg:px-[4%] pt-12 pb-20">
-        <header className="flex max-w-3xl flex-col gap-4">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">AI Video and Image Models</h1>
-          <p className="text-lg leading-8 text-zinc-700 dark:text-zinc-300">
-            Explore image models for photo edits, illustrations and opening frames, or compare video models
-            by clip length, resolution and sound. Each guide includes prices, input limits and a prompt to try.
-          </p>
-        </header>
+      <main className={styles.page}>
+        <div className={styles.shell}>
+          <header className="mb-12 flex max-w-4xl flex-col gap-5">
+            <h1 className={styles.title}>AI Video and <span>Image Models</span></h1>
+            <p className={styles.intro}>
+              Explore image models for photo edits, illustrations and opening frames, or compare video models
+              by clip length, resolution and sound. Each guide includes prices, input limits and a prompt to try.
+            </p>
+          </header>
 
-        <article className="flex flex-col gap-14">
-          <Section id="compare" title="Video models at a glance">
-            <Paragraphs
-              items={[
-                "The longest clip each model makes in one generation, its top resolution, its lowest price per second, whether it generates sound, and what you can start from. Higher resolutions cost more; each model's page lists every tier.",
-              ]}
-            />
-            <ModelTable />
-          </Section>
-
-          {groups.map(([title, models]) => (
-            <Section key={title} title={title}>
-              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {models.map((m) => {
-                  const spec = modelSpecs.find((s) => s.id === m.id);
-                  return (
-                    <li key={m.slug}>
-                      <Link
-                        href={modelPageHref(m.id)!}
-                        className="flex h-full flex-col gap-1.5 rounded-xl border border-black/10 p-5 transition hover:border-indigo-400 dark:border-white/15"
-                      >
-                        <span className="font-semibold">{m.name}</span>
-                        <span className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">{m.summary}</span>
-                        {spec?.fromPerSecond && (
-                          <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                            From {usd(spec.fromPerSecond)}/s · up to {spec.maxResolution}
-                          </span>
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+          <article className={styles.stack}>
+            <Section id="compare" title="Video models at a glance">
+              <Paragraphs
+                items={[
+                  "The longest clip each model makes in one generation, its top resolution, its lowest price per second, whether it generates sound, and what you can start from. Higher resolutions cost more; each model's page lists every tier.",
+                ]}
+              />
+              <ModelTable />
             </Section>
-          ))}
 
-          <Section id="choose" title="How to choose an AI video model">
-            <Bullets
-              items={[
-                "Testing an idea? Start cheap: a 360p run on [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2), or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
-                "Need a long, consistent scene or an ad? [Seedance 2.5](/models/seedance-2-5) or [Wan 3.0](/models/wan-3-0).",
-                "Animating a photo? [MiniMax H3 Max](/models/minimax-h3-max) or [Grok Imagine Video 1.5](/models/grok-imagine-video-1-5). See [AI image to video](/image-to-video).",
-                "Making a music video? [LTX-2.3 Fast](/models/ltx-2-3-fast) builds the video around your track.",
-                "Need 4K? [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2), [LTX-2.5 Fast](/models/ltx-2-5-fast) or [FLUX 3.1 Video](/models/flux-3-1-video).",
-                "Need one long take? [PixVerse V7](/models/pixverse-v7) runs up to 60 seconds in a single generation.",
-                "Need every clip at 1080p for one flat rate? [Magi-2](/models/magi-2) charges the same per second whatever you attach.",
-                "Building a scene from many references? [Muse Video 2](/models/muse-video-2) takes up to 20 images and 5 voice or music clips, and can edit or extend the result.",
-                "Need someone to talk on camera? [HeyGen Video 1.0](/models/heygen-video-1-0) generates the dialogue and lip sync with the picture.",
-                "Need text on screen? [FLUX 3 Video](/models/flux-3-video) renders titles cleanly.",
-              ]}
-            />
-          </Section>
+            {groups.map(([title, models]) => (
+              <Section key={title} title={title}>
+                <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {models.map((m) => {
+                    const spec = modelSpecs.find((s) => s.id === m.id);
+                    return (
+                      <li key={m.slug}>
+                        <Link
+                          href={modelPageHref(m.id)!}
+                          className={styles.collection}
+                        >
+                          <span className="text-lg font-semibold tracking-tight">{m.name}</span>
+                          <span className="text-sm leading-6 text-zinc-700 dark:text-zinc-300">{m.summary}</span>
+                          {spec?.fromPerSecond && (
+                            <span className="mt-auto pt-2 text-sm font-medium text-(--accent)">
+                              From {usd(spec.fromPerSecond)}/s · up to {spec.maxResolution}
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Section>
+            ))}
 
-          <Section id="faq" title="Frequently asked questions">
-            <FaqList faqs={FAQS} />
-          </Section>
-        </article>
+            <Section split id="choose" title="How to choose an AI video model">
+              <Bullets
+                items={[
+                  "Testing an idea? Start cheap: a 360p run on [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2), or [LTX-2.5 Fast](/models/ltx-2-5-fast).",
+                  "Need a long, consistent scene or an ad? [Seedance 2.5](/models/seedance-2-5) or [Wan 3.0](/models/wan-3-0).",
+                  "Animating a photo? [MiniMax H3 Max](/models/minimax-h3-max) or [Grok Imagine Video 1.5](/models/grok-imagine-video-1-5). See [AI image to video](/image-to-video).",
+                  "Making a music video? [LTX-2.3 Fast](/models/ltx-2-3-fast) builds the video around your track.",
+                  "Need 4K? [Gemini Omni Flash 1.2](/models/gemini-omni-flash-1-2), [LTX-2.5 Fast](/models/ltx-2-5-fast) or [FLUX 3.1 Video](/models/flux-3-1-video).",
+                  "Need one long take? [PixVerse V7](/models/pixverse-v7) runs up to 60 seconds in a single generation.",
+                  "Need every clip at 1080p for one flat rate? [Magi-2](/models/magi-2) charges the same per second whatever you attach.",
+                  "Building a scene from many references? [Muse Video 2](/models/muse-video-2) takes up to 20 images and 5 voice or music clips, and can edit or extend the result.",
+                  "Need someone to talk on camera? [HeyGen Video 1.0](/models/heygen-video-1-0) generates the dialogue and lip sync with the picture.",
+                  "Need text on screen? [FLUX 3 Video](/models/flux-3-video) renders titles cleanly.",
+                ]}
+              />
+            </Section>
+
+            <Section split title="When to use an image model before a video model">
+              <Paragraphs items={[
+                "If you need a particular setting, settle the composition in a still first. For a café scene, use [FLUX 3 Image](/models/flux-3-image) to place the cup on the right with space for a headline. Check the handle, the window reflection and the crop before adding movement.",
+                "Bring the chosen frame into [image to video](/image-to-video) and ask for steam rising from the cup. If the movement itself is the experiment, such as a camera diving through clouds, go straight to [text to video](/text-to-video) and test the path before refining the scenery.",
+              ]} />
+            </Section>
+
+            <Section split id="faq" title="Frequently asked questions">
+              <FaqList faqs={FAQS} />
+            </Section>
+          </article>
+        </div>
       </main>
       <SiteFooter wide className="pb-12" />
     </>
