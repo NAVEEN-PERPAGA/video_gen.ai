@@ -11,6 +11,7 @@ import googleLogo from "@/assets/icons/google.svg";
 import heygenLogo from "@/assets/icons/heygen.png";
 import klingLogo from "@/assets/icons/kling-ai.webp";
 import lightricksLogo from "@/assets/icons/lightricks.png";
+import metaLogo from "@/assets/icons/meta.svg";
 import minimaxLogo from "@/assets/icons/minimax.svg";
 import openaiLogo from "@/assets/icons/openai.svg";
 import pixverseLogo from "@/assets/icons/pixverse.jpg";
@@ -114,6 +115,7 @@ export const organisationLogos: Record<string, { src: StaticImageData; tile: "li
   HeyGen: { src: heygenLogo, tile: "light" },
   "Kling AI": { src: klingLogo, tile: "light" },
   Lightricks: { src: lightricksLogo, tile: "dark" },
+  Meta: { src: metaLogo, tile: "light" },
   MiniMax: { src: minimaxLogo, tile: "light" },
   OpenAI: { src: openaiLogo, tile: "dark" },
   PixVerse: { src: pixverseLogo, tile: "dark" },

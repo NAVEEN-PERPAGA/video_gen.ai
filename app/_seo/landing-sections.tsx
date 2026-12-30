@@ -17,7 +17,7 @@ function comparisonModel(slug: string) {
   return {
     slug,
     name: model.name,
-    logo: organisationLogos[model.maker].src,
+    logo: organisationLogos[model.maker]?.src,
     rate: rate == null ? null : usd(rate),
   };
 }

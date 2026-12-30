@@ -10,7 +10,7 @@ const defaultExamples = [
   "Orbit a glass of iced coffee as milk swirls around the ice cubes in soft morning light.",
 ];
 
-type ModelOption = { slug: string; name: string; logo: StaticImageData; rate: string | null };
+type ModelOption = { slug: string; name: string; logo?: StaticImageData; rate: string | null };
 
 export function ComparisonForm({ models, examples = defaultExamples, tool }: {
   models: ModelOption[];
@@ -46,7 +46,11 @@ export function ComparisonForm({ models, examples = defaultExamples, tool }: {
         {models.map(({ slug, name, logo, rate }) => (
           <label key={slug} className={styles.modelChoice}>
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white">
-              <Image src={logo} alt="" width={24} height={24} className="size-6 object-contain" />
+              {logo ? (
+                <Image src={logo} alt="" width={24} height={24} className="size-6 object-contain" />
+              ) : (
+                <span aria-hidden="true" className="font-semibold text-zinc-700">{name[0]}</span>
+              )}
             </span>
             <span className="flex-1 text-sm font-semibold">
               {name}
