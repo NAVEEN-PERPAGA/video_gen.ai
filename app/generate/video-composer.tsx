@@ -118,6 +118,7 @@ import {
   taggableKinds,
 } from "@/lib/runware/tags";
 import { useDismiss } from "@/lib/use-dismiss";
+import styles from "./video-composer.module.css";
 
 type IconType = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -245,6 +246,14 @@ function carryOver(model: RunwareModel, prev: ComposerValues, prevModel: Runware
 /** Most models generated alongside the main one when comparing. */
 const MAX_COMPARE_MODELS = 3;
 
+function comparisonIds(model: RunwareModel, ids: string[]) {
+  if (isUpscaler(model)) return [];
+  return ids.filter((id, i) => {
+    const m = getModel(id);
+    return id !== model.value && m?.type === model.type && !isUpscaler(m) && ids.indexOf(id) === i;
+  }).slice(0, MAX_COMPARE_MODELS);
+}
+
 /** The exact width and height `v` asks for, if any ("auto" and resolution tiers don't say). */
 function exactSize(v: ComposerValues) {
   if (v.size === "custom") return { width: v.customWidth, height: v.customHeight };
@@ -321,20 +330,25 @@ function addCost(a: number | [number, number], b: number | [number, number]): nu
   return [aLow + bLow, aHigh + bHigh];
 }
 
-/**
- * The estimate for comparing several models: their totals added up, one line per
- * model. Null when any model has no total estimate, since a sum would understate it.
- */
+/** Only sum a total or a rate when every compared model supplies that figure. */
 function combineCosts(runs: { model: RunwareModel; cost: CostEstimate | null }[]): CostEstimate | null {
-  let total: number | [number, number] = 0;
+  let total: CostEstimate["total"] = 0;
+  let perSecond: CostEstimate["perSecond"] = 0;
   const notes: string[] = [];
   for (const { model, cost } of runs) {
-    if (cost?.total === undefined) return null;
-    total = addCost(total, cost.total);
-    notes.push(`${model.name}: ${cost.approximate ? "~" : ""}${formatCost(cost.total)}`);
+    if (!cost) return null;
+    total = total !== undefined && cost.total !== undefined ? addCost(total, cost.total) : undefined;
+    perSecond = perSecond !== undefined && cost.perSecond !== undefined ? addCost(perSecond, cost.perSecond) : undefined;
+    const amounts = [
+      cost.perSecond !== undefined && `${formatCost(cost.perSecond)}/s`,
+      cost.total !== undefined && `${formatCost(cost.total)} total`,
+    ];
+    notes.push(`${model.name}: ${cost.approximate ? "~" : ""}${amounts.filter(Boolean).join(" · ")}`);
   }
+  if (total === undefined && perSecond === undefined) return null;
   return {
     total,
+    perSecond,
     approximate: runs.some((r) => r.cost?.approximate),
     breakdown: [`${runs.length} models`],
     notes,
@@ -366,6 +380,7 @@ export interface ComposerPreset {
   /** Text typed on the landing page before opening the studio. */
   prompt?: string;
   modelId?: string;
+  compareIds?: string[];
   placeholder?: string;
   settings?: ComposerValues["settings"];
 }
@@ -422,25 +437,25 @@ const HANDOFF_KEY = "composer:handoff";
  * Keeps the model and values (without attachments: local files can't survive the
  * redirect) for the composer that opens after sign-in.
  */
-function saveHandoff(model: RunwareModel, values: ComposerValues) {
+function saveHandoff(model: RunwareModel, values: ComposerValues, compareIds: string[]) {
   try {
-    sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({ modelId: model.value, values: { ...values, assets: {} } }));
+    sessionStorage.setItem(HANDOFF_KEY, JSON.stringify({ modelId: model.value, compareIds, values: { ...values, assets: {} } }));
   } catch {
     // Storage blocked or full: sign-in still works, the setup is just lost.
   }
 }
 
 /** Takes (and clears) a setup saved before sign-in, if its model still exists. */
-function takeHandoff(): { model: RunwareModel; values: ComposerValues } | undefined {
+function takeHandoff() {
   try {
     const raw = sessionStorage.getItem(HANDOFF_KEY);
     if (!raw) return undefined;
     sessionStorage.removeItem(HANDOFF_KEY);
-    const saved = JSON.parse(raw) as { modelId?: string; values?: Partial<ComposerValues> };
+    const saved = JSON.parse(raw) as { modelId?: string; compareIds?: string[]; values?: Partial<ComposerValues> };
     const model = saved.modelId ? getModel(saved.modelId) : undefined;
     if (!model) return undefined;
     const values = { ...initialValues(model), ...saved.values, assets: {} };
-    return { model, values: autoAdjust(model, values) };
+    return { model, values: autoAdjust(model, values), compareIds: comparisonIds(model, saved.compareIds ?? []) };
   } catch {
     return undefined;
   }
@@ -545,6 +560,7 @@ export function VideoComposer({
   const lastModelIds = useRef<Record<MediaType, string>>(restored?.lastModelIds ?? { ...defaultModelIds });
   const [values, setValues] = useState<ComposerValues>(() => restored?.values ?? presetValues(model, preset));
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [result, setResult] = useState<GenerateState>();
   const [pending, startTransition] = useTransition();
   /** Why the last dropped/picked files were turned away. */
@@ -552,8 +568,8 @@ export function VideoComposer({
   const [dragging, setDragging] = useState(false);
   /** Off: the prompt generates with the chosen model. On: it goes to the agent, which picks models itself. */
   const [agentMode, setAgentMode] = useState(restored?.agentMode ?? false);
-  /** Image models that also get the prompt, to compare with the main one. Not part of the saved setup. */
-  const [compareIds, setCompareIds] = useState<string[]>([]);
+  /** Additional models for this prompt. Not part of the saved workspace setup. */
+  const [compareIds, setCompareIds] = useState(() => comparisonIds(model, preset?.compareIds ?? []));
   /** Each compared model's own picks (from its preview card), by model id. */
   const [compareOverrides, setCompareOverrides] = useState<Record<string, ControlOverrides>>({});
   /** Sets the compared models; one that's gone (removed, swapped, made the main model) loses its own picks. */
@@ -570,6 +586,7 @@ export function VideoComposer({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from sessionStorage after hydration
     setModelId(saved.model.value);
     setValues(saved.values);
+    setCompareIds(saved.compareIds);
   }, []);
 
   /** The setup as last saved. What the composer opened with is the baseline, so just visiting a preset link saves nothing. */
@@ -902,15 +919,7 @@ export function VideoComposer({
       if (id !== model.value && getModel(id)) selectModel(id);
     },
     setMediaType: (type) => switchMediaType(type),
-    setCompareModels: (ids) => {
-      const valid = isUpscaler(model)
-        ? []
-        : ids.filter((id, i) => {
-            const m = getModel(id);
-            return id !== model.value && m?.type === model.type && !isUpscaler(m) && ids.indexOf(id) === i;
-          });
-      updateCompareIds(valid.slice(0, MAX_COMPARE_MODELS));
-    },
+    setCompareModels: (ids) => updateCompareIds(comparisonIds(model, ids)),
     setCompareControl: (id, control, value) => {
       if (!compareIds.includes(id)) return;
       setCompareOverrides((all) => {
@@ -929,7 +938,7 @@ export function VideoComposer({
     if (pending || blockedReason) return;
     if (!signedIn) {
       // Come back to this page (or `next`) after signing in, with this setup.
-      saveHandoff(model, values);
+      saveHandoff(model, values, compareIds);
       const form = new FormData();
       form.set("next", next ?? window.location.pathname);
       startTransition(() => signInWithGoogle(form));
@@ -1003,13 +1012,86 @@ export function VideoComposer({
   // Seedance's and HappyWan's operation is the Edit / Extend switch under the input video.
   const toolbarSettings = settingFields.filter(([key, f]) => isToolbarSetting(model, key, f));
   const numericSettings = settingFields.filter(([, f]) => f.type === "number" || f.type === "integer");
+  const hasAdvancedSettings = Boolean(
+    input.seed || input.negativePrompt || input.steps || input.CFGScale || input.scheduler ||
+    input.outputFormat || input.outputQuality || input.safety || input.lora || numericSettings.length > 0
+  );
 
   const docked = variant === "docked";
+  const price = !agentMode && cost && (
+    <CostBadge
+      cost={cost}
+      model={model}
+      compared={compareRuns.length > 0}
+      invalid={!docked && errors.length > 0}
+      docked={docked}
+    />
+  );
+  const hasTags = tagOptions(model, values).length > 0;
+  const [shortHint, fullHint] = agentMode
+    ? agent.session
+      ? ["Ask for changes…", "Ask for changes: brighter, another angle, a different background…"]
+      : ["Describe what you need…", "Describe what you need, e.g. 2 moody product shots of a perfume bottle"]
+    : !input.positivePrompt
+      ? ["Attach a video to upscale", "No prompt needed: attach a video to upscale, or pick one in the gallery"]
+      : model.type === "image"
+        ? ["Describe your image…", "Describe the image: subject, style, composition, lighting…"]
+        : isExtending(model, values)
+          ? ["What happens next?", "Describe what happens next, e.g. “the car drives into the tunnel…”"]
+          : canExtend(model) && values.assets.video?.length
+            ? ["Describe the change…", "Describe the change, e.g. “Make it night time and add falling snow”"]
+            : [preset?.placeholder ?? "Describe your video…", preset?.placeholder ?? "Describe the shot: subject, motion, camera, lighting, mood…"];
+
+  function changeAgentMode(on: boolean) {
+    setAgentMode(on);
+    setNotice([]);
+  }
+
+  function closeSettings() {
+    setSettingsOpen(false);
+    setShowAdvanced(false);
+  }
+
+  const sendButton = (
+    <button
+      type="submit"
+      disabled={pending || Boolean(blockedReason)}
+      aria-label={agentMode ? "Send to agent" : `Generate ${noun}`}
+      title={
+        blockedReason ??
+        (!signedIn ? "Sign in with Google to generate" : agentMode ? "Send (Enter)" : "Generate (Enter)")
+      }
+      className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-950/50 transition duration-150 hover:-translate-y-0.5 hover:bg-indigo-500 hover:shadow-indigo-500/40 active:translate-y-0 active:scale-95 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-slate-500 disabled:shadow-none"
+    >
+      {pending || (agentMode && agent.busy && !agent.canQueue) ? (
+        <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+      ) : (
+        <ArrowUpIcon className="size-5" />
+      )}
+    </button>
+  );
+
+  const statusLine = (
+    <StatusLine
+      errors={errors}
+      notice={agentMode ? notice : [...notice, ...tagWarnings, ...compareNotices]}
+      mode={
+        agentMode
+          ? `Agent · ${providerLabel(agent.session?.provider ?? agent.provider)} · images`
+          : // The prompt stays one line, so the tagging tip lives here.
+            `${modeLabel(model, values)}${compareRuns.length > 0 ? ` · ${compareRuns.length + 1} models` : ""}${hasTags ? " · Type @ to reference an attachment" : ""}`
+      }
+      docked={docked}
+      price={docked && price}
+      prompt={agentMode || input.positivePrompt ? values.prompt : ""}
+      max={agentMode ? undefined : promptMax}
+    />
+  );
 
   return (
     <div className={docked ? "pointer-events-none fixed right-0 bottom-0 left-[var(--sidebar-w,0px)] z-10 transition-[left] duration-200" : "w-full"}>
-      {docked && <div className="h-10 bg-gradient-to-t from-background to-transparent" aria-hidden="true" />}
-      <div className={docked ? "bg-background px-3 pb-4 sm:px-4" : undefined}>
+      {docked && <div className="h-4 bg-gradient-to-t from-background to-transparent sm:h-10" aria-hidden="true" />}
+      <div className={docked ? `${styles.dock} bg-background px-3 pb-4 sm:px-4` : undefined}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -1030,7 +1112,7 @@ export function VideoComposer({
             setDragging(false);
             attachFiles([...e.dataTransfer.files]);
           }}
-          className={`pointer-events-auto relative mx-auto w-full ${docked ? "max-w-3xl" : ""} rounded-[28px] border bg-[#232842] p-3 text-slate-100 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.75)] transition ${dragging ? "border-indigo-400/60 ring-4 ring-indigo-500/20" : "border-white/[0.06]"}`}
+          className={`pointer-events-auto relative mx-auto w-full ${docked ? "max-w-4xl" : "border"} rounded-[28px] bg-[#232842] p-3 text-slate-100 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.75)] transition ${dragging ? "border-indigo-400/60 ring-4 ring-indigo-500/20" : "border-white/[0.06]"}`}
         >
           {dragging && <DropOverlay kinds={kinds} />}
           <div className="flex flex-col gap-2.5">
@@ -1041,7 +1123,7 @@ export function VideoComposer({
 
             {agentMode && <AgentPanel agent={agent} />}
 
-            {!agentMode && showAdvanced && (
+            {!agentMode && hasAdvancedSettings && showAdvanced && (
               <AdvancedPanel
                 model={model}
                 values={values}
@@ -1072,11 +1154,12 @@ export function VideoComposer({
               />
             )}
 
-            <div className="flex items-end gap-1.5">
+            <div className={`flex gap-1.5 ${docked ? "items-center" : "items-end"}`}>
               {!agentMode && kinds.length > 0 && (
-                <div className="pb-1">
+                <div className={docked ? undefined : "pb-1"}>
                   <AttachMenu
                     key={model.value}
+                    docked={docked}
                     model={model}
                     kinds={kinds}
                     values={values}
@@ -1097,179 +1180,189 @@ export function VideoComposer({
                 onPasteFiles={attachFiles}
                 plain={agentMode}
                 maxLength={agentMode ? undefined : promptMax}
-                placeholder={
-                  agentMode
-                    ? agent.session
-                      ? "Ask for changes: brighter, another angle, a different background…"
-                      : "Describe what you need, e.g. 2 moody product shots of a perfume bottle"
-                    : !input.positivePrompt
-                      ? "No prompt needed: attach a video to upscale, or pick one in the gallery"
-                      : model.type === "image"
-                      ? "Describe the image: subject, style, composition, lighting…"
-                      : isExtending(model, values)
-                        ? "Describe what happens next, e.g. “the car drives into the tunnel…”"
-                        : canExtend(model) && values.assets.video?.length
-                          ? "Describe the change, e.g. “Make it night time and add falling snow”"
-                          : (preset?.placeholder ?? "Describe the shot: subject, motion, camera, lighting, mood…")
-                }
+                placeholder={fullHint}
+                compactPlaceholder={docked ? shortHint : undefined}
               />
+              {docked && sendButton}
             </div>
 
-            <div className="flex items-end gap-2">
-              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+            <div className={`${styles.actions} flex items-end gap-2`}>
+              <div className={`${styles.controls} flex min-w-0 flex-1 flex-wrap items-center gap-1.5`}>
                 {!agentMode && (
-                  <>
-                    <ModelPicker model={model} onChange={selectModel} placement={docked ? "up" : "down"} />
-
-                    {!isUpscaler(model) && (
-                      <ComparePicker
-                        model={model}
-                        values={values}
-                        ids={compareIds}
-                        onChange={updateCompareIds}
-                        placement={docked ? "up" : "down"}
-                      />
-                    )}
-
-                    <SizeControl model={model} values={values} update={update} />
-
-                    {input.duration && (
-                      <SelectPill
-                        icon={ClockIcon}
-                        label="Duration"
-                        value={values.duration === undefined ? "" : String(values.duration)}
-                        onChange={(v) => setValues((current) => applyControl(model, current, "duration", v))}
-                        options={durationOptions(model)}
-                      />
-                    )}
-
-                    <ModeSwitch
-                      type={model.type}
-                      onChange={switchMediaType}
-                    />
-                  </>
+                  <ModelPicker model={model} onChange={selectModel} placement={docked ? "up" : "down"} />
                 )}
-                {agentAllowed && (
-                  <TogglePill
-                    icon={SparklesIcon}
-                    label="Agent"
-                    title="Let an AI agent plan and generate images from your brief"
-                    checked={agentMode}
-                    onChange={(on) => {
-                      setAgentMode(on);
-                      setNotice([]);
-                    }}
-                  />
-                )}
-                {!agentMode && (
-                  <>
-                    {canExtend(model) && !values.assets.video?.length && (
-                      <ExtendVideoButton
-                        kind={kinds.find((k) => k.key === "video")!}
-                        attachFiles={attachFiles}
-                      />
-                    )}
+                <div className={`${styles.settings} contents`} data-open={settingsOpen}>
+                  {!agentMode && (
+                    <>
+                      <SizeControl model={model} values={values} update={update} />
 
-                    <span className="mx-0.5 h-5 w-px bg-white/10" aria-hidden="true" />
-
-                    {input.fps && (
-                      <SelectPill
-                        icon={GaugeIcon}
-                        label="Frame rate"
-                        value={values.fps === undefined ? "" : String(values.fps)}
-                        onChange={(v) => setValues((current) => applyControl(model, current, "fps", v))}
-                        options={frameRateOptions(model)}
-                      />
-                    )}
-
-                    {toolbarSettings.map(([key, field]) =>
-                      field.type === "boolean" ? (
-                        <TogglePill
-                          key={key}
-                          icon={SETTING_ICONS[key] ?? SparklesIcon}
-                          label={humanize(key)}
-                          title={field.description}
-                          checked={(values.settings[key] ?? field.default ?? false) as boolean}
-                          onChange={(checked) => setSetting(key, checked)}
-                        />
-                      ) : (
+                      {input.duration && (
                         <SelectPill
-                          key={key}
-                          icon={SETTING_ICONS[key] ?? SparklesIcon}
-                          label={humanize(key)}
-                          value={String(values.settings[key] ?? "")}
-                          onChange={(v) => setValues((current) => applyControl(model, current, `setting:${key}`, v))}
-                          options={settingOptions(
-                            field,
-                            `${humanize(key)}: ${field.default ? choiceLabel(field, field.default) : "Auto"}`,
-                          )}
+                          icon={ClockIcon}
+                          label="Duration"
+                          value={values.duration === undefined ? "" : String(values.duration)}
+                          onChange={(v) => setValues((current) => applyControl(model, current, "duration", v))}
+                          options={durationOptions(model)}
                         />
-                      ),
-                    )}
-
-                    {input.speech?.properties?.voices && (
-                      <VoicesPill field={input.speech.properties.voices} values={values} update={update} />
-                    )}
-
-                    {input.numberResults && (
-                      <SelectPill
-                        icon={LayersIcon}
-                        label={`Number of ${noun}s`}
-                        highlight={false}
-                        value={String(values.numberResults)}
-                        onChange={(v) => setValues((current) => applyControl(model, current, "numberResults", v))}
-                        options={resultOptions(model)}
+                      )}
+                    </>
+                  )}
+                  {agentAllowed && (
+                    <div className={docked ? "hidden sm:contents" : "contents"}>
+                      <TogglePill
+                        icon={SparklesIcon}
+                        label="Agent"
+                        title="Let an AI agent plan and generate images from your brief"
+                        checked={agentMode}
+                        onChange={changeAgentMode}
                       />
-                    )}
+                    </div>
+                  )}
+                  {!agentMode && (
+                    <>
+                      <span className={`mx-0.5 h-5 w-px bg-white/10 ${docked ? "hidden sm:block" : ""}`} aria-hidden="true" />
 
-                    <button
-                      type="button"
-                      onClick={() => setShowAdvanced((s) => !s)}
-                      aria-expanded={showAdvanced}
-                      aria-label="Advanced settings"
-                      title="Advanced settings"
-                      className={`${pillBase} w-9 justify-center px-0 ${showAdvanced ? pillActive : pillIdle}`}
-                    >
-                      <SlidersIcon className="size-4" />
-                    </button>
-                  </>
+                      {input.fps && (
+                        <SelectPill
+                          icon={GaugeIcon}
+                          label="Frame rate"
+                          value={values.fps === undefined ? "" : String(values.fps)}
+                          onChange={(v) => setValues((current) => applyControl(model, current, "fps", v))}
+                          options={frameRateOptions(model)}
+                        />
+                      )}
+
+                      {toolbarSettings.map(([key, field]) =>
+                        field.type === "boolean" ? (
+                          <TogglePill
+                            key={key}
+                            icon={SETTING_ICONS[key] ?? SparklesIcon}
+                            label={humanize(key)}
+                            title={field.description}
+                            checked={(values.settings[key] ?? field.default ?? false) as boolean}
+                            onChange={(checked) => setSetting(key, checked)}
+                          />
+                        ) : (
+                          <SelectPill
+                            key={key}
+                            icon={SETTING_ICONS[key] ?? SparklesIcon}
+                            label={humanize(key)}
+                            value={String(values.settings[key] ?? "")}
+                            onChange={(v) => setValues((current) => applyControl(model, current, `setting:${key}`, v))}
+                            options={settingOptions(
+                              field,
+                              `${humanize(key)}: ${field.default ? choiceLabel(field, field.default) : "Auto"}`,
+                            )}
+                          />
+                        ),
+                      )}
+
+                      {input.speech?.properties?.voices && (
+                        <VoicesPill field={input.speech.properties.voices} values={values} update={update} />
+                      )}
+
+                      {input.numberResults && (
+                        <SelectPill
+                          icon={LayersIcon}
+                          label={`Number of ${noun}s`}
+                          highlight={false}
+                          value={String(values.numberResults)}
+                          onChange={(v) => setValues((current) => applyControl(model, current, "numberResults", v))}
+                          options={resultOptions(model)}
+                        />
+                      )}
+
+                      {hasAdvancedSettings && (
+                        <button
+                          type="button"
+                          onClick={() => setShowAdvanced((s) => !s)}
+                          aria-expanded={showAdvanced}
+                          aria-label="Advanced settings"
+                          title="Advanced settings"
+                          className={`${pillBase} ${docked ? "sm:w-9 sm:px-0" : "w-9 px-0"} justify-center ${showAdvanced ? pillActive : pillIdle}`}
+                        >
+                          <SlidersIcon className="size-4" />
+                          {docked && <span className="sm:hidden">Advanced</span>}
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+                {(!agentMode || docked) && (
+                  <div className={docked ? styles.bottomRow : "contents"}>
+                    <div className={styles.modeRow}>
+                      {docked && (
+                        <>
+                          <Dropdown
+                            label="Generation mode"
+                            value={agentMode ? "agent" : model.type}
+                            options={[
+                              { value: "video", label: "Video" },
+                              { value: "image", label: "Image" },
+                              ...(agentAllowed ? [{ value: "agent", label: "Agent" }] : []),
+                            ]}
+                            onChange={(mode) => {
+                              closeSettings();
+                              changeAgentMode(mode === "agent");
+                              if (mode === "video" || mode === "image") switchMediaType(mode);
+                            }}
+                            className="flex h-10 shrink-0 items-center gap-1 rounded-xl bg-white/[0.06] px-2 text-xs font-semibold sm:hidden"
+                            menuClassName="w-36"
+                          >
+                            {(current) => (
+                              <>
+                                {agentMode ? <SparklesIcon className="size-4" /> : <MediaIcon media={model.type} className="size-4" />}
+                                <span className={agentMode ? "" : "max-[390px]:sr-only"}>{current?.label}</span>
+                                <ChevronDownIcon className="size-3 text-slate-400" />
+                              </>
+                            )}
+                          </Dropdown>
+                          {!agentMode && (
+                            <button
+                              type="button"
+                              aria-expanded={settingsOpen}
+                              aria-label="Generation settings"
+                              onClick={() => (settingsOpen ? closeSettings() : setSettingsOpen(true))}
+                              className={`${styles.settingsToggle} size-10 shrink-0 items-center justify-center rounded-xl ${settingsOpen ? pillActive : "bg-white/[0.06]"}`}
+                            >
+                              {settingsOpen ? <XIcon className="size-5" /> : <SlidersIcon className="size-5" />}
+                            </button>
+                          )}
+                        </>
+                      )}
+                      {!agentMode && (
+                        <>
+                          <div className={docked ? "hidden sm:contents" : "contents"}>
+                            <ModeSwitch type={model.type} onChange={switchMediaType} />
+                          </div>
+                          {!isUpscaler(model) && (
+                            <ComparePicker
+                              model={model}
+                              values={values}
+                              ids={compareIds}
+                              onChange={updateCompareIds}
+                              placement={docked ? "up" : "down"}
+                            />
+                          )}
+                          {canExtend(model) && !values.assets.video?.length && (
+                            <ExtendVideoButton
+                              kind={kinds.find((k) => k.key === "video")!}
+                              attachFiles={attachFiles}
+                            />
+                          )}
+                        </>
+                      )}
+                    </div>
+                    {docked && statusLine}
+                  </div>
                 )}
               </div>
 
-              {!agentMode && cost && (
-                <CostBadge cost={cost} model={model} compared={compareRuns.length > 0} invalid={errors.length > 0} />
-              )}
-
-              <button
-                type="submit"
-                disabled={pending || Boolean(blockedReason)}
-                aria-label={agentMode ? "Send to agent" : `Generate ${noun}`}
-                title={
-                  blockedReason ??
-                  (!signedIn ? "Sign in with Google to generate" : agentMode ? "Send (Enter)" : "Generate (Enter)")
-                }
-                className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-950/50 transition duration-150 hover:-translate-y-0.5 hover:bg-indigo-500 hover:shadow-indigo-500/40 active:translate-y-0 active:scale-95 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-white/[0.06] disabled:text-slate-500 disabled:shadow-none"
-              >
-                {pending || (agentMode && agent.busy && !agent.canQueue) ? (
-                  <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                ) : (
-                  <ArrowUpIcon className="size-5" />
-                )}
-              </button>
+              {!docked && price}
+              {!docked && sendButton}
             </div>
 
-            <StatusLine
-              errors={errors}
-              notice={agentMode ? notice : [...notice, ...tagWarnings, ...compareNotices]}
-              mode={
-                agentMode
-                  ? `Agent · ${providerLabel(agent.session?.provider ?? agent.provider)} · images`
-                  : // The prompt stays one line, so the tagging tip lives here.
-                    `${modeLabel(model, values)}${compareRuns.length > 0 ? ` · ${compareRuns.length + 1} models` : ""}${tagOptions(model, values).length > 0 ? " · Type @ to reference an attachment" : ""}`
-              }
-              length={values.prompt.trim().length}
-              max={agentMode ? undefined : promptMax}
-            />
+            {!docked && statusLine}
           </div>
         </form>
       </div>
@@ -1293,7 +1386,7 @@ function ModeSwitch({ type, onChange }: { type: MediaType; onChange: (type: Medi
           }`}
         >
           <MediaIcon media={t} className="size-4" />
-          {t === "video" ? "Video" : "Image"}
+          <span className={styles.modeLabel}>{t === "video" ? "Video" : "Image"}</span>
         </button>
       ))}
     </div>
@@ -1340,6 +1433,7 @@ function PromptInput({
   onSubmit,
   onPasteFiles,
   plain = false,
+  compactPlaceholder,
   maxLength,
   placeholder,
 }: {
@@ -1353,6 +1447,7 @@ function PromptInput({
   onPasteFiles: (files: File[]) => void;
   /** No "@" references: the text isn't sent to a model that reads them (the agent). */
   plain?: boolean;
+  compactPlaceholder?: string;
   maxLength?: number;
   placeholder: string;
 }) {
@@ -1432,8 +1527,13 @@ function PromptInput({
         aria-label="Prompt"
         aria-autocomplete="list"
         aria-controls={open ? "prompt-tags" : undefined}
-        className="max-h-56 min-h-11 resize-none rounded-2xl bg-[#2e344c] px-4 py-2.5 text-[15px] leading-relaxed text-slate-100 ring-1 ring-transparent outline-none transition field-sizing-content placeholder:text-slate-400 hover:bg-[#343a53] focus:ring-indigo-400/50"
+        className={`${styles.prompt} max-h-56 min-h-11 resize-none rounded-2xl bg-[#2e344c] px-4 py-2.5 text-[15px] leading-relaxed text-slate-100 ring-1 ring-transparent outline-none transition field-sizing-content placeholder:text-slate-400 hover:bg-[#343a53] focus:ring-indigo-400/50`}
       />
+      {compactPlaceholder && (
+        <span aria-hidden="true" className={styles.hint}>
+          {compactPlaceholder}
+        </span>
+      )}
       {open && (
         <Popover className="w-72">
           {options.length > 0 ? (
@@ -1657,7 +1757,7 @@ function Popover({
 }) {
   return (
     <div
-      className={`absolute ${placement === "up" ? "bottom-full mb-2" : "top-full mt-2"} left-0 z-30 flex max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border border-white/10 bg-[#232842]/95 p-3 text-slate-100 shadow-2xl backdrop-blur-xl ${className}`}
+      className={`${styles.popover} absolute ${placement === "up" ? "bottom-full mb-2" : "top-full mt-2"} left-0 z-30 flex max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border border-white/10 bg-[#232842]/95 p-3 text-slate-100 shadow-2xl backdrop-blur-xl ${className}`}
     >
       {children}
     </div>
@@ -1769,7 +1869,7 @@ function ComparePicker({
         className={`${pillBase} ${selected.length ? pillActive : pillIdle}`}
       >
         <CompareIcon className="size-4 text-indigo-300" />
-        {selected.length ? `+${selected.length} model${selected.length > 1 ? "s" : ""}` : "Compare"}
+        <span className={styles.actionLabel}>{selected.length ? `+${selected.length} model${selected.length > 1 ? "s" : ""}` : "Compare"}</span>
       </button>
       {open && (
         <Popover className="w-80" placement={placement}>
@@ -1834,6 +1934,7 @@ function ComparePicker({
 /* ───────────────────────── attachments ───────────────────────── */
 
 function AttachMenu({
+  docked,
   model,
   kinds,
   values,
@@ -1841,6 +1942,7 @@ function AttachMenu({
   attachFiles,
   onSelectModel,
 }: {
+  docked: boolean;
   model: RunwareModel;
   kinds: AssetKind[];
   values: ComposerValues;
@@ -1877,7 +1979,7 @@ function AttachMenu({
         aria-expanded={open}
         aria-label="Add media"
         title={`Add media · ${kinds.map(assetLimit).join(", ")}`}
-        className={`${pillBase} w-10 justify-center px-0 ${open ? pillActive : pillIdle}`}
+        className={`${pillBase} ${docked ? styles.upload : "w-10 px-0"} justify-center ${open ? pillActive : pillIdle}`}
       >
         <PaperclipIcon className="size-[22px]" />
       </button>
@@ -2216,7 +2318,7 @@ function ExtendVideoButton({
         className={`${pillBase} ${pillIdle}`}
       >
         <FilmIcon className="size-4 text-indigo-300" />
-        Extend video
+        <span className={styles.actionLabel}>Extend video</span>
       </button>
     </>
   );
@@ -2609,31 +2711,35 @@ function Field({
   );
 }
 
-/** Live price next to Generate, with a hover/focus card explaining it. */
+/** Show the video rate in the studio footer and keep the total in the breakdown. */
 function CostBadge({
   cost,
   model,
   compared = false,
   invalid,
+  docked,
 }: {
   cost: CostEstimate;
   model: RunwareModel;
   /** The estimate adds up several models' (see {@link combineCosts}). */
   compared?: boolean;
   invalid: boolean;
+  docked: boolean;
 }) {
   const value = cost.total ?? cost.perSecond;
   const approx = cost.approximate || Array.isArray(value) ? "~" : "";
   const label = value === undefined ? "—" : `${approx}${formatCost(value)}${cost.total === undefined ? "/s" : ""}`;
-  // The badge shows just the amount; the tooltip keeps the "~" and the full breakdown.
-  const amount = value === undefined ? "—" : `${formatCost(value)}${cost.total === undefined ? "/s" : ""}`;
+  const showRate = cost.perSecond !== undefined && (docked || cost.total === undefined);
+  const displayed = showRate ? cost.perSecond : cost.total;
+  const amount = displayed === undefined ? "—" : `${formatCost(displayed)}${showRate ? "/s" : ""}`;
 
   return (
-    <div className={`group relative mb-0.5 shrink-0 transition-opacity ${invalid ? "opacity-45" : ""}`}>
+    <div className={`${styles.cost} group relative shrink-0 transition-opacity ${docked ? "" : "mb-0.5"} ${invalid ? "opacity-45" : ""}`}>
       <button
         type="button"
         aria-describedby="cost-details"
-        aria-label={`Estimated cost ${label}`}
+        aria-label={`Estimated cost ${amount}`}
+        onClick={(event) => event.currentTarget.focus()}
         className="flex h-9 items-center rounded-xl px-1.5 text-sm font-semibold tabular-nums text-amber-300 outline-none transition hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-amber-400/50"
       >
         {amount}
@@ -2645,7 +2751,7 @@ function CostBadge({
         className="pointer-events-none invisible absolute right-0 bottom-full z-30 mb-2 w-64 translate-y-1 rounded-2xl border border-white/10 bg-[#232842]/95 p-3 text-xs text-slate-200 opacity-0 shadow-2xl backdrop-blur-xl transition group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"
       >
         <p className="flex items-baseline justify-between gap-2 font-medium">
-          <span>Estimated cost</span>
+          <span>{showRate && cost.total === undefined ? "Estimated rate" : "Estimated total"}</span>
           <span className="tabular-nums">{label}</span>
         </p>
         {cost.breakdown.length > 0 && <p className="mt-1 text-slate-400">{cost.breakdown.join(" × ")}</p>}
@@ -2671,39 +2777,74 @@ function CostBadge({
   );
 }
 
+function StatusWarning({ messages }: { messages: string[] }) {
+  const { open, setOpen, ref } = usePopover();
+  return (
+    <div ref={ref} className="relative min-w-0 flex-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex min-h-6 max-w-full cursor-pointer items-center gap-1 text-amber-400"
+      >
+        <AlertIcon className="size-3.5 shrink-0" />
+        <span className="truncate">{messages[0]}</span>
+        {messages.length > 1 && <span className="shrink-0 opacity-80">+{messages.length - 1}</span>}
+      </button>
+      {open && (
+        <Popover>
+          <ul className="space-y-2 text-xs wrap-anywhere">
+            {messages.map((message, index) => <li key={index}>{message}</li>)}
+          </ul>
+        </Popover>
+      )}
+    </div>
+  );
+}
+
 function StatusLine({
   errors,
   notice,
   mode,
-  length,
+  docked,
+  price,
+  prompt,
   max,
 }: {
   errors: string[];
   notice: string[];
   mode: string;
-  length: number;
+  docked: boolean;
+  price: ReactNode;
+  prompt: string;
   max?: number;
 }) {
-  // An empty prompt is the starting state, not something to warn about.
-  const shown = [...notice, ...(length === 0 ? errors.filter((e) => e !== "Enter a prompt.") : errors)];
+  const length = docked ? prompt.length : prompt.trim().length;
+  const words = docked ? (prompt.match(/\S+/g)?.length ?? 0) : 0;
+  const nearLimit = max !== undefined && length >= max * 0.9;
+  const shown = [...notice, ...errors.filter((e) => docked || length > 0 || e !== "Enter a prompt.")];
   return (
-    <div className="flex items-center gap-2 px-2.5 pb-0.5 text-[11px]">
+    <div className={`${styles.status} flex items-center gap-2 px-2.5 pb-0.5 text-[11px]`}>
       {shown.length > 0 ? (
-        <span className="flex min-w-0 items-center gap-1.5 text-amber-400" title={shown.join("\n")}>
-          <AlertIcon className="size-3.5 shrink-0" />
-          <span className="truncate">{shown[0]}</span>
-          {shown.length > 1 && <span className="shrink-0 opacity-70">+{shown.length - 1} more</span>}
-        </span>
+        <StatusWarning messages={shown} />
       ) : (
-        <span className="flex items-center gap-1.5 text-slate-400">
-          <span className={`size-1.5 rounded-full ${errors.length === 0 ? "bg-emerald-400" : "bg-slate-500"}`} />
-          {mode}
+        <span className="flex min-w-0 flex-1 items-center gap-1.5 text-slate-400" title={mode}>
+          <span className={`size-1.5 shrink-0 rounded-full ${errors.length === 0 ? "bg-emerald-400" : "bg-slate-500"}`} />
+          <span className="truncate">{mode}</span>
         </span>
       )}
-      <span className="ml-auto shrink-0 tabular-nums text-slate-500">
-        {length}
-        {max ? ` / ${max}` : ""}
-      </span>
+      {price}
+      {docked ? (
+        <span className="shrink-0 whitespace-nowrap text-slate-300 tabular-nums" title={max ? `Limit: ${max} characters` : undefined}>
+          <span className={nearLimit ? "text-amber-300" : undefined}>
+            {length}{max && <span className={nearLimit ? "" : "hidden sm:inline"}>/{max}</span>} chars
+          </span>
+          <span className="mx-1 text-slate-500">·</span>
+          {words} {words === 1 ? "word" : "words"}
+        </span>
+      ) : (
+        <span className="shrink-0 tabular-nums text-slate-500">{length}{max ? ` / ${max}` : ""}</span>
+      )}
     </div>
   );
 }

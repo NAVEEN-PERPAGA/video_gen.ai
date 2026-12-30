@@ -6,8 +6,14 @@ import type { ComposerPreset } from "@/app/generate/video-composer";
 import { PlainHeader } from "@/app/_seo/article";
 import { type Faq, faqPageLd, JsonLd } from "@/app/_seo/json-ld";
 import { plainText, RichText } from "@/app/_seo/rich-text";
-import { ModelTable } from "@/app/_seo/model-table";
-import { Bullets, Cards, FaqList, Paragraphs, Section, Steps } from "@/app/_seo/sections";
+import { Section } from "./sections";
+import { LandingFaq, ModelComparison } from "./landing-sections";
+import { GuideSection, HowTo, UseCases } from "./tool-showcase";
+import layout from "./home-page.module.css";
+import shared from "./public.module.css";
+import {
+  CameraIcon, CompareIcon, FilmIcon, LayersIcon, PencilIcon, PlayIcon, SlidersIcon, SparklesIcon,
+} from "@/app/generate/icons";
 import { SiteFooter } from "@/app/site-footer";
 import { TIERS } from "@/lib/plans";
 import { absoluteUrl, OG_IMAGE, SITE_NAME, toolLinks } from "@/lib/site";
@@ -19,11 +25,16 @@ export interface ToolContent {
   title: string;
   /** Meta description, about 150 characters. */
   description: string;
-  h1: string;
+  headline: readonly [string, string];
   /** First paragraph; carries the primary keyword in its first 100 words. */
   intro: string;
   preset: ComposerPreset;
-  examplePrompt?: string;
+  examples?: readonly [string, string];
+  comparison?: {
+    headline?: readonly [string, string];
+    description: string;
+    models?: readonly [string, string, string, string];
+  };
   howTo: { title: string; steps: { title: string; body: string }[] };
   sections: { title: string; paragraphs?: string[]; bullets?: string[] }[];
   /** A comparison table of every video model, built from the model files. */
@@ -45,86 +56,80 @@ export function toolMetadata(tool: ToolContent): Metadata {
 }
 
 /** Keep navigation and structured data consistent across tool page layouts. */
-export function ToolLayout({ tool, children }: { tool: ToolContent; children: ReactNode }) {
+function ToolLayout({ tool, children }: { tool: ToolContent; children: ReactNode }) {
   return (
-    <>
+    <div className={layout.home}>
       <PlainHeader />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: "AI Video Generator", item: absoluteUrl("/") },
-        { "@type": "ListItem", position: 2, name: tool.h1, item: absoluteUrl(tool.path) }
+        { "@type": "ListItem", position: 2, name: tool.headline.join(" "), item: absoluteUrl(tool.path) }
       ] }} />
       <ToolJsonLd tool={tool} />
       {children}
       <SiteFooter wide className="pb-12" />
-    </>
+    </div>
   );
 }
 
-/** The default static tool landing page. */
-export function ToolPage({ tool }: { tool: ToolContent }) {
-  const { h1, path, examplePrompt } = tool;
-  const split = h1.includes(":") ? h1.indexOf(":") + 1 : h1.indexOf(" Generator");
+type ToolPageProps = {
+  tool: ToolContent;
+  preview?: ReactNode;
+  promptHint?: ReactNode;
+  stepIcons?: (typeof SparklesIcon)[];
+  useCaseIcons?: (typeof SparklesIcon)[];
+  children?: ReactNode;
+};
 
+/** Both the standalone prompt and interactive preview use the same landing page. */
+export function ToolPage({
+  tool, preview, promptHint, children,
+  stepIcons = [PencilIcon, SlidersIcon, CompareIcon],
+  useCaseIcons = [PlayIcon, LayersIcon, CameraIcon, FilmIcon],
+}: ToolPageProps) {
+  const slug = tool.path.slice(1);
+  const heroClass = slug === "lyric-video-generator" ? styles.lyricHero : styles.hero;
   return (
     <ToolLayout tool={tool}>
-      <main className={styles.page}>
-        <header className={styles.hero}>
-          <div className="mx-auto grid max-w-7xl items-center gap-7 px-5 py-10 max-lg:max-w-[46rem] sm:px-8 sm:py-14 lg:w-[90%] lg:grid-cols-[1.12fr_1fr] lg:gap-[7%] lg:px-0 lg:py-[clamp(4rem,6vw,6rem)]">
-            <div className="flex flex-col gap-5">
-              <h1 className={styles.title}>
-                {split > 0 ? <><span>{h1.slice(0, split)}</span>{h1.slice(split)}</> : h1}
-              </h1>
-              <p className="leading-[1.75] text-pretty text-zinc-600 dark:text-zinc-300">
-                <RichText text={tool.intro} />
+      <main className={shared.page}>
+        <div className={preview ? styles.previewHero : heroClass}>
+          <div className={styles.intro}>
+            <h1 className={styles.title}>
+              {tool.headline[0]} <span>{tool.headline[1]}</span>
+            </h1>
+            <p><RichText text={tool.intro} /></p>
+            {tool.examples && (
+              <p className={styles.pricing}>
+                <Link href="/pricing">Buy credits from $5</Link> with no subscription required.
               </p>
-            </div>
-            <div className={styles.prompt}>
-              <PromptBox hidden={{ tool: path.slice(1) }} placeholder={tool.preset.placeholder} />
-              {examplePrompt && (
-                <Link
-                  prefetch={false}
-                  className="mt-4 inline-flex text-sm font-medium text-indigo-700 underline-offset-4 hover:underline dark:text-indigo-300"
-                  href={{ pathname: "/generate", query: { tool: path.slice(1), prompt: examplePrompt } }}
-                >
-                  Use the example prompt in the studio
-                </Link>
-              )}
-            </div>
+            )}
           </div>
-        </header>
-
-        <article className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:w-[90%] lg:px-0">
-          <section aria-labelledby="how-to" className="py-14 sm:py-20">
-            <h2 id="how-to" className="mb-9 text-center">{tool.howTo.title}</h2>
-            <Steps steps={tool.howTo.steps} />
-          </section>
-
-          {tool.sections.map((s) => (
-            <section key={s.title} className={styles.row}>
-              <h2>{s.title}</h2>
-              <div className="space-y-4">
-                {s.paragraphs && <Paragraphs items={s.paragraphs} />}
-                {s.bullets && <Bullets items={s.bullets} />}
-              </div>
-            </section>
+          <div className={styles.prompt}>
+            <PromptBox
+              hidden={{ tool: slug }}
+              placeholder={tool.preset.placeholder}
+              submitIcon={<SparklesIcon className="mr-2 size-5" />}
+            />
+            {promptHint}
+            {tool.examples && (
+              <Link
+                prefetch={false}
+                className={styles.example}
+                href={{ pathname: "/generate", query: { tool: slug, prompt: tool.examples[0] } }}
+              >
+                Try an example in the studio <span aria-hidden="true">→</span>
+              </Link>
+            )}
+          </div>
+          {preview}
+        </div>
+        <article className={`${shared.shell} ${layout.content} ${styles.article}`}>
+          <HowTo tool={tool} stepIcons={stepIcons} />
+          <ModelComparison tool={tool} />
+          {children ?? tool.sections.map(section => (
+            <GuideSection key={section.title} section={section} />
           ))}
-
-          {tool.models && (
-            <Section id="models" title={tool.models.title}>
-              <Paragraphs items={[tool.models.intro]} />
-              <ModelTable />
-            </Section>
-          )}
-
-          <section aria-labelledby="use-cases" className="border-t border-zinc-200 py-12 dark:border-zinc-800">
-            <h2 id="use-cases" className="mb-6">{tool.useCases.title}</h2>
-            <Cards items={tool.useCases.items} />
-          </section>
-
-          <section className={styles.row} aria-labelledby="faq">
-            <h2 id="faq">Frequently asked questions</h2>
-            <FaqList faqs={tool.faqs} />
-          </section>
+          <UseCases tool={tool} useCaseIcons={useCaseIcons} />
+          <LandingFaq faqs={tool.faqs} />
           <RelatedTools paths={tool.related} />
         </article>
       </main>
@@ -140,7 +145,7 @@ export function ToolJsonLd({ tool }: { tool: ToolContent }) {
         data={{
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",
-          name: `${SITE_NAME}: ${tool.h1}`,
+          name: `${SITE_NAME}: ${tool.headline.join(" ")}`,
           description: plainText(tool.description),
           url: absoluteUrl(tool.path),
           publisher: { "@id": absoluteUrl("/#organization"), "@type": "Organization", name: SITE_NAME },

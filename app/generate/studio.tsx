@@ -329,7 +329,7 @@ export function Studio({
     <>
       {workspaceId !== null && (
         // At least the viewport below the header (h-11) and main's pt-4, so the page's article starts below the fold.
-        <section aria-labelledby="generations-heading" className="flex min-h-[calc(100dvh-3.75rem)] flex-col gap-4">
+        <section aria-labelledby="generations-heading" className="flex flex-col gap-4 sm:min-h-[calc(100dvh-3.75rem)]">
           {/* h2: every page that shows the studio has its own h1. Screen-reader only. */}
           <h2 id="generations-heading" className="sr-only">
             Generations

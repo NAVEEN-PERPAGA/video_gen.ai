@@ -459,6 +459,7 @@ function ModelCard({
   const ratio = (result && result.url === resultUrl ? result.ratio : undefined) ?? measured ?? card.shape.ratio;
   const shapeNote = card.shape.exact ? null : measured ? "follows input" : "shape follows input";
   const compared = card.compared;
+  const wide = ratio > 1.5;
 
   if (run) {
     return (
@@ -482,7 +483,7 @@ function ModelCard({
       className={`${cardBase} ${dragging ? "border-indigo-300 ring-4 ring-indigo-500/25" : compared ? "border-white/15" : "border-indigo-400/40"}`}
       style={{ aspectRatio: ratio, width: `min(100%, calc(var(--h) * ${ratio}))` }}
     >
-      <div className="flex items-start justify-between gap-2 p-2.5">
+      <div className={`flex items-start justify-between gap-2 p-2.5 ${wide ? "max-[400px]:py-1.5" : ""}`}>
         <span className="flex items-center gap-1">
           <span className="rounded-full bg-black/40 px-2 py-0.5 text-[11px] font-semibold tabular-nums backdrop-blur">
             {ratioLabel(ratio)}
@@ -509,7 +510,7 @@ function ModelCard({
         </span>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 px-3 text-center">
+      <div className={`flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 px-3 text-center ${wide ? "max-[400px]:gap-0.5" : ""}`}>
         {onMediaTypeChange && <MediaTypeSwitch type={card.model.type} onChange={onMediaTypeChange} />}
         {compared && <span className="text-[10px] font-semibold tracking-wide text-zinc-400 uppercase">Compare</span>}
         {modelMenu ? (
@@ -518,7 +519,7 @@ function ModelCard({
             value={card.model.id}
             options={modelMenu.options}
             onChange={modelMenu.onChange}
-            className="flex max-w-full cursor-pointer flex-col items-center gap-1.5 rounded-xl px-2 py-1 transition outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-indigo-400/60"
+            className={`flex max-w-full cursor-pointer items-center gap-1.5 rounded-xl px-2 py-1 transition outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-indigo-400/60 ${wide ? "min-[400px]:flex-col" : "flex-col"}`}
             menuClassName="w-72"
           >
             {() => (
@@ -545,8 +546,10 @@ function ModelCard({
       </div>
 
       {card.settings.length > 0 && (
-        // Wraps as the shape allows; a tall narrow card shows fewer and fades out the rest.
-        <ul className="flex max-h-[45%] flex-wrap content-end justify-center gap-1 overflow-hidden p-2.5 [mask-image:linear-gradient(to_bottom,transparent,black_0.75rem)]">
+        // Wide previews on phones scroll settings in one row to leave room for the model.
+        <ul className={`flex max-h-[45%] flex-wrap content-end justify-center gap-1 overflow-hidden p-2.5 [mask-image:linear-gradient(to_bottom,transparent,black_0.75rem)] ${
+          wide ? "max-sm:flex-nowrap max-sm:justify-center-safe max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&>li]:shrink-0 max-sm:[mask-image:none] max-sm:py-1.5" : ""
+        }`}>
           {card.settings.map((s) => (
             <li key={s.label} className="max-w-full min-w-0">
               {s.edit && onChange ? (
@@ -741,16 +744,16 @@ function AddModelTile({
       value=""
       options={options}
       onChange={onAdd}
-      className="group/add flex h-[min(var(--h),20rem)] w-32 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-indigo-400/30 text-zinc-500 transition outline-none hover:border-indigo-400/70 hover:bg-indigo-500/5 hover:text-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-400/60 sm:w-40 dark:text-zinc-400 dark:hover:text-indigo-300"
+      className="group/add flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-indigo-400/30 text-zinc-500 transition outline-none hover:border-indigo-400/70 hover:bg-indigo-500/5 hover:text-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-400/60 sm:h-[min(var(--h),20rem)] sm:w-40 sm:flex-col sm:border-2 dark:text-zinc-400 dark:hover:text-indigo-300"
       menuClassName="w-72"
     >
       {() => (
         <>
-          <span className="flex size-14 items-center justify-center rounded-full bg-indigo-500/10 transition group-hover/add:scale-105 group-hover/add:bg-indigo-500/20">
-            <PlusIcon className="size-7" />
+          <span className="flex size-7 items-center justify-center rounded-full bg-indigo-500/10 transition group-hover/add:scale-105 group-hover/add:bg-indigo-500/20 sm:size-14">
+            <PlusIcon className="size-4 sm:size-7" />
           </span>
           <span className="text-sm font-semibold">Add model</span>
-          <span className="px-2 text-center text-[11px]">
+          <span className="text-center text-[11px] sm:px-2">
             Compare up to {more} more
           </span>
         </>

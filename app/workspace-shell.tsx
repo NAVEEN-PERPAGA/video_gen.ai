@@ -135,12 +135,12 @@ export async function WorkspaceShell({
       )}
 
       {/*
-        No site footer here. The composer is pinned to the bottom of the window, so pb-80 leaves room for it.
+        Leave room for the fixed composer, which has a shorter mobile toolbar.
         Nearly full width, so the gallery fits more cards in a row; capped only on very wide screens.
       */}
       {/* Beside the sidebar from md up (--sidebar-w is set by SidebarProvider). */}
       <div className="flex flex-1 flex-col pl-[var(--sidebar-w,0px)] transition-[padding] duration-200">
-        <main className="mx-auto flex w-full max-w-[1920px] flex-1 flex-col gap-8 px-3 pt-4 pb-80 sm:px-4">
+        <main className="mx-auto flex w-full max-w-[1920px] flex-1 flex-col gap-8 px-3 pt-4 pb-48 sm:px-4 sm:pb-80">
           <h1 className="sr-only">Studio</h1>
           {!signedIn ? null : apiError ? (
             <p className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300">

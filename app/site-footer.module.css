@@ -1,0 +1,64 @@
+.links {
+  display: grid;
+  width: min(90%, 64rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 4vw, 3rem) 2rem;
+  align-items: start;
+  gap: 2rem clamp(1rem, 2.5vw, 2.5rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "tools video"
+    "image video"
+    "guides company";
+}
+
+.wide {
+  width: min(90%, 80rem);
+}
+
+.tools { grid-area: tools; }
+.video { grid-area: video; }
+.image { grid-area: image; }
+.guides { grid-area: guides; }
+.company { grid-area: company; }
+
+.links h2 {
+  margin-bottom: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.links li {
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+
+.links li a {
+  display: block;
+  padding-block: 0.25rem;
+  line-height: 1.25rem;
+}
+
+@media (width >= 44rem) {
+  .links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "tools video image"
+      "guides video company";
+    grid-template-rows: max-content 1fr;
+  }
+}
+
+@media (width >= 64rem) {
+  .links {
+    grid-template-columns: 1.2fr 2.2fr 1fr 1fr;
+    grid-template-areas:
+      "tools video image guides"
+      "tools video image company";
+  }
+
+  .video ul {
+    columns: 2;
+    column-gap: clamp(1rem, 2.5vw, 2.5rem);
+  }
+}

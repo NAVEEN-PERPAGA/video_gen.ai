@@ -19,20 +19,20 @@ export function absoluteUrl(path: string) {
  * lastModified: bump it by hand only when the page's content changes.
  */
 export const toolLinks = [
-  { href: "/", label: "AI Video Generator", updated: "2026-12-28" },
-  { href: "/text-to-video", label: "Text to Video", updated: "2026-12-28" },
-  { href: "/image-to-video", label: "Image to Video", updated: "2026-12-28" },
-  { href: "/ai-video-editor", label: "AI Video Editor", updated: "2026-12-28" },
-  { href: "/ai-video-extender", label: "AI Video Extender", updated: "2026-12-28" },
-  { href: "/ai-music-video-generator", label: "AI Music Video Generator", updated: "2026-12-28" },
-  { href: "/lyric-video-generator", label: "Lyric Video Generator", updated: "2026-12-28" },
-  { href: "/ai-ugc-video-generator", label: "AI UGC Video Generator", updated: "2026-12-28" },
-  { href: "/ai-video-generator-with-sound", label: "AI Video Generator with Sound", updated: "2026-12-28" },
-  { href: "/4k-ai-video-generator", label: "4K AI Video Generator", updated: "2026-12-28" },
-  { href: "/ai-animation-generator", label: "AI Animation Generator", updated: "2026-12-28" },
-  { href: "/ai-shorts-generator", label: "AI Shorts Generator", updated: "2026-12-28" },
-  { href: "/ai-product-video-generator", label: "AI Product Video Generator", updated: "2026-12-28" },
-  { href: "/cinematic-ai-video-generator", label: "Cinematic AI Video Generator", updated: "2026-12-28" },
+  { href: "/", label: "AI Video Generator", updated: "2026-12-30" },
+  { href: "/text-to-video", label: "Text to Video", updated: "2026-12-30" },
+  { href: "/image-to-video", label: "Image to Video", updated: "2026-12-30" },
+  { href: "/ai-video-editor", label: "AI Video Editor", updated: "2026-12-30" },
+  { href: "/ai-video-extender", label: "AI Video Extender", updated: "2026-12-30" },
+  { href: "/ai-music-video-generator", label: "AI Music Video Generator", updated: "2026-12-30" },
+  { href: "/lyric-video-generator", label: "Lyric Video Generator", updated: "2026-12-30" },
+  { href: "/ai-ugc-video-generator", label: "AI UGC Video Generator", updated: "2026-12-30" },
+  { href: "/ai-video-generator-with-sound", label: "AI Video Generator with Sound", updated: "2026-12-30" },
+  { href: "/4k-ai-video-generator", label: "4K AI Video Generator", updated: "2026-12-30" },
+  { href: "/ai-animation-generator", label: "AI Animation Generator", updated: "2026-12-30" },
+  { href: "/ai-shorts-generator", label: "AI Shorts Generator", updated: "2026-12-30" },
+  { href: "/ai-product-video-generator", label: "AI Product Video Generator", updated: "2026-12-30" },
+  { href: "/cinematic-ai-video-generator", label: "Cinematic AI Video Generator", updated: "2026-12-30" },
 ] as const;
 
 export const blogLinks = [

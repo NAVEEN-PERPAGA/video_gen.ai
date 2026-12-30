@@ -54,7 +54,7 @@ export interface ModelPricing {
 export interface CostEstimate {
   /** Total in USD, or a [low, high] range when the tier isn't known yet. */
   total?: number | [number, number];
-  /** Rate per second, shown when the length isn't known up front. */
+  /** Video output rate per second after discounts, excluding input surcharges. */
   perSecond?: number | [number, number];
   /** Pre-discount total, when a promo applies. */
   original?: number | [number, number];
@@ -223,21 +223,20 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
   const scale = ([lo, hi]: [number, number], f: number): [number, number] => [lo * f, hi * f];
   const collapse = (r: [number, number]) => (r[0] === r[1] ? r[0] : r);
 
-  breakdown.unshift(`${formatCost(collapse(scale(rate, factor)))}/s`);
+  const outputRate = collapse(scale(rate, factor));
+  breakdown.unshift(`${formatCost(outputRate)}/s`);
   if (seconds !== null) breakdown.push(`${seconds}s`);
   if (results > 1) breakdown.push(`${results} videos`);
 
   const estimate: CostEstimate = {
+    perSecond: outputRate,
     approximate: pricing.approximate ?? false,
     breakdown,
     notes,
     ...(factor !== 1 && { promo: pricing.promo!.label }),
   };
 
-  if (seconds === null) {
-    estimate.perSecond = collapse(scale(rate, factor));
-    return estimate;
-  }
+  if (seconds === null) return estimate;
   const total = (f: number): [number, number] => [
     (rate[0] * seconds * f + extras) * results,
     (rate[1] * seconds * f + extras) * results,

@@ -6,6 +6,7 @@ import { CheckIcon, ChevronDownIcon, MediaIcon } from "@/app/generate/icons";
 import { composerModels, organisationLogos, type RunwareModel } from "@/lib/runware/models";
 import { assetKinds, assetLimit } from "@/lib/runware/request";
 import { useDismiss } from "@/lib/use-dismiss";
+import styles from "./video-composer.module.css";
 
 export function OrgLogo({ organisation, className = "size-5" }: { organisation: string; className?: string }) {
   const logo = organisationLogos[organisation];
@@ -91,18 +92,19 @@ export function ModelPicker({
   useDismiss(rootRef, open, useCallback(() => setOpen(false), []));
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={`${styles.model} relative`}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
+        aria-label={`Choose model: ${model.name}${model.provider === "fal" ? " (fal)" : ""}`}
         aria-expanded={open}
         className={`flex h-9 cursor-pointer items-center gap-2 rounded-xl pr-2.5 pl-1.5 text-sm font-semibold text-slate-100 transition duration-150 hover:bg-white/[0.07] hover:text-white active:scale-[0.97] ${open ? "bg-white/[0.07]" : ""}`}
       >
         <OrgLogo organisation={model.organisation} className="size-6 rounded-full" />
         <span className="max-w-40 truncate">{model.name}</span>
-        <FalBadge model={model} />
-        <ChevronDownIcon className={`size-4 text-slate-400 transition ${open ? "rotate-180" : ""}`} />
+        <span className={styles.provider}><FalBadge model={model} /></span>
+        <ChevronDownIcon className={`size-4 shrink-0 text-slate-400 transition ${open ? "rotate-180" : ""}`} />
       </button>
 
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { toolMetadata } from "@/app/_seo/tool-page";
-import { GuideSection, ToolShowcase } from "@/app/_seo/tool-showcase";
+import { ToolPage, toolMetadata } from "@/app/_seo/tool-page";
+import { GuideSection } from "@/app/_seo/tool-showcase";
 import { videoEditor } from "@/app/_seo/tools";
 import {
   ArrowUpIcon, CameraIcon, CompareIcon, FilmIcon, ImageIcon, LayersIcon,
@@ -48,12 +48,11 @@ const editExamples = [
 
 export default function Page() {
   return (
-    <ToolShowcase
+    <ToolPage
       tool={videoEditor}
       preview={<EditPreview />}
       stepIcons={stepIcons}
       useCaseIcons={useCaseIcons}
-      placeholder="Describe the change you want. Attach your clip in the studio…"
       promptHint={
         <p className="mt-4 text-[0.8125rem] leading-5 text-pretty text-zinc-600 dark:text-zinc-400">
           <ScissorsIcon className="mr-1.5 inline size-4" />
@@ -68,14 +67,14 @@ export default function Page() {
       {videoEditor.sections.map(section => (
         <GuideSection key={section.title} section={section} />
       ))}
-    </ToolShowcase>
+    </ToolPage>
   );
 }
 
 function PromptExamples() {
   return (
-    <section aria-labelledby="editing-prompts" className="border-t border-zinc-200 py-12 dark:border-zinc-800">
-      <h2 id="editing-prompts">AI video editing prompts for existing footage</h2>
+    <section aria-labelledby="editing-prompts">
+      <h2 id="editing-prompts">Six edits to try on your footage</h2>
       <p className="mt-4 max-w-3xl leading-7 text-zinc-700 dark:text-zinc-300">
         Name the part of the shot you want to change, describe the result and say what should stay
         the same. The first three examples follow the coastal drive above. Choose a prompt to open
@@ -85,9 +84,9 @@ function PromptExamples() {
         <input type="hidden" name="tool" value={videoEditor.path.slice(1)} />
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {editExamples.map(({ title, prompt, check }) => (
-            <li key={title} className="flex flex-col rounded-2xl border border-zinc-200 px-5 pb-3 dark:border-zinc-800">
+            <li key={title} className="flex flex-col rounded-2xl bg-zinc-50 dark:bg-zinc-900">
               <h3>{title}</h3>
-              <blockquote className="mb-4 border-l-2 border-indigo-400 pl-4 leading-7">“{prompt}”</blockquote>
+              <blockquote className="mb-4 leading-7">“{prompt}”</blockquote>
               <p className="mb-3">{check}</p>
               <button
                 type="submit"

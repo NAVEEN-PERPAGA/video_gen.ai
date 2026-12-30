@@ -1,0 +1,421 @@
+.home {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 90%;
+  margin-inline: auto;
+  padding-top: clamp(2.75rem, 5.25vw, 5.5rem);
+  gap: clamp(1.25rem, 1.8vw, 1.75rem);
+  text-align: center;
+}
+
+.hero p {
+  max-width: 66ch;
+  text-wrap: balance;
+  line-height: 1.65;
+}
+
+.hero button {
+  height: 3rem;
+  padding-inline: 1.5rem;
+  border-radius: 999px;
+}
+
+.heroTitle {
+  width: 100%;
+  max-width: 72rem;
+  font-size: clamp(1.75rem, 9vw, 3.6rem);
+  font-weight: 650;
+  line-height: 1.06;
+  letter-spacing: -0.055em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.heroTitle span {
+  display: block;
+  color: var(--accent);
+}
+
+.makers {
+  width: min(90%, 80rem);
+  margin: clamp(2.5rem, 4vw, 4rem) auto 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.makers h2 {
+  color: var(--muted);
+  font-size: clamp(0.875rem, 1.1vw, 1rem);
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.makers ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.875rem clamp(1rem, 1.4vw, 1.5rem);
+  max-width: 43rem;
+  margin: 1.25rem auto 0;
+}
+
+@media (min-width: 80rem) {
+  .makers ul {
+    max-width: none;
+    justify-content: space-evenly;
+    column-gap: 0.75rem;
+  }
+}
+
+.makers li {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: 0.875rem;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.makers li span {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+}
+
+.makers img {
+  height: 1.25rem;
+  object-fit: contain;
+}
+
+.actionLink {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.125rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 550;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+  transition: background-color 160ms;
+}
+
+.actionLink svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.actionLink:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .actionLink svg {
+    transition: transform 160ms;
+  }
+
+  .actionLink:is(:hover, :focus-visible) svg {
+    transform: translateX(3px);
+  }
+}
+
+@media (min-width: 40rem) {
+  .heroTitle {
+    font-size: clamp(3.6rem, 8.5vw, 7.25rem);
+  }
+}
+
+.home .content {
+  --section-gap: clamp(3.5rem, 7vw, 7rem);
+  --heading-gap: clamp(1.25rem, 2.1vw, 2rem);
+  --card-gap: clamp(0.875rem, 1.5vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding-block: clamp(3rem, 5vw, 5rem) var(--section-gap);
+}
+
+.content > section {
+  gap: var(--heading-gap);
+}
+
+.content > section h2 {
+  font-size: clamp(1.875rem, 3.15vw, 3rem);
+  line-height: 1.12;
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.content h3,
+.content li h3 {
+  font-size: clamp(1.125rem, 1.55vw, 1.375rem);
+  line-height: 1.28;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+}
+
+.content p {
+  text-wrap: pretty;
+}
+
+.galleryHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.galleryHeading .actionLink {
+  align-self: center;
+}
+
+.content [aria-labelledby="models"] h2,
+.content [aria-labelledby="pricing"] h2 {
+  margin-bottom: calc(1rem - var(--heading-gap));
+}
+
+.content [aria-labelledby="models"] p,
+.content [aria-labelledby="pricing"] > p {
+  color: var(--muted);
+  max-width: 72ch;
+}
+
+.content table :is(th, td) {
+  padding: 0.9rem clamp(0.875rem, 1.4vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.content [aria-labelledby="pricing"] li {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.content [aria-labelledby="pricing"] li[data-highlight="true"] {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+
+.content :is(ul, ol):has(h3) {
+  gap: var(--card-gap);
+}
+
+.content :is(ul, ol) > li:has(h3) {
+  padding: clamp(1.25rem, 2vw, 2rem);
+}
+
+.content [aria-labelledby="workflow"] li {
+  background: var(--tint);
+}
+
+.content [aria-labelledby="workflow"] .actionLink {
+  margin-top: 0.5rem;
+}
+
+.content [aria-labelledby="how-to"] ol > li {
+  padding: 0;
+}
+
+.tips {
+  display: grid;
+  gap: 2rem clamp(2rem, 4vw, 4rem);
+  padding-top: var(--heading-gap);
+}
+
+.tips p {
+  margin-top: 0.875rem;
+  color: var(--muted);
+}
+
+.questions {
+  display: grid;
+  align-items: start;
+  gap: 0 2.5rem;
+}
+
+.questions > div {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.questions details {
+  border: 0;
+  padding: 0;
+}
+
+.questions summary {
+  padding: 1.125rem 0.25rem;
+}
+
+.questions h3 {
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  font-weight: 520;
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+}
+
+.questions details[open] {
+  background: transparent;
+}
+
+.questions details p {
+  margin: 0;
+  padding: 0 0.25rem 1.25rem;
+  color: var(--muted);
+}
+
+@media (width >= 64rem) {
+  .content [aria-labelledby="use-cases"] ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tips,
+  .questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.comparison {
+  display: grid;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.content .comparison h2 {
+  font-size: clamp(1.875rem, 3.45vw, 3.5rem);
+  line-height: 1.06;
+  font-weight: 620;
+  letter-spacing: -0.045em;
+}
+
+.comparison h2 span {
+  display: block;
+  color: var(--accent);
+}
+
+.comparison a {
+  margin-top: 1.25rem;
+  color: var(--accent);
+}
+
+.comparison p,
+.compareForm [aria-live],
+.modelChoice span span {
+  color: var(--muted);
+}
+
+.compareForm {
+  display: grid;
+  min-width: 0;
+  gap: 1.25rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: var(--tint);
+  border-radius: 1.5rem;
+}
+
+.compareForm textarea {
+  background: var(--surface);
+  min-height: 6rem;
+  outline-color: var(--accent);
+}
+
+.compareForm button[type="button"] {
+  color: var(--accent);
+}
+
+.modelChoice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--surface);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  cursor: pointer;
+  accent-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.modelChoice:hover,
+.modelChoice:has(:checked) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.modelChoice:has(:checked) {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.compareForm button[type="submit"] {
+  background: var(--accent);
+  color: var(--surface);
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.compareForm button[type="submit"]:enabled:hover {
+  background: color-mix(in srgb, var(--accent) 85%, var(--ink));
+}
+
+.compareForm button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (width < 40rem) {
+  .compareForm textarea {
+    min-height: 8rem;
+  }
+
+  .compareForm button[type="submit"] {
+    width: 100%;
+  }
+}
+
+@media (width >= 64rem) {
+  .comparison {
+    grid-template-columns: 2fr 3fr;
+    gap: 3rem;
+  }
+}
+
+/* Keep the shared header, footer and content components unchanged on other routes. */
+.home > header,
+.home > header [popover] > div:first-child,
+.home > footer,
+.home :is(button, [role="button"], [role="tab"]),
+.home :global(.rounded-full),
+.home [aria-labelledby="models"] > div,
+.home tbody tr {
+  border-width: 0;
+}
+
+.home [aria-labelledby="how-to"] li > div::after {
+  content: none;
+}
+
+.home tbody tr:nth-child(even) {
+  background-color: var(--tint);
+}

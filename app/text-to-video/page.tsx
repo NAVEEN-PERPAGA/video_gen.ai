@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { toolMetadata } from "@/app/_seo/tool-page";
-import { GuideSection, ToolShowcase } from "@/app/_seo/tool-showcase";
+import { ToolPage, toolMetadata } from "@/app/_seo/tool-page";
+import { GuideSection } from "@/app/_seo/tool-showcase";
 import { textToVideo } from "@/app/_seo/tools";
 import {
   ArrowUpIcon, AspectIcon, CameraIcon, FilmIcon, LayersIcon, PencilIcon, PlayIcon, SparklesIcon,
@@ -14,7 +14,7 @@ export const metadata = toolMetadata(textToVideo);
 
 export default function Page() {
   return (
-    <ToolShowcase
+    <ToolPage
       tool={textToVideo}
       preview={<ScenePreview />}
       stepIcons={[PencilIcon, AspectIcon, SparklesIcon]}
@@ -25,7 +25,7 @@ export default function Page() {
           {index === 0 && <Storyboard />}
         </GuideSection>
       ))}
-    </ToolShowcase>
+    </ToolPage>
   );
 }
 
