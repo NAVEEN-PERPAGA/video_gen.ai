@@ -1,3 +1,5 @@
+import { lyricGuides } from "./lyric-guides";
+
 /** Blog posts, for the /blog index, the sitemap and each post's metadata. */
 export interface ArticleInfo {
   path: string;
@@ -107,4 +109,4 @@ export const comparisons = [
   },
 ].map(g => ({ ...g, path: `/blog/${g.slug}`, h1:g.title, published:"2026-12-16", updated: "2026-12-28" }));
 
-export const articles = [...comparisons, bestGenerators, howToMakeAiVideo];
+export const articles = [...comparisons, ...lyricGuides, bestGenerators, howToMakeAiVideo];

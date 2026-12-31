@@ -106,7 +106,7 @@ function ModelsMenu({ type }: { type: "video" | "image" }) {
 
 export function PlainHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-background/95 backdrop-blur-xl dark:border-white/10">
+    <header className="site-header sticky top-0 z-30">
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-1 px-2 sm:h-16 sm:px-5 lg:w-[90%] lg:px-0">
         <SiteLogo className="text-[0px] min-[480px]:text-sm font-semibold tracking-tight lg:text-base" />
         <nav aria-label="Site" className="relative flex items-center gap-1 sm:gap-2">
@@ -149,7 +149,7 @@ function formatDate(iso: string) {
 }
 
 /** A blog post: breadcrumb, H1 and dates, the body, an FAQ, and a call to action, with BlogPosting and FAQPage JSON-LD. */
-export function Article({ article, faqs, children }: { article: ArticleInfo; faqs: Faq[]; children: ReactNode }) {
+export function Article({ article, faqs, children, lyricGuide = false }: { article: ArticleInfo; faqs: Faq[]; children: ReactNode; lyricGuide?: boolean }) {
   return (
     <>
       <PlainHeader />
@@ -191,16 +191,17 @@ export function Article({ article, faqs, children }: { article: ArticleInfo; faq
           </Section>
 
           <aside className="flex flex-col items-start gap-4 rounded-3xl bg-linear-to-br from-indigo-700 to-violet-800 p-6 text-white sm:p-10">
-            <p className="text-2xl font-semibold tracking-tight">Make your first AI video</p>
+            <p className="text-2xl font-semibold tracking-tight">{lyricGuide ? "Make a lyric video for your song" : "Make your first AI video"}</p>
             <p className="text-indigo-100">
-              Try Seedance, Wan, LTX, MiniMax and Gemini models in one place, and see what each clip costs before you
-              generate it.
+              {lyricGuide
+                ? "Preview six styles, compare background costs and choose a prompt for your first verse."
+                : "Try Seedance, Wan, LTX, MiniMax and Gemini models in one place, and see what each clip costs before you generate it."}
             </p>
             <Link
-              href="/generate"
+              href={lyricGuide ? "/lyric-video-generator" : "/generate"}
               className="mt-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 focus-visible:outline-white"
             >
-              Open the AI video generator
+              {lyricGuide ? "Open the AI lyric video generator" : "Open the AI video generator"}
             </Link>
           </aside>
         </article>

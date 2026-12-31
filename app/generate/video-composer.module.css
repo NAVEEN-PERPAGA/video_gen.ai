@@ -71,6 +71,13 @@
   font-size: 0.75rem;
 }
 
+/* Keep the total visible when the status line has little space beside the controls. */
+@container footer (width < 22rem) or (48rem <= width < 52rem) {
+  .rate {
+    display: none;
+  }
+}
+
 .modeRow {
   display: flex;
   flex-basis: 100%;

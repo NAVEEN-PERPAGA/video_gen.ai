@@ -56,6 +56,8 @@ export interface CostEstimate {
   total?: number | [number, number];
   /** Video output rate per second after discounts, excluding input surcharges. */
   perSecond?: number | [number, number];
+  /** Input video is billed separately and its duration is unknown. */
+  inputVideoExtra?: boolean;
   /** Pre-discount total, when a promo applies. */
   original?: number | [number, number];
   approximate: boolean;
@@ -209,7 +211,8 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
   }
   const factor = promoActive(pricing.promo, now) ? pricing.promo!.factor : 1;
   const inputVideo = pricing.inputVideoPerSecond;
-  if (inputVideo && (count("referenceVideos") > 0 || hasVideoInput)) {
+  const inputVideoExtra = Boolean(inputVideo && (count("referenceVideos") > 0 || hasVideoInput));
+  if (inputVideo && inputVideoExtra) {
     const inputRates = (
       typeof inputVideo === "number" ? [inputVideo] : tier && tier in inputVideo ? [inputVideo[tier]] : Object.values(inputVideo)
     ).map((r) => r * factor);
@@ -230,6 +233,7 @@ export function estimateCost(model: RunwareModel, v: ComposerValues, now = new D
 
   const estimate: CostEstimate = {
     perSecond: outputRate,
+    inputVideoExtra,
     approximate: pricing.approximate ?? false,
     breakdown,
     notes,

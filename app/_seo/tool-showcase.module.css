@@ -13,6 +13,10 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.lyricHero .title {
+  font-size: clamp(1.5rem, 7.5vw, 3.75rem);
+}
+
 .lyricHero .intro {
   text-align: center;
 }

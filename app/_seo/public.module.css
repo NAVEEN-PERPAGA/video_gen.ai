@@ -5,13 +5,10 @@
   --line: #e7e7ee;
   --surface: #fff;
   --tint: #f6f6fc;
-  --halo: #9782ff22;
   color: var(--ink);
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  background: radial-gradient(ellipse 66% 30rem at 78% 0, var(--halo), transparent),
-    linear-gradient(var(--tint), transparent 25rem);
 }
 
 .shell {
@@ -182,6 +179,5 @@
     --line: #30303b;
     --surface: #15151c;
     --tint: #1b1927;
-    --halo: #715aca29;
   }
 }

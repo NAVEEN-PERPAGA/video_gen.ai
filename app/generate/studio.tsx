@@ -866,6 +866,74 @@ function GenerationViewer({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onPrev, onNext]);
 
+  const actions = (
+    <div className={isImage ? "mt-auto flex flex-col gap-2" : "flex flex-wrap gap-2 max-lg:*:grow lg:flex-col lg:flex-nowrap"}>
+      {!isImage && url && g.status === "completed" && (
+        <button
+          type="button"
+          onClick={() => onExtend(outputs.indexOf(url))}
+          title="Continue this clip past its last frame"
+          className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-white/10 px-3 py-2 text-xs font-semibold transition hover:bg-white/20"
+        >
+          <FilmIcon className="size-3.5" />
+          Extend video
+        </button>
+      )}
+      {!isImage && url && g.status === "completed" && (
+        <button
+          type="button"
+          onClick={() => onUpscale(outputs.indexOf(url))}
+          title="Sharpen and enlarge this video, up to 8K"
+          className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-white/10 px-3 py-2 text-xs font-semibold transition hover:bg-white/20"
+        >
+          <UpscaleIcon className="size-3.5" />
+          Upscale video
+        </button>
+      )}
+      {/* Your own editor export goes back to its project (projects are private); anything else starts a new one. */}
+      {g.videoMetadata?.project && workspaceId !== null && g.createdBy !== null && g.createdBy === userId ? (
+        <Link
+          href={`/edit/${g.videoMetadata.project.id}?workspace=${workspaceId}`}
+          className="flex items-center justify-center gap-1.5 rounded-md bg-indigo-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400"
+        >
+          <ScissorsIcon className="size-3.5" />
+          Edit the project
+        </Link>
+      ) : (
+        url && (
+          <button
+            type="button"
+            onClick={() => onOpenInEditor(outputs.indexOf(url))}
+            disabled={openingInEditor}
+            className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-indigo-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-wait disabled:opacity-60"
+          >
+            <ScissorsIcon className="size-3.5" />
+            {openingInEditor ? "Opening…" : "Open in editor"}
+          </button>
+        )
+      )}
+      {url && (
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-md bg-white/10 px-3 py-2 text-center text-xs font-medium transition hover:bg-white/20"
+        >
+          Open {noun} in new tab
+        </a>
+      )}
+      <button
+        type="button"
+        onClick={onDelete}
+        disabled={deleting}
+        className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-red-500/15 px-3 py-2 text-xs font-medium text-red-300 transition hover:bg-red-500/25 disabled:cursor-wait disabled:opacity-60"
+      >
+        <TrashIcon className="size-3.5" />
+        {deleting ? "Deleting…" : "Delete"}
+      </button>
+    </div>
+  );
+
   return (
     <dialog
       ref={dialogRef}
@@ -963,14 +1031,15 @@ function GenerationViewer({
           )}
         </div>
 
-        <aside className="flex max-h-[40%] shrink-0 flex-col gap-4 overflow-y-auto border-t border-white/10 p-5 text-sm lg:max-h-none lg:w-80 lg:border-t-0 lg:border-l">
+        <aside key={g.id} className="flex max-h-[40%] shrink-0 flex-col gap-4 overflow-y-auto border-t border-white/10 p-5 text-sm lg:max-h-none lg:w-80 lg:border-t-0 lg:border-l">
+          {!isImage && actions}
           {prompt && (
             <div>
               <div className="mb-1 flex items-center justify-between gap-2">
                 <h2 className="text-xs font-medium tracking-wide text-zinc-500 uppercase">Prompt</h2>
                 <CopyButton text={prompt} label="Copy prompt" />
               </div>
-              <p className="leading-relaxed whitespace-pre-wrap text-zinc-100">{prompt}</p>
+              <p className="leading-relaxed whitespace-pre-wrap wrap-anywhere text-zinc-100">{prompt}</p>
             </div>
           )}
           {g.error && outputs.length > 0 && <p className="text-xs text-amber-300">{g.error}</p>}
@@ -1012,71 +1081,7 @@ function GenerationViewer({
               </>
             )}
           </dl>
-          <div className="mt-auto flex flex-col gap-2">
-            {!isImage && url && g.status === "completed" && (
-              <button
-                type="button"
-                onClick={() => onExtend(outputs.indexOf(url))}
-                title="Continue this clip past its last frame"
-                className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-white/10 px-3 py-2 text-xs font-semibold transition hover:bg-white/20"
-              >
-                <FilmIcon className="size-3.5" />
-                Extend video
-              </button>
-            )}
-            {!isImage && url && g.status === "completed" && (
-              <button
-                type="button"
-                onClick={() => onUpscale(outputs.indexOf(url))}
-                title="Sharpen and enlarge this video, up to 8K"
-                className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-white/10 px-3 py-2 text-xs font-semibold transition hover:bg-white/20"
-              >
-                <UpscaleIcon className="size-3.5" />
-                Upscale video
-              </button>
-            )}
-            {/* Your own editor export goes back to its project (projects are private); anything else starts a new one. */}
-            {g.videoMetadata?.project && workspaceId !== null && g.createdBy !== null && g.createdBy === userId ? (
-              <Link
-                href={`/edit/${g.videoMetadata.project.id}?workspace=${workspaceId}`}
-                className="flex items-center justify-center gap-1.5 rounded-md bg-indigo-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400"
-              >
-                <ScissorsIcon className="size-3.5" />
-                Edit the project
-              </Link>
-            ) : (
-              url && (
-                <button
-                  type="button"
-                  onClick={() => onOpenInEditor(outputs.indexOf(url))}
-                  disabled={openingInEditor}
-                  className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-indigo-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400 disabled:cursor-wait disabled:opacity-60"
-                >
-                  <ScissorsIcon className="size-3.5" />
-                  {openingInEditor ? "Opening…" : "Open in editor"}
-                </button>
-              )
-            )}
-            {url && (
-              <a
-                href={url}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-md bg-white/10 px-3 py-2 text-center text-xs font-medium transition hover:bg-white/20"
-              >
-                Open {noun} in new tab
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={onDelete}
-              disabled={deleting}
-              className="flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-red-500/15 px-3 py-2 text-xs font-medium text-red-300 transition hover:bg-red-500/25 disabled:cursor-wait disabled:opacity-60"
-            >
-              <TrashIcon className="size-3.5" />
-              {deleting ? "Deleting…" : "Delete"}
-            </button>
-          </div>
+          {isImage && actions}
         </aside>
       </div>
     </dialog>

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CopyButton } from "@/app/generate/copy-button";
 import { DownloadButton } from "@/app/generate/download-button";
 import {
@@ -13,7 +14,6 @@ import {
   SparklesIcon,
   XIcon,
 } from "@/app/generate/icons";
-import { AdminDeleteVideo } from "./admin-controls";
 
 /** A video on /explore as the gallery shows it: its details, with the model already named on the server. */
 export interface ExploreCard {
@@ -22,30 +22,29 @@ export interface ExploreCard {
   description: string | null;
   prompt: string | null;
   url: string;
+  thumbnailUrl?: string | null;
   /** The model's display name, if the admin gave one. */
   modelName: string | null;
   /** The model's /models page slug, when it has one. */
   modelSlug: string | null;
+  actions?: ReactNode;
+  footer?: ReactNode;
 }
 
-/**
- * The /explore gallery, laid out like the studio's: justified rows of cards at
- * each video's own aspect ratio, a hover preview, an info overlay, and a
- * full-window viewer with the prompt and a link to try it.
- */
-export function ExploreGallery({ videos }: { videos: ExploreCard[] }) {
+/** Reserve portrait preview slots before any video metadata arrives. */
+export function ExploreGallery({ videos, inlinePreview = false }: { videos: ExploreCard[]; inlinePreview?: boolean }) {
   const [openId, setOpenId] = useState<number | null>(null);
   const openIndex = videos.findIndex((v) => v.id === openId);
 
   return (
     <>
-      {/* Justified rows: the cards in a row share one height (about --row-h), each as wide as its video needs. */}
-      <ul className="flex flex-wrap gap-3 [--row-h:190px] sm:gap-4 sm:[--row-h:245px] lg:gap-5 lg:[--row-h:315px]">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] lg:gap-5">
         {videos.map((v) => (
-          <ExploreTile key={v.id} video={v} onOpen={() => setOpenId(v.id)} />
+          <li key={v.id} className="min-w-0">
+            <ExploreTile video={v} onOpen={inlinePreview ? () => setOpenId(v.id) : undefined} />
+            {v.footer}
+          </li>
         ))}
-        {/* Soaks up the last row's spare width, so its few cards keep the row height. */}
-        <li aria-hidden="true" className="grow-[10]" />
       </ul>
 
       {openIndex !== -1 && (
@@ -63,54 +62,53 @@ export function ExploreGallery({ videos }: { videos: ExploreCard[] }) {
 
 /**
  * One gallery item: the card, and over it on hover an info overlay, download,
- * copy-prompt and try-this-prompt buttons, and (for admins) a delete button.
- * Its flex basis and grow follow the video's aspect ratio, so a row's cards share a height.
+ * copy-prompt and try-this-prompt buttons.
  */
-function ExploreTile({ video: v, onOpen }: { video: ExploreCard; onOpen: () => void }) {
-  // The video's real width / height once its metadata loads; until then 16:9.
-  const [ratio, setRatio] = useState(16 / 9);
+function ExploreTile({ video: v, onOpen }: { video: ExploreCard; onOpen?: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  function stopPreview() {
+    const video = videoRef.current;
+    if (!video) return;
+    video.pause();
+    video.currentTime = 0.1;
+  }
+
   return (
-    <li
-      className="group/card relative min-w-0 hover:z-10 focus-within:z-10"
-      style={{ flex: `${ratio} 1 calc(var(--row-h) * ${ratio})` }}
-    >
-      <button
-        type="button"
-        onClick={onOpen}
-        onMouseEnter={() => videoRef.current?.play().catch(() => {})}
-        onMouseLeave={() => {
-          const video = videoRef.current;
-          if (!video) return;
-          video.pause();
-          video.currentTime = 0.1;
+    <div className="group/card @container/tile relative aspect-[9/16] w-full min-w-0 hover:z-10 focus-within:z-10">
+      <Link
+        href={`/explore/${v.id}`}
+        prefetch={false}
+        scroll={false}
+        onNavigate={(event) => {
+          stopPreview();
+          if (onOpen) {
+            event.preventDefault();
+            onOpen();
+          }
         }}
-        aria-label={`Open "${v.title}"`}
-        className="group block w-full cursor-pointer overflow-hidden rounded-2xl bg-white text-left shadow-md shadow-indigo-950/10 motion-safe:transition duration-200 outline-none group-hover/card:-translate-y-1 hover:shadow-xl hover:shadow-indigo-500/10 focus-visible:ring-2 focus-visible:ring-indigo-500/50 active:translate-y-0 dark:bg-zinc-800"
+        onMouseEnter={() => videoRef.current?.play().catch(() => {})}
+        onMouseLeave={stopPreview}
+        aria-label={`Watch ${v.title}`}
+        className="absolute inset-0 size-full cursor-pointer overflow-hidden rounded-2xl bg-black shadow-md shadow-indigo-950/10 motion-safe:transition-shadow duration-200 outline-none hover:shadow-xl hover:shadow-indigo-500/10 focus-visible:ring-2 focus-visible:ring-indigo-500/50"
       >
-        <div className="relative w-full overflow-hidden bg-black" style={{ aspectRatio: ratio }}>
-          <video
-            ref={videoRef}
-            // #t=0.1 makes Safari show the first frame instead of a blank box.
-            src={`${v.url}#t=0.1`}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            onLoadedMetadata={(e) => {
-              const { videoWidth: w, videoHeight: h } = e.currentTarget;
-              if (w && h) setRatio(w / h);
-            }}
-            className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
-          />
-        </div>
-      </button>
-      <Link prefetch={false} href={`/explore/${v.id}`} aria-label={`Watch ${v.title} and see details`}
-        className="absolute top-3 left-3 z-10 rounded-full border border-white/20 bg-black/65 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md hover:underline">Details</Link>
+        <video
+          ref={videoRef}
+          // #t=0.1 makes Safari show the first frame when there is no poster.
+          src={`${v.url}#t=0.1`}
+          poster={v.thumbnailUrl || undefined}
+          muted
+          loop
+          playsInline
+          preload={v.thumbnailUrl ? "none" : "metadata"}
+          className="block size-full object-contain"
+        />
+        <span className="sr-only">{v.title}</span>
+      </Link>
+      {v.actions && <div className="absolute top-2 right-2 z-20">{v.actions}</div>}
       <ExploreInfo video={v} />
       {/* The other hover buttons, left of the info icon; they wrap upward on narrow cards. */}
-      <div className="pointer-events-none absolute right-12 bottom-2 left-2 z-20 flex flex-row-reverse flex-wrap-reverse items-center gap-2 transition duration-200 group-hover/card:-translate-y-1">
+      <div className="pointer-events-none absolute right-12 bottom-2 left-2 z-20 flex flex-row-reverse flex-wrap-reverse items-center gap-2">
         <DownloadButton
           href={`/api/explore/${v.id}/download`}
           fallbackName={`videogeneditor-explore-${v.id}.mp4`}
@@ -128,8 +126,7 @@ function ExploreTile({ video: v, onOpen }: { video: ExploreCard; onOpen: () => v
           </Link>
         )}
       </div>
-      <AdminDeleteVideo videoId={v.id} title={v.title} />
-    </li>
+    </div>
   );
 }
 
@@ -174,7 +171,7 @@ function CardCopyButton({ text }: { text: string }) {
 
 /**
  * An info icon over a card; hovering (or focusing) it lays the title, prompt and
- * model over the card. A sibling of the card, since the card is a button.
+ * model over the card. It sits outside the link so it never opens the viewer.
  */
 function ExploreInfo({ video: v }: { video: ExploreCard }) {
   return (
@@ -183,14 +180,14 @@ function ExploreInfo({ video: v }: { video: ExploreCard }) {
         type="button"
         aria-label="Video details"
         aria-describedby={`explore-info-${v.id}`}
-        className="peer absolute right-2 bottom-2 z-20 flex size-8 cursor-default items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition duration-200 outline-none group-hover/card:-translate-y-1 group-hover/card:opacity-100 hover:bg-black/80 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60"
+        className="peer absolute right-2 bottom-2 z-20 flex size-8 cursor-default items-center justify-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition duration-200 outline-none group-hover/card:opacity-100 hover:bg-black/80 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-white/60"
       >
         <InfoIcon className="size-4" />
       </button>
       <div
         id={`explore-info-${v.id}`}
         role="tooltip"
-        className="pointer-events-none invisible absolute inset-0 z-10 flex flex-col justify-end gap-1.5 overflow-hidden rounded-2xl bg-zinc-950/85 p-3 pb-12 text-sm text-zinc-100 opacity-0 backdrop-blur-sm transition duration-200 group-hover/card:-translate-y-1 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
+        className="pointer-events-none invisible absolute inset-0 z-10 flex flex-col justify-end gap-1.5 overflow-hidden rounded-2xl bg-zinc-950/85 p-3 pb-12 text-sm text-zinc-100 opacity-0 backdrop-blur-sm transition duration-200 peer-hover:visible peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:opacity-100"
       >
         <h2 className="line-clamp-2 text-sm font-medium">{v.title}</h2>
         {v.prompt && <p className="line-clamp-4 text-xs leading-4 break-words text-zinc-300">{v.prompt}</p>}
@@ -202,6 +199,26 @@ function ExploreInfo({ video: v }: { video: ExploreCard }) {
 
 const viewerButton =
   "flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white outline-none transition hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/50";
+
+/** Keep a single history entry for the viewer so Back always returns to the grid. */
+export function RoutedViewer({ video, position, prev, next }: {
+  video: ExploreCard;
+  position: string;
+  prev?: number;
+  next?: number;
+}) {
+  const router = useRouter();
+  const show = (id: number) => router.replace(`/explore/${id}`, { scroll: false });
+  return (
+    <ExploreViewer
+      video={video}
+      position={position}
+      onPrev={prev === undefined ? undefined : () => show(prev)}
+      onNext={next === undefined ? undefined : () => show(next)}
+      onClose={() => router.back()}
+    />
+  );
+}
 
 /**
  * A video filling the window, with its title, prompt and model. A modal <dialog>,
@@ -225,11 +242,15 @@ function ExploreViewer({
 
   useEffect(() => {
     dialogRef.current?.showModal();
-    // The page behind shouldn't scroll while the viewer is open.
+    // Lock scrolling without giving the grid the scrollbar's width.
+    const root = document.documentElement;
+    const { scrollbarGutter } = root.style;
+    if (root.clientWidth < window.innerWidth) root.style.scrollbarGutter = "stable";
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = overflow;
+      root.style.scrollbarGutter = scrollbarGutter;
     };
   }, []);
 
@@ -252,9 +273,36 @@ function ExploreViewer({
       className="fixed inset-0 m-0 size-full max-h-none max-w-none bg-zinc-950 p-0 text-zinc-100 backdrop:bg-black/80"
     >
       <div className="flex size-full flex-col lg:flex-row">
-        <div className="relative flex min-h-0 flex-1 flex-col">
-          <div className="flex items-center justify-between gap-3 p-3">
-            <span className="text-sm text-zinc-400 tabular-nums">{position}</span>
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="flex shrink-0 items-center gap-1.5 p-2 sm:gap-3 sm:p-3">
+            <span className="mr-auto text-xs whitespace-nowrap text-zinc-400 tabular-nums max-[380px]:sr-only sm:text-sm">
+              {position}
+            </span>
+            <Link
+              href={tryHref}
+              className="flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-indigo-500 px-2 text-xs font-semibold text-white transition hover:bg-indigo-400 min-[380px]:px-3"
+            >
+              <SparklesIcon className="size-4 shrink-0" />
+              {v.prompt ? "Try this prompt" : "Make your own video"}
+            </Link>
+            {v.prompt && (
+              <div className="[&>button]:min-h-10 [&>button]:rounded-full [&>button]:bg-white/10 [&>button]:text-white [&>button:hover]:bg-white/20 min-[380px]:[&>button]:px-2.5">
+                <CopyButton text={v.prompt} label="Copy prompt" />
+              </div>
+            )}
+            <a
+              href={v.url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open video in new tab"
+              title="Open video in new tab"
+              className="ml-auto flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-medium transition hover:bg-white/20 min-[380px]:ml-0"
+            >
+              <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14 4h6v6M20 4 10 14M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4" />
+              </svg>
+              <span className="hidden sm:inline">Open video in new tab</span>
+            </a>
             <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Close" className={viewerButton}>
               <XIcon className="size-5" />
             </button>
@@ -300,10 +348,7 @@ function ExploreViewer({
           </div>
           {v.prompt && (
             <div>
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <h3 className="text-xs font-medium tracking-wide text-zinc-500 uppercase">Prompt</h3>
-                <CopyButton text={v.prompt} label="Copy prompt" />
-              </div>
+              <h3 className="mb-1 text-xs font-medium tracking-wide text-zinc-500 uppercase">Prompt</h3>
               <p className="leading-relaxed whitespace-pre-wrap text-zinc-100">{v.prompt}</p>
             </div>
           )}
@@ -321,23 +366,6 @@ function ExploreViewer({
               </dd>
             </dl>
           )}
-          <div className="mt-auto flex flex-col gap-2">
-            <Link
-              href={tryHref}
-              className="flex items-center justify-center gap-1.5 rounded-md bg-indigo-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400"
-            >
-              <SparklesIcon className="size-3.5" />
-              {v.prompt ? "Try this prompt" : "Make your own video"}
-            </Link>
-            <a
-              href={v.url}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-md bg-white/10 px-3 py-2 text-center text-xs font-medium transition hover:bg-white/20"
-            >
-              Open video in new tab
-            </a>
-          </div>
         </aside>
       </div>
     </dialog>

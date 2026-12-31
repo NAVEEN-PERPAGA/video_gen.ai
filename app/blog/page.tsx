@@ -21,7 +21,7 @@ export default function BlogIndex() {
           <h1 className={styles.title}>AI video <span>guides</span></h1>
           <div className="mt-5">
             <p className={styles.intro}>
-              <RichText text="Making your first clip? Follow the [step-by-step video guide](/blog/how-to-make-ai-video) from the opening frame to the final edit. If you already have a prompt, use the comparisons below to test camera movement, product detail and sound, then [estimate the cost of your shots](/blog/ai-video-generation-cost)." />
+              <RichText text="Making your first clip? Follow the [step-by-step video guide](/blog/how-to-make-ai-video) from the opening frame to the final edit. If you already have a prompt, use the comparisons below to test camera movement, product detail and sound, then [estimate the cost of your shots](/blog/ai-video-generation-cost). For music releases, start with [how to make a lyric video](/blog/how-to-make-a-lyric-video)." />
             </p>
           </div>
           <ul className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-3">

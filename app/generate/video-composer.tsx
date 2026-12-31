@@ -341,7 +341,7 @@ function combineCosts(runs: { model: RunwareModel; cost: CostEstimate | null }[]
     perSecond = perSecond !== undefined && cost.perSecond !== undefined ? addCost(perSecond, cost.perSecond) : undefined;
     const amounts = [
       cost.perSecond !== undefined && `${formatCost(cost.perSecond)}/s`,
-      cost.total !== undefined && `${formatCost(cost.total)} total`,
+      cost.total !== undefined && `${formatCost(cost.total)} ${cost.inputVideoExtra ? "+ input video" : "total"}`,
     ];
     notes.push(`${model.name}: ${cost.approximate ? "~" : ""}${amounts.filter(Boolean).join(" · ")}`);
   }
@@ -349,6 +349,7 @@ function combineCosts(runs: { model: RunwareModel; cost: CostEstimate | null }[]
   return {
     total,
     perSecond,
+    inputVideoExtra: runs.some((r) => r.cost?.inputVideoExtra),
     approximate: runs.some((r) => r.cost?.approximate),
     breakdown: [`${runs.length} models`],
     notes,
@@ -1052,6 +1053,16 @@ export function VideoComposer({
     setShowAdvanced(false);
   }
 
+  const agentToggle = agentAllowed && (
+    <TogglePill
+      icon={SparklesIcon}
+      label="Agent"
+      title="Let an AI agent plan and generate images from your brief"
+      checked={agentMode}
+      onChange={changeAgentMode}
+    />
+  );
+
   const sendButton = (
     <button
       type="submit"
@@ -1207,17 +1218,7 @@ export function VideoComposer({
                       )}
                     </>
                   )}
-                  {agentAllowed && (
-                    <div className={docked ? "hidden sm:contents" : "contents"}>
-                      <TogglePill
-                        icon={SparklesIcon}
-                        label="Agent"
-                        title="Let an AI agent plan and generate images from your brief"
-                        checked={agentMode}
-                        onChange={changeAgentMode}
-                      />
-                    </div>
-                  )}
+                  {!docked && agentToggle}
                   {!agentMode && (
                     <>
                       <span className={`mx-0.5 h-5 w-px bg-white/10 ${docked ? "hidden sm:block" : ""}`} aria-hidden="true" />
@@ -1351,6 +1352,9 @@ export function VideoComposer({
                             />
                           )}
                         </>
+                      )}
+                      {docked && agentAllowed && (
+                        <div className="hidden sm:contents">{agentToggle}</div>
                       )}
                     </div>
                     {docked && statusLine}
@@ -2711,7 +2715,7 @@ function Field({
   );
 }
 
-/** Show the video rate in the studio footer and keep the total in the breakdown. */
+/** Show the selected settings' estimate alongside the video rate in the studio. */
 function CostBadge({
   cost,
   model,
@@ -2729,19 +2733,23 @@ function CostBadge({
   const value = cost.total ?? cost.perSecond;
   const approx = cost.approximate || Array.isArray(value) ? "~" : "";
   const label = value === undefined ? "—" : `${approx}${formatCost(value)}${cost.total === undefined ? "/s" : ""}`;
-  const showRate = cost.perSecond !== undefined && (docked || cost.total === undefined);
-  const displayed = showRate ? cost.perSecond : cost.total;
-  const amount = displayed === undefined ? "—" : `${formatCost(displayed)}${showRate ? "/s" : ""}`;
+  const rate = docked && cost.total !== undefined && cost.perSecond !== undefined
+    ? `${formatCost(cost.perSecond)}/s`
+    : null;
+  const amount = !docked || cost.total === undefined
+    ? label
+    : `${label} ${cost.inputVideoExtra ? "+ input video" : "total"}`;
 
   return (
     <div className={`${styles.cost} group relative shrink-0 transition-opacity ${docked ? "" : "mb-0.5"} ${invalid ? "opacity-45" : ""}`}>
       <button
         type="button"
         aria-describedby="cost-details"
-        aria-label={`Estimated cost ${amount}`}
+        aria-label={`Estimated cost ${amount}${rate ? `, ${rate}` : ""}`}
         onClick={(event) => event.currentTarget.focus()}
         className="flex h-9 items-center rounded-xl px-1.5 text-sm font-semibold tabular-nums text-amber-300 outline-none transition hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-amber-400/50"
       >
+        {rate && <span className={`${styles.rate} mr-1.5 font-medium text-amber-200/80`}>{rate} ·</span>}
         {amount}
       </button>
 
@@ -2751,7 +2759,7 @@ function CostBadge({
         className="pointer-events-none invisible absolute right-0 bottom-full z-30 mb-2 w-64 translate-y-1 rounded-2xl border border-white/10 bg-[#232842]/95 p-3 text-xs text-slate-200 opacity-0 shadow-2xl backdrop-blur-xl transition group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"
       >
         <p className="flex items-baseline justify-between gap-2 font-medium">
-          <span>{showRate && cost.total === undefined ? "Estimated rate" : "Estimated total"}</span>
+          <span>{cost.total === undefined ? "Estimated rate" : cost.inputVideoExtra ? "Before input video fees" : "Estimated total"}</span>
           <span className="tabular-nums">{label}</span>
         </p>
         {cost.breakdown.length > 0 && <p className="mt-1 text-slate-400">{cost.breakdown.join(" × ")}</p>}
@@ -2820,7 +2828,6 @@ function StatusLine({
   max?: number;
 }) {
   const length = docked ? prompt.length : prompt.trim().length;
-  const words = docked ? (prompt.match(/\S+/g)?.length ?? 0) : 0;
   const nearLimit = max !== undefined && length >= max * 0.9;
   const shown = [...notice, ...errors.filter((e) => docked || length > 0 || e !== "Enter a prompt.")];
   return (
@@ -2837,10 +2844,8 @@ function StatusLine({
       {docked ? (
         <span className="shrink-0 whitespace-nowrap text-slate-300 tabular-nums" title={max ? `Limit: ${max} characters` : undefined}>
           <span className={nearLimit ? "text-amber-300" : undefined}>
-            {length}{max && <span className={nearLimit ? "" : "hidden sm:inline"}>/{max}</span>} chars
+            {length}{max && <span className={nearLimit ? "" : "hidden sm:inline"}>/{max}</span>}
           </span>
-          <span className="mx-1 text-slate-500">·</span>
-          {words} {words === 1 ? "word" : "words"}
         </span>
       ) : (
         <span className="shrink-0 tabular-nums text-slate-500">{length}{max ? ` / ${max}` : ""}</span>

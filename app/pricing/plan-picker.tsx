@@ -2,7 +2,7 @@
 
 import { type ReactNode, useActionState, useEffect, useState } from "react";
 import { type BillingActionState, getCurrentPlan, openBillingPortal, startCheckout } from "@/app/billing/actions";
-import { formatUsd, type Interval, type Tier, TIERS } from "@/lib/plans";
+import { formatUsd, MIN_TOP_UP_USD, type Interval, type Tier, TIERS } from "@/lib/plans";
 
 export interface CurrentPlan {
   tierId: Tier["id"];
@@ -181,12 +181,12 @@ function CustomTopUp() {
           <span aria-hidden="true">$</span>
           <input
             id="top-up" name="amount" type="number" inputMode="decimal" required
-            min="5" step="0.01" placeholder="5.00" aria-describedby="minimum"
+            min={MIN_TOP_UP_USD} step="0.01" placeholder={MIN_TOP_UP_USD.toFixed(2)} aria-describedby="minimum"
             value={amount} onChange={(event) => setAmount(event.target.value)}
             className="min-w-0 flex-1 bg-transparent font-semibold tabular-nums outline-none"
           />
         </div>
-        <p id="minimum" className="text-sm text-zinc-600 dark:text-zinc-400">$5 minimum</p>
+        <p id="minimum" className="text-sm text-zinc-600 dark:text-zinc-400">{formatUsd(MIN_TOP_UP_USD)} minimum</p>
       </div>
       <button type="submit" disabled={pending} className={PRIMARY}>
         {pending ? "Opening checkout..." : "Continue to checkout"}

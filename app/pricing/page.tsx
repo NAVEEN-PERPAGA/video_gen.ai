@@ -4,7 +4,7 @@ import { companyMetadata } from "@/app/_seo/company-page";
 import { type Faq, faqPageLd, JsonLd } from "@/app/_seo/json-ld";
 import { FaqList, Paragraphs, Section } from "@/app/_seo/sections";
 import { SiteFooter } from "@/app/site-footer";
-import { TIERS } from "@/lib/plans";
+import { MIN_TOP_UP_USD, TIERS } from "@/lib/plans";
 import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import { PlanPicker } from "./plan-picker";
 
@@ -25,7 +25,7 @@ const FAQS: Faq[] = [
   },
   {
     q: "How does Pay What You Want work?",
-    a: "Choose any amount from $5 and get the same amount in credits. A $12.50 payment adds $12.50 in credits with no subscription.",
+    a: `Choose any amount from $${MIN_TOP_UP_USD} and get the same amount in credits. A $12.50 payment adds $12.50 in credits with no subscription.`,
   },
   {
     q: "Do unused credits expire?",

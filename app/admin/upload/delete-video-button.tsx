@@ -2,7 +2,9 @@
 
 import styles from "./controls.module.css";
 import { useState, useTransition } from "react";
+import { TrashIcon } from "@/app/generate/icons";
 import { deleteExploreVideo } from "./actions";
+import { Spinner } from "./explore-uploader";
 
 /** Removes one video from /explore, after a confirmation. */
 export function DeleteVideoButton({ videoId, title }: { videoId: number; title: string }) {
@@ -10,9 +12,12 @@ export function DeleteVideoButton({ videoId, title }: { videoId: number; title: 
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <>
       <button
         type="button"
+        aria-label={pending ? `Deleting ${title}` : `Delete ${title}`}
+        title={pending ? "Deleting video…" : "Delete video"}
+        aria-busy={pending}
         disabled={pending}
         onClick={() => {
           if (!confirm(`Delete “${title}” from Explore? This also deletes the file.`)) return;
@@ -21,11 +26,11 @@ export function DeleteVideoButton({ videoId, title }: { videoId: number; title: 
             setError(result.ok ? null : result.error);
           });
         }}
-        className={styles.danger}
+        className={`${styles.danger} ${styles.iconButton}`}
       >
-        {pending ? "Deleting…" : "Delete"}
+        {pending ? <Spinner /> : <TrashIcon className="size-5" />}
       </button>
-      {error && <p className="text-xs text-red-600">{error}</p>}
-    </div>
+      {error && <p role="alert" className="absolute top-full right-0 z-30 mt-1 w-32 rounded-lg bg-red-950 p-2 text-xs text-white">{error}</p>}
+    </>
   );
 }

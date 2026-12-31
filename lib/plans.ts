@@ -7,6 +7,8 @@
  * Every tier adds its monthly price in credits (USD) to the wallet: a monthly
  * plan each month, a one-time pack once. Credits never expire.
  */
+export const MIN_TOP_UP_USD = 5;
+
 export type Interval = "month" | "once";
 
 export interface Tier {

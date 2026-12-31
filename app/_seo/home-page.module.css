@@ -402,7 +402,6 @@
 }
 
 /* Keep the shared header, footer and content components unchanged on other routes. */
-.home > header,
 .home > header [popover] > div:first-child,
 .home > footer,
 .home :is(button, [role="button"], [role="tab"]),

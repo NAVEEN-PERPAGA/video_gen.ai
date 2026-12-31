@@ -88,7 +88,7 @@ export async function WorkspaceShell({
 
   return (
     <SidebarProvider enabled={sidebar} initialCollapsed={sidebarCollapsed}>
-      <header className="sticky top-0 z-10 bg-background">
+      <header className="site-header sticky top-0 z-10">
         <div className="flex h-11 items-center gap-3 px-4">
           {sidebar && <SidebarToggle />}
           <SiteLogo className="text-sm font-semibold tracking-tight" />

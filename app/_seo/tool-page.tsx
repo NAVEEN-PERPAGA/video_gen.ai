@@ -15,7 +15,7 @@ import {
   CameraIcon, CompareIcon, FilmIcon, LayersIcon, PencilIcon, PlayIcon, SlidersIcon, SparklesIcon,
 } from "@/app/generate/icons";
 import { SiteFooter } from "@/app/site-footer";
-import { TIERS } from "@/lib/plans";
+import { formatUsd, MIN_TOP_UP_USD } from "@/lib/plans";
 import { absoluteUrl, OG_IMAGE, SITE_NAME, toolLinks } from "@/lib/site";
 
 /** The copy of one tool landing page; see app/_seo/tools.ts. */
@@ -26,12 +26,15 @@ export interface ToolContent {
   /** Meta description, about 150 characters. */
   description: string;
   headline: readonly [string, string];
+  submitLabel?: string;
+  socialImage?: typeof OG_IMAGE;
   /** First paragraph; carries the primary keyword in its first 100 words. */
   intro: string;
   preset: ComposerPreset;
   examples?: readonly [string, string];
   comparison?: {
     headline?: readonly [string, string];
+    pricingGuide?: { href: string; label: string };
     description: string;
     models?: readonly [string, string, string, string];
   };
@@ -50,8 +53,8 @@ export function toolMetadata(tool: ToolContent): Metadata {
     title: { absolute: tool.title },
     description: tool.description,
     alternates: { canonical: tool.path },
-    openGraph: { title: tool.title, description: tool.description, url: tool.path, type: "website", images: [OG_IMAGE] },
-    twitter: { card: "summary_large_image", title: tool.title, description: tool.description },
+    openGraph: { title: tool.title, description: tool.description, url: tool.path, type: "website", images: [tool.socialImage ?? OG_IMAGE] },
+    twitter: { card: "summary_large_image", title: tool.title, description: tool.description, images: [tool.socialImage ?? OG_IMAGE] },
   };
 }
 
@@ -74,6 +77,8 @@ function ToolLayout({ tool, children }: { tool: ToolContent; children: ReactNode
 type ToolPageProps = {
   tool: ToolContent;
   preview?: ReactNode;
+  showcase?: ReactNode;
+  guides?: ReactNode;
   promptHint?: ReactNode;
   stepIcons?: (typeof SparklesIcon)[];
   useCaseIcons?: (typeof SparklesIcon)[];
@@ -82,7 +87,7 @@ type ToolPageProps = {
 
 /** Both the standalone prompt and interactive preview use the same landing page. */
 export function ToolPage({
-  tool, preview, promptHint, children,
+  tool, preview, showcase, guides, promptHint, children,
   stepIcons = [PencilIcon, SlidersIcon, CompareIcon],
   useCaseIcons = [PlayIcon, LayersIcon, CameraIcon, FilmIcon],
 }: ToolPageProps) {
@@ -99,7 +104,7 @@ export function ToolPage({
             <p><RichText text={tool.intro} /></p>
             {tool.examples && (
               <p className={styles.pricing}>
-                <Link href="/pricing">Buy credits from $5</Link> with no subscription required.
+                <Link href="/pricing">Buy credits from {formatUsd(MIN_TOP_UP_USD)}</Link> with no subscription required.
               </p>
             )}
           </div>
@@ -107,6 +112,7 @@ export function ToolPage({
             <PromptBox
               hidden={{ tool: slug }}
               placeholder={tool.preset.placeholder}
+              submitLabel={tool.submitLabel}
               submitIcon={<SparklesIcon className="mr-2 size-5" />}
             />
             {promptHint}
@@ -123,6 +129,7 @@ export function ToolPage({
           {preview}
         </div>
         <article className={`${shared.shell} ${layout.content} ${styles.article}`}>
+          {showcase}
           <HowTo tool={tool} stepIcons={stepIcons} />
           <ModelComparison tool={tool} />
           {children ?? tool.sections.map(section => (
@@ -130,6 +137,7 @@ export function ToolPage({
           ))}
           <UseCases tool={tool} useCaseIcons={useCaseIcons} />
           <LandingFaq faqs={tool.faqs} />
+          {guides}
           <RelatedTools paths={tool.related} />
         </article>
       </main>
@@ -137,7 +145,7 @@ export function ToolPage({
   );
 }
 
-/** The page's SoftwareApplication (with plan prices) and FAQPage structured data. */
+/** The entry offer is the minimum one-time credit purchase. */
 export function ToolJsonLd({ tool }: { tool: ToolContent }) {
   return (
     <>
@@ -153,11 +161,10 @@ export function ToolJsonLd({ tool }: { tool: ToolContent }) {
           applicationCategory: "MultimediaApplication",
           operatingSystem: "Web",
           offers: {
-            "@type": "AggregateOffer",
+            "@type": "Offer",
+            name: "One-time credit purchase",
             priceCurrency: "USD",
-            lowPrice: Math.min(...TIERS.map((t) => t.price.month)),
-            highPrice: Math.max(...TIERS.map((t) => t.price.month)),
-            offerCount: TIERS.length,
+            price: MIN_TOP_UP_USD,
             url: absoluteUrl("/pricing"),
           },
         }}
@@ -202,6 +209,7 @@ export function PromptBox({
   modes = false,
   media = "video",
   submitIcon,
+  submitLabel,
 }: {
   hidden?: Record<string, string>;
   placeholder?: string;
@@ -209,6 +217,7 @@ export function PromptBox({
   modes?: boolean;
   media?: "video" | "image";
   submitIcon?: ReactNode;
+  submitLabel?: string;
 }) {
   return (
     <form
@@ -251,7 +260,7 @@ export function PromptBox({
           className="flex h-10 shrink-0 cursor-pointer items-center rounded-md bg-indigo-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
         >
           {submitIcon}
-          <span className="group-has-[input[value=image]:checked]:hidden">Generate {media}</span>
+          <span className="group-has-[input[value=image]:checked]:hidden">{submitLabel ?? `Generate ${media}`}</span>
           <span className="hidden group-has-[input[value=image]:checked]:inline">Generate image</span>
         </button>
       </div>

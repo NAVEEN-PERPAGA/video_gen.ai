@@ -2,6 +2,9 @@ import { modelPageBySlug } from "@/app/_seo/model-pages";
 import { cheapestPerSecond, modelSpecs, usd } from "@/app/_seo/models";
 import type { ToolContent } from "@/app/_seo/tool-page";
 import { TIERS } from "@/lib/plans";
+import { LTX_23_FAST, lyricCost } from "./lyric-pricing";
+import { lyricDemos } from "./lyric-prompts";
+import { LIMITS } from "@/lib/editor/timeline";
 
 /**
  * Copy for the tool landing pages (keyword plan: ai-video-keyword-plan.md, section 4).
@@ -19,7 +22,6 @@ import { TIERS } from "@/lib/plans";
  * Avoid filler ("seamless", "unleash", "game-changer") and stacked "X, not Y" lines.
  */
 
-const LTX_23_FAST = "lightricks:ltx@2.3-fast";
 const SEEDANCE_25 = "bytedance:seedance@2.5";
 
 /** A 3-second 360p test on Gemini Omni Flash, the studio's default model and settings. */
@@ -394,114 +396,95 @@ export const textToVideo: ToolContent = {
 export const lyricVideo: ToolContent = {
   path: "/lyric-video-generator",
   title: "AI Lyric Video Generator – Make a Lyric Video Online",
-  description:
-    "Make a lyric video with AI. Attach your song, describe the look and the line to show, and get visuals that move with the music, sized for YouTube or Reels.",
-  headline: ["Make a Lyric Video.", "Time Every Line."],
-  intro: "Create a background for each verse, then time your lyrics to the vocals in the timeline editor. Add your audio by URL in the studio.",
-  examples: [
-    "Golden light passes over an empty train seat. Leave the dark window clear for a line of lyrics.",
-    "Paper stars drift across a midnight sky. Keep the center uncluttered for white lettering.",
-  ],
+  description: "Make a lyric video with AI backgrounds. Compare four models, time lyrics by hand and export an MP4 for YouTube, Reels or TikTok. See the cost upfront.",
+  headline: ["AI Lyric Video Generator", "Your Music. Your Visuals."],
+  submitLabel: "Create my lyric video",
+  socialImage: {
+    url: "/lyrics/share.png", width: 1200, height: 630,
+    alt: "AI Lyric Video Generator with a lyric line over a sunset lake",
+  },
+  intro: "Compare AI lyric video backgrounds from up to four models. Add a song by URL in the studio or upload an MP3 in the editor. Time each lyric line by hand, then export an MP4 for YouTube, Reels or TikTok.",
+  examples: [lyricDemos[0].prompt, lyricDemos[2].prompt],
   comparison: {
-    description: "Compare backgrounds for the same verse. Look for clear space for lyrics and check that the words will stay readable as the shot moves.",
+    headline: ["Compare AI models", "for your lyric video"],
+    pricingGuide: { href: "/blog/lyric-video-cost", label: "Plan your lyric video budget" },
+    description: "Try one verse across two to four models. Compare camera movement, space for captions and the cost per second. Check each model’s audio options in the studio before generating.",
     models: ["ltx-2-3-fast", "seedance-2-6", "happywan", "flux-3-1-video"],
   },
   preset: {
     modelId: LTX_23_FAST,
-    placeholder: "Describe the look of your lyric video and where the words should go.",
+    placeholder: "Describe a background for your song. Where should the lyrics appear?",
   },
   howTo: {
     title: "How to make a lyric video with AI",
     steps: [
       {
-        title: "Attach your song",
-        body: "Add the audio by URL with the + button. LTX-2.3 Fast uses up to 30 seconds of audio to drive the video, so pick a verse or the hook.",
+        title: "Pick a verse or chorus",
+        body: "Describe the scene above. In the studio, open Add media and paste a direct audio URL. [LTX-2.3 Fast](/models/ltx-2-3-fast) accepts up to 30 seconds of audio and generates 1–20 seconds of video per clip.",
       },
       {
-        title: "Describe the visuals and the words",
-        body: "Set the scene and the type: “Bold white text reading ‘we were golden’ fades in over slow-motion city lights, 80s synthwave style.”",
+        title: "Generate a background",
+        body: "Keep movement away from the words. Check the duration and price, then generate a short test. If your song is on your device, you can generate the visuals first and [add your MP3 later](/blog/mp3-to-lyric-video).",
       },
       {
-        title: "Go section by section",
-        body: "Make one clip per lyric line or section, then line them up under the full song in the [timeline editor](/edit).",
+        title: "Time the lyrics and export",
+        body: "In the [timeline editor](/edit), add the full song and your clips. Set clip volume to zero if the song is already on a separate track. Add text at each vocal cue, set its duration and export an MP4.",
       },
     ],
   },
   sections: [
     {
-      title: "Visuals that feel like your song",
+      title: "Generate a background for your lyrics",
       paragraphs: [
-        "A good lyric video matches the song's energy: slow, dreamy imagery for a ballad, fast cuts and bold colour for a drop. Because your audio goes into the model, the motion follows the music instead of just sitting on top of it. The audio is also merged into the finished clip and trimmed to its length, so every clip already plays with your track.",
+        "Give the camera one job. For a quiet verse, let the rain move while the window stays still. For the chorus, widen the shot to reveal a city. Keep the same colors so the cut feels connected.",
+        "Already have artwork? [Animate your album cover](/image-to-video) with a small change, such as drifting clouds behind the subject. Keep the lettering still. For a performance or story without captions, try the [AI music video generator](/ai-music-video-generator).",
       ],
     },
     {
-      title: "Make every line easy to read",
-      paragraphs: [
-        "Video models can write short text on screen, but they do best with a few words at a time. Put the exact words in quotes, keep each clip to one short line, and describe the lettering (“bold sans-serif”, “handwritten neon”). For long verses, it's easier to generate the background here and add the lyrics as captions in the [timeline editor](/edit). Plenty of artists work this way, and it keeps every word readable.",
-      ],
+      title: "Choose a lyric video style",
       bullets: [
-        "Quote the exact lyric: “the text ‘hold on’ appears in the sky”.",
-        "Keep it to one line per clip, two to six words.",
-        "Name a style: kinetic typography, handwritten, neon sign, film subtitle.",
-        "Keep the background calm behind the words so they stay easy to read.",
+        "For a ballad, let a line linger through a pause over warm light and slow movement.",
+        "For a fast verse, cut between short phrases on a steady background. Give the final word room before the next line appears.",
+        "For a music visualizer with lyrics, keep waves and particles near the edges. A generated pulse can suggest rhythm without measuring every beat.",
+        "For an illustrated track, repeat the same palette and framing across verses. Try a new angle when the chorus starts.",
       ],
     },
     {
-      title: "Lyric video styles to try",
-      bullets: [
-        "Kinetic typography: words that slide, bounce or scale to the beat over abstract motion.",
-        "Aesthetic loops: vintage film, rain on glass or a night drive behind the words.",
-        "Anime and illustrated worlds that follow the story of the song.",
-        "Visualizer style: particles, waves and light that pulse with the audio.",
-      ],
-    },
-    {
-      title: "Pair it with a full music video",
+      title: "Sync lyrics with the vocals",
       paragraphs: [
-        "Want scenes rather than words? The [AI music video generator](/ai-music-video-generator) uses the same audio-to-video approach for performance shots and story scenes. You can also animate your cover art with the [AI image to video](/image-to-video) tool and use it as the background for your lyrics.",
-      ],
-    },
-    {
-      title: "How to sync lyrics with a vocal track",
-      paragraphs: [
-        "Listen through one verse and tap where each new phrase begins. Put the lyric lines on the [timeline](/edit) at those points. Split a long line where the singer takes a breath. Keep words that belong together, such as a name or a place, on the same line.",
-        "Play the verse once with the sound off. If you finish reading a line after it disappears, bring it in a little earlier or hold it through the pause. Listen again with the track on, especially where a verse leads straight into the chorus.",
+        "This online lyric video maker uses manual timing. Pause at the first word and choose Add text at playhead. Enter the line, listen for the next phrase and set Starts at and Duration in seconds.",
+        "For the sunset example, put “The sky kept your colors” at 0 seconds for 3 seconds. Start “Long after you left” at 3 seconds for another 3. Adjust both cues to match your own recording.",
+        "Check the brightest frame with the sound off. If the lettering disappears, move it or turn on the text background. Keep lyrics editable so a spelling fix never requires another video generation.",
       ],
     },
   ],
   useCases: {
-    title: "Ways to share a lyric video",
+    title: "Choose a cut for your release",
     items: [
-      { title: "Independent artists", body: "A release-day lyric video for YouTube without hiring an animator." },
-      { title: "Spotify Canvas and Shorts", body: "Short vertical loops with the hook on screen." },
-      { title: "Producers and labels", body: "Quick visuals to find out which track or hook lands on social." },
-      { title: "Covers and fan content", body: "Lyric clips for covers and remixes, in whatever style you describe." },
+      { title: "Full song", body: "Build a [YouTube lyric video](/blog/youtube-lyric-video) around the full recording. Reuse one shot each time the chorus returns." },
+      { title: "Chorus teaser", body: "Make a [vertical clip for Reels](/blog/animated-lyrics-reels) or Shorts. Start on the first sung word and check the last line on a phone." },
+      { title: "Square announcement", body: "Set a short excerpt over your cover art for a feed post. Keep the words clear of the title and artist name." },
+      { title: "Spotify Canvas", body: "Use a separate 3–8 second vertical loop without timed lyrics. [Spotify’s Canvas guidelines](https://support.spotify.com/artists/article/canvas-guidelines/) explain why the loop won’t stay in sync with the vocals." },
     ],
   },
   faqs: [
-    PRICING_FAQ,
-    {
-      q: "How do I make a lyric video with AI?",
-      a: "Attach your song by URL, describe the visuals and the lyric line to show (in quotes), choose a model that takes audio, such as LTX-2.3 Fast, and generate. Repeat for each section of the song, then join the clips under the full track in the [timeline editor](/edit).",
-    },
-    {
-      q: "Can the AI write out all my lyrics accurately?",
-      a: "Short lines come out best. For full verses, generate the visuals here and add the lyrics as captions in the editor, so the timing and spelling are exactly right.",
-    },
-    {
-      q: "How much of my song can I use?",
-      a: "Up to 30 seconds of audio per clip with LTX-2.3 Fast. For a longer lyric video, make several clips and join them.",
-    },
-    {
-      q: "Can I upload an MP3 file?",
-      a: "Not into the generator yet: there, audio is attached by URL, such as a link to the file in your cloud storage. The [timeline editor](/edit) does take uploads (MP3, WAV, M4A and more), so you can drop in the full song there and lay your clips over it.",
-    },
-    {
-      q: "How can I keep lyrics readable over a moving background?",
-      a: "Check the lightest and darkest moments behind the words. A white title may look clear over a night sky and disappear when a headlight passes. Reserve a quiet area of the frame for lyrics, or use a simpler background for the fastest verse.",
-    },
+    { q: "How do I make a lyric video with AI?", a: "Generate a background, add the recording in the editor, then place a text clip at each vocal cue. Try the [step-by-step walkthrough](/blog/how-to-make-a-lyric-video) with a six-second section first." },
+    { q: "Does the AI automatically transcribe or sync my lyrics?", a: "No. Audio can guide the visuals, but it does not create timed captions. Enter your own words and set each line’s start time and duration in the editor." },
+    { q: "Can I upload an MP3 file?", a: "Yes, in the [timeline editor](/edit). It accepts MP3, WAV and M4A files. For audio-driven generation in the studio, paste a direct link to a short audio file." },
+    { q: "How much of my song can I use in one generation?", a: "LTX-2.3 Fast accepts up to 30 seconds of audio input. It produces a 1–20 second video and trims the audio to fit that clip." },
+    { q: "Can I make a full-length lyric video?", a: `Yes. An editor project supports up to ${LIMITS.durationSeconds / 60} minutes, ${LIMITS.clips} visual clips and ${LIMITS.texts} text clips. For more lines, group phrases that appear together or split the song into sections.` },
+    { q: "How much does a three-minute lyric video cost?", a: `At LTX-2.3 Fast rates, 180 seconds of new footage costs about ${lyricCost(180)} at 720p or ${lyricCost(180, "1080p")} at 1080p before retries. Reusing a chorus reduces the amount you need to generate.` },
+    { q: "Which AI model should I use for a lyric video?", a: "Start with [LTX-2.3 Fast](/models/ltx-2-3-fast) for an audio-driven test. To compare alternatives, use the same prompt and check whether movement crosses the words. Reference audio behaves differently across models." },
+    { q: "Can I use my album cover as the background?", a: "Yes. Import the image directly in the editor for a still background or use [image to video](/image-to-video) for a moving version. Check any cover text for distortion." },
+    { q: "How do I keep lyrics readable over moving footage?", a: "Keep bright objects away from the words. Shorten long phrases, adjust the text color and add a dark backing if the shot changes brightness." },
+    { q: "Can I change the font size, color and position?", a: "Yes. Select the text clip, adjust its size and color, and choose Top, Middle or Bottom. You can also switch the background behind the text on or off." },
+    { q: "Can I make a lyric video for YouTube?", a: "Choose Landscape (16:9) in the editor for a 1920 × 1080 MP4. Check the opening, the first chorus and the final line after export." },
+    { q: "Can I export vertical lyrics for Reels, TikTok and Shorts?", a: "Choose Portrait (9:16) for a 1080 × 1920 video. Break long lines earlier than you would for a landscape video and check the placement against the app controls." },
+    { q: "Can I use lyrics in another language?", a: "You enter the lyrics yourself. Test a short line with the script, accents and punctuation you need. Check the exported file for missing characters or incorrect line breaks before finishing the song." },
+    { q: "Will my lyric video have a watermark?", a: "The timeline editor does not add a VideoGenEditor logo. The source clip may contain marks from the model provider. Check a sample before generating a full set of clips." },
+    { q: "Can I release my lyric video commercially?", a: "Use music, lyrics and artwork you own or have permission to use. Check the selected model provider’s conditions and our [terms](/terms) before a commercial release." },
   ],
-  related: ["/ai-music-video-generator", "/image-to-video", "/text-to-video", "/"],
+  related: ["/ai-music-video-generator", "/image-to-video", "/ai-shorts-generator", "/ai-video-editor", "/"],
 };
 
 export const musicVideo: ToolContent = {

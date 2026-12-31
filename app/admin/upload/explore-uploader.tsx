@@ -130,40 +130,91 @@ export function ExploreUploader({ models }: { models: ModelOption[] }) {
   return (
     <form
       onSubmit={onSubmit}
-      className="flex flex-col gap-6 rounded-3xl border border-zinc-200 bg-white p-4 shadow-[0_8px_36px_#18183a09] sm:gap-7 sm:p-8 dark:border-white/10 dark:bg-zinc-900"
+      className="@container/upload flex min-w-0 flex-col gap-6"
     >
-      <div
-        role="tablist"
-        aria-label="Video source"
-        className="grid grid-cols-2 gap-2 rounded-2xl bg-zinc-100 p-1.5 text-sm dark:bg-zinc-950"
-      >
-        {(
-          [
-            ["file", "Upload a file"],
-            ["r2", "Import from R2"],
-          ] as const
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={source === value}
-            disabled={busy}
-            onClick={() => {
-              setSource(value);
-              setError(null);
-            }}
-            className="min-h-11 rounded-xl px-2 font-semibold text-zinc-600 transition hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-indigo-400 aria-selected:bg-white aria-selected:text-indigo-700 aria-selected:shadow-sm dark:text-zinc-400 dark:aria-selected:bg-zinc-800 dark:aria-selected:text-indigo-300"
-          >
-            {label}
-          </button>
-        ))}
+      <div className="flex items-center gap-3">
+        <div
+          role="tablist"
+          aria-label="Video source"
+          className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-2xl bg-zinc-100 p-1.5 text-sm dark:bg-zinc-950"
+        >
+          {(
+            [
+              ["file", "Upload a file", "File"],
+              ["r2", "Import from R2", "R2"],
+            ] as const
+          ).map(([value, label, shortLabel]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={source === value}
+              disabled={busy}
+              onClick={() => {
+                setSource(value);
+                setError(null);
+              }}
+              className="min-h-11 rounded-xl px-2 font-semibold text-zinc-600 transition hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-indigo-400 aria-selected:bg-white aria-selected:text-indigo-700 aria-selected:shadow-sm dark:text-zinc-400 dark:aria-selected:bg-zinc-800 dark:aria-selected:text-indigo-300"
+            >
+              <span className="hidden @min-[25rem]/upload:inline">{label}</span>
+              <span className="@min-[25rem]/upload:hidden">{shortLabel}</span>
+            </button>
+          ))}
+        </div>
+        <button
+          type="submit"
+          disabled={busy}
+          className={`${styles.primary} ${styles.upload}`}
+        >
+          {busy ? <Spinner /> : <UploadIcon />}
+          {saving
+            ? "Publishing…"
+            : progress !== null
+              ? `Uploading ${Math.round(progress * 100)}%`
+              : source === "file"
+                ? "Upload"
+                : "Add video"}
+        </button>
       </div>
+
+      {error && (
+        <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-400">
+          {error}
+        </p>
+      )}
+      {done && (
+        <p role="status" className="rounded-lg bg-green-500/10 px-3 py-2 text-sm text-green-700 dark:text-green-400">
+          {done}
+        </p>
+      )}
+
+      {progress !== null && !saving && (
+        <div className="flex flex-col gap-1.5">
+          <div className="h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-[width] duration-200"
+              style={{ width: `${Math.round(progress * 100)}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs text-zinc-500">
+              {Math.round(progress * 100)}% of {file ? formatBytes(file.size) : "the file"}
+            </p>
+            <button
+              type="button"
+              onClick={() => abort.current?.abort()}
+              className={styles.secondary}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       {source === "file" ? (
         <Dropzone file={file} disabled={busy} onPick={pick} />
       ) : (
-        <div className="grid items-start gap-6 sm:grid-cols-[2fr_1fr]">
+        <div className="grid items-start gap-6 @min-[30rem]/upload:grid-cols-[2fr_1fr]">
           <Field label="Object key" hint="Path inside the uploads bucket, without a leading slash.">
             <input
               name="objectKey"
@@ -198,57 +249,6 @@ export function ExploreUploader({ models }: { models: ModelOption[] }) {
           className={INPUT}
         />
       </Field>
-
-      {error && (
-        <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-400">
-          {error}
-        </p>
-      )}
-      {done && (
-        <p role="status" className="rounded-lg bg-green-500/10 px-3 py-2 text-sm text-green-700 dark:text-green-400">
-          {done}
-        </p>
-      )}
-
-      {progress !== null && !saving && (
-        <div className="flex flex-col gap-1.5">
-          <div className="h-2 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-[width] duration-200"
-              style={{ width: `${Math.round(progress * 100)}%` }}
-            />
-          </div>
-          <p className="text-xs text-zinc-500">
-            {Math.round(progress * 100)}% of {file ? formatBytes(file.size) : "the file"}
-          </p>
-        </div>
-      )}
-
-      <div className="flex flex-wrap items-center justify-end gap-3 pt-1 [&>button]:grow sm:[&>button]:grow-0">
-        <button
-          type="submit"
-          disabled={busy}
-          className={styles.primary}
-        >
-          {busy ? <Spinner /> : <UploadIcon />}
-          {saving
-            ? "Publishing…"
-            : progress !== null
-              ? `Uploading ${Math.round(progress * 100)}%`
-              : source === "file"
-                ? "Upload video"
-                : "Add video"}
-        </button>
-        {progress !== null && !saving && (
-          <button
-            type="button"
-            onClick={() => abort.current?.abort()}
-            className={styles.secondary}
-          >
-            Cancel
-          </button>
-        )}
-      </div>
     </form>
   );
 }
@@ -294,8 +294,8 @@ function Dropzone({ file, disabled, onPick }: { file: File | null; disabled: boo
 
   if (file && preview) {
     return (
-      <div className="flex flex-col gap-5 rounded-xl border border-black/10 p-4 sm:flex-row sm:items-center dark:border-white/15">
-        <video src={preview} muted controls playsInline className="aspect-video w-full rounded-lg bg-black object-contain sm:w-56" />
+      <div className="flex flex-col gap-5 rounded-xl border border-black/10 p-4 @min-[30rem]/upload:flex-row @min-[30rem]/upload:items-center dark:border-white/15">
+        <video src={preview} muted controls playsInline className="aspect-video w-full rounded-lg bg-black object-contain @min-[30rem]/upload:w-56" />
         <div className="flex min-w-0 flex-1 flex-col gap-2 text-sm">
           <p className="truncate font-medium">{file.name}</p>
           <p className="text-zinc-500">
@@ -326,20 +326,21 @@ function Dropzone({ file, disabled, onPick }: { file: File | null; disabled: boo
         setOver(false);
         if (!disabled) onPick(e.dataTransfer.files[0] ?? null);
       }}
-      className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-4 py-10 text-center transition focus-within:ring-4 focus-within:ring-indigo-400/30 ${
+      className={`flex cursor-pointer items-center justify-center gap-3 rounded-xl border border-dashed p-3 transition focus-within:ring-4 focus-within:ring-indigo-400/30 ${
         over
           ? "border-indigo-500 bg-indigo-500/15"
           : "border-indigo-200 bg-indigo-50/60 hover:border-indigo-400 hover:bg-indigo-100/60 dark:border-indigo-400/35 dark:bg-indigo-500/5 dark:hover:bg-indigo-500/10"
       }`}
     >
-      <span className="mb-1 flex size-12 items-center justify-center rounded-2xl bg-white shadow-sm dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400">
-        <UploadIcon className="size-6" />
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-indigo-600 shadow-sm dark:bg-zinc-800 dark:text-indigo-400">
+        <UploadIcon className="size-5" />
       </span>
-      <span className="text-sm">
-        <span className="font-semibold text-indigo-600 dark:text-indigo-400">Click to choose a video</span> or drag it
-        here
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-sm">
+          <span className="font-semibold text-indigo-600 dark:text-indigo-400">Choose a video</span> or drag it here
+        </span>
+        <span className="text-xs text-zinc-500 dark:text-zinc-400">MP4, WebM, MOV, MKV, OGV, MPEG, AVI or 3GP</span>
       </span>
-      <span className="text-xs text-zinc-500 dark:text-zinc-400">MP4, WebM, MOV, MKV, OGV, MPEG, AVI or 3GP</span>
       <input
         type="file"
         accept={EXPLORE_VIDEO_TYPES.join(",")}

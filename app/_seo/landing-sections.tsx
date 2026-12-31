@@ -25,7 +25,11 @@ function comparisonModel(slug: string) {
 export function ModelComparison({ tool, children }: { tool?: ToolContent; children?: ReactNode }) {
   const [heading, emphasis] = tool?.comparison?.headline ?? ["One prompt.", "Up to four models."];
   const models = (tool?.comparison?.models ?? defaultModels).map(comparisonModel);
-  const pricingGuide = models.some(m => m.slug === "seedance-2-5") && models.some(m => m.slug === "kling-video-4-0");
+  const pricingGuide = tool?.comparison?.pricingGuide ?? (
+    models.some(m => m.slug === "seedance-2-5") && models.some(m => m.slug === "kling-video-4-0")
+      ? { href: "/blog/seedance-vs-kling", label: "Seedance vs. Kling pricing guide" }
+      : { href: "/blog/ai-video-generation-cost", label: "Video generation pricing guide" }
+  );
   return (
     <section aria-labelledby="compare" className="grid min-w-0 gap-6">
       <div className={layout.comparison}>
@@ -36,8 +40,8 @@ export function ModelComparison({ tool, children }: { tool?: ToolContent; childr
           <p className="mt-4 max-w-md leading-7">
             {tool?.comparison?.description ?? "Compare motion, lighting and camera work side by side. Check the estimated cost for each model in the studio before you generate."}
           </p>
-          <Link href={pricingGuide ? "/blog/seedance-vs-kling" : "/blog/ai-video-generation-cost"} className="inline-flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">
-            {pricingGuide ? "Seedance vs. Kling pricing guide" : "Video generation pricing guide"} <span aria-hidden="true">→</span>
+          <Link href={pricingGuide.href} className="inline-flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">
+            {pricingGuide.label} <span aria-hidden="true">→</span>
           </Link>
         </div>
         <ComparisonForm models={models} examples={tool?.examples} tool={tool?.path.slice(1)} />

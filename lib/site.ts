@@ -25,7 +25,7 @@ export const toolLinks = [
   { href: "/ai-video-editor", label: "AI Video Editor", updated: "2026-12-30" },
   { href: "/ai-video-extender", label: "AI Video Extender", updated: "2026-12-30" },
   { href: "/ai-music-video-generator", label: "AI Music Video Generator", updated: "2026-12-30" },
-  { href: "/lyric-video-generator", label: "Lyric Video Generator", updated: "2026-12-30" },
+  { href: "/lyric-video-generator", label: "Lyric Video Generator", updated: "2026-12-31" },
   { href: "/ai-ugc-video-generator", label: "AI UGC Video Generator", updated: "2026-12-30" },
   { href: "/ai-video-generator-with-sound", label: "AI Video Generator with Sound", updated: "2026-12-30" },
   { href: "/4k-ai-video-generator", label: "4K AI Video Generator", updated: "2026-12-30" },

@@ -381,7 +381,7 @@ export function Editor({
 
   return (
     <div className="flex h-dvh flex-col bg-zinc-950 text-zinc-100 [color-scheme:dark]">
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-white/10 px-2 sm:px-3">
+      <header className="site-header flex h-12 shrink-0 items-center gap-2 px-2 sm:px-3">
         <Link
           href="/edit"
           aria-label="All projects"

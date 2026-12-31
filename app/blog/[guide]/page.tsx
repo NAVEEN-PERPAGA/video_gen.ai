@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Article, articleMetadata } from "@/app/_seo/article";
+import { lyricGuides } from "@/app/_seo/lyric-guides";
+import { extraBackgrounds, lyricDemos } from "@/app/_seo/lyric-prompts";
 import { comparisons } from "@/app/_seo/articles";
 import { modelPageBySlug } from "@/app/_seo/model-pages";
 import { priceTiers, videoModel } from "@/app/_seo/models";
@@ -12,12 +14,12 @@ type Props = { params: Promise<{ guide:string }> };
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return comparisons.map(g => ({ guide:g.slug }));
+  return [...comparisons, ...lyricGuides].map(g => ({ guide: g.slug }));
 }
 
 async function getGuide({params}:Props) {
   const {guide} = await params;
-  return comparisons.find(g => g.slug === guide) ?? notFound();
+  return comparisons.find(g => g.slug === guide) ?? lyricGuides.find(g => g.slug === guide) ?? notFound();
 }
 
 export async function generateMetadata(props:Props) {
@@ -26,6 +28,19 @@ export async function generateMetadata(props:Props) {
 
 export default async function Guide(props:Props) {
   const guide = await getGuide(props);
+  if ("sections" in guide) {
+    return (
+      <Article article={guide} faqs={guide.faqs} lyricGuide>
+        <Paragraphs items={[guide.intro]} />
+        {guide.slug === "lyric-video-background-prompts" && <PromptLibrary />}
+        {guide.sections.map(section => (
+          <Section key={section.heading} title={section.heading}>
+            <Paragraphs items={section.text} />
+          </Section>
+        ))}
+      </Article>
+    );
+  }
   const models = guide.models.map(slug => modelPageBySlug(slug)!);
   const rows = models.flatMap(m => priceTiers(videoModel(m.id)).map(t => [
     `[${m.name}](/models/${m.slug})`, t.tier, dollars.format(t.perSecond), dollars.format(t.perSecond * 5), dollars.format(t.perSecond * 15)
@@ -51,4 +66,23 @@ export default async function Guide(props:Props) {
       <Paragraphs items={guide.followUp.paragraphs} />
     </Section>
   </Article>;
+}
+
+function PromptLibrary() {
+  const prompts = [...lyricDemos.map(demo => demo.prompt), ...extraBackgrounds];
+  return (
+    <Section title="20 scenes with room for lyrics">
+      <ol className="grid list-decimal gap-6 pl-6">
+        {prompts.map((prompt, i) => (
+          <li key={prompt} className="pl-2 leading-7">
+            {prompt}
+            <Link prefetch={false} className="mt-1 block font-medium text-(--accent) hover:underline"
+              href={{ pathname: "/generate", query: { tool: "lyric-video-generator", prompt } }}>
+              Try prompt {i + 1} in the studio →
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  );
 }

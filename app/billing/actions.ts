@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { apiFetch, errorMessages } from "@/lib/api";
-import { checkoutItem, type Interval, parsePlanId, type Tier, TIERS } from "@/lib/plans";
+import { checkoutItem, MIN_TOP_UP_USD, type Interval, parsePlanId, type Tier, TIERS } from "@/lib/plans";
 import { createClient } from "@/lib/supabase/server";
 
 export type BillingActionState = { error?: string } | undefined;
@@ -25,8 +25,8 @@ export async function startCheckout(_: BillingActionState, formData: FormData): 
       return { error: "Enter a USD amount with up to two decimal places." };
     }
     const amountCents = Math.round(Number(raw) * 100);
-    if (amountCents < 500 || !Number.isSafeInteger(amountCents * 10_000)) {
-      return { error: "Enter a valid amount of at least $5." };
+    if (amountCents < MIN_TOP_UP_USD * 100 || !Number.isSafeInteger(amountCents * 10_000)) {
+      return { error: `Enter a valid amount of at least $${MIN_TOP_UP_USD}.` };
     }
     item = { amountCents };
   } else {

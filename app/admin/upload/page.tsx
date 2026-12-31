@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { PlainHeader } from "@/app/_seo/article";
+import styles from "@/app/_seo/public.module.css";
+import { isPlayable, toCard } from "@/app/explore/cards";
+import { ExploreGallery } from "@/app/explore/gallery";
 import { ApiError, apiFetchPage } from "@/lib/api";
 import type { ExploreVideo } from "@/lib/explore";
-import { videoModels } from "@/lib/runware/models";
 import { ExploreUploader } from "./explore-uploader";
-import { VideoRow } from "./video-row";
+import { uploadModels as models } from "./model-options";
+import { VideoControls } from "./video-controls";
 
 export const metadata: Metadata = {
   title: "Upload videos",
@@ -19,31 +22,43 @@ export const metadata: Metadata = {
  */
 export default async function AdminUploadPage() {
   const videos = await loadVideos();
-  const falAlternatives = new Set(videoModels.filter((m) => m.provider === "fal").map((m) => m.sameModelAs));
-  const models = videoModels
-    .filter((m) => m.provider !== "runware" || !falAlternatives.has(m.value))
-    .map(({ value, name, organisation }) => ({ value, name, organisation }));
+  const published = videos.filter(isPlayable).map((video) => ({
+    ...toCard(video),
+    actions: <VideoControls video={video} models={models} />,
+    footer: <VideoCaption video={video} />,
+  }));
+  const unfinished = videos.filter((video) => !isPlayable(video));
 
   return (
     <>
       <PlainHeader />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-4 pt-10 pb-20">
-        <h1 className="text-3xl font-semibold tracking-tight">Upload videos</h1>
-
-        <ExploreUploader models={models} />
-
-        <section className="flex flex-col gap-5">
-          <h2 className="text-xl font-semibold tracking-tight">Uploaded ({videos.length})</h2>
-          {videos.length === 0 ? (
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">Nothing yet.</p>
-          ) : (
-            <ul className="flex flex-col gap-4">
-              {videos.map((v) => (
-                <VideoRow key={v.id} video={v} models={models} />
-              ))}
-            </ul>
-          )}
-        </section>
+      <main className={`${styles.page} w-full px-4 pt-3 pb-20 sm:px-6 sm:pt-4 lg:px-8`}>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[clamp(24rem,34%,32rem)_minmax(0,1fr)]">
+          <aside aria-label="Upload video" className="min-w-0">
+            <ExploreUploader models={models} />
+          </aside>
+          <section className="min-w-0">
+            <h2 className="mb-4 text-xl font-semibold tracking-tight">Uploaded ({published.length})</h2>
+            {published.length > 0 ? (
+              <ExploreGallery videos={published} inlinePreview />
+            ) : (
+              <p className="text-sm text-zinc-600 dark:text-zinc-400">No published videos yet.</p>
+            )}
+            {unfinished.length > 0 && (
+              <section className="mt-8">
+                <h2 className="mb-4 text-xl font-semibold tracking-tight">Unfinished uploads ({unfinished.length})</h2>
+                <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {unfinished.map((video) => (
+                    <li key={video.id} className="group/card flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl border border-(--line) px-4 pb-3">
+                      <VideoCaption video={video} />
+                      <VideoControls video={video} models={models} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </section>
+        </div>
       </main>
     </>
   );
@@ -58,4 +73,16 @@ async function loadVideos(): Promise<ExploreVideo[]> {
     if (err instanceof ApiError && err.status === 403) notFound();
     throw err;
   }
+}
+
+function VideoCaption({ video }: { video: ExploreVideo }) {
+  return (
+    <div className="mt-3 min-w-0 text-sm">
+      <p className="truncate font-semibold" title={video.title}>{video.title}</p>
+      <p className="mt-0.5 flex gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+        <span className="truncate" title={video.fileName}>{video.fileName}</span>
+        <span className="shrink-0">&middot; {(video.sizeBytes / 1_000_000).toFixed(1)} MB</span>
+      </p>
+    </div>
+  );
 }

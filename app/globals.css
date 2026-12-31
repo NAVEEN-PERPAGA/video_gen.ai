@@ -32,6 +32,10 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+.site-header {
+  @apply bg-transparent backdrop-blur-xl;
+}
+
 /* Native <select> menus: keep options readable in both themes. */
 option,
 optgroup {

@@ -1,0 +1,58 @@
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 2.25rem var(--card-gap);
+}
+
+.note {
+  max-width: 76ch;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.note a, .link {
+  color: var(--accent);
+  font-weight: 550;
+  text-underline-offset: 0.25rem;
+}
+
+.link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  padding-block: 0.625rem;
+}
+
+.gallery .link {
+  font-size: 0.9375rem;
+}
+
+.note a:hover, .link:hover, .gallery summary:hover {
+  text-decoration: underline;
+}
+
+.rates {
+  width: 100%;
+  border-radius: 1rem;
+  overflow: hidden;
+  text-align: right;
+}
+
+.rates th:first-child {
+  text-align: left;
+}
+
+.rates th {
+  font-weight: 550;
+}
+
+.rates tbody tr:nth-child(even) {
+  background: var(--tint);
+}
+
+@media (max-width: 26rem) {
+  table.rates :is(th, td) {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
+}
