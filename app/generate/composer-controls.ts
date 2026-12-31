@@ -1,7 +1,7 @@
 import type { DropdownOption } from "@/app/generate/dropdown";
 import { canExtend } from "@/lib/runware/extend";
 import type { FieldSchema, RunwareModel } from "@/lib/runware/models";
-import { choiceLabel, choices, type ComposerValues, fpsOptions, numberOptions, sizeOptions } from "@/lib/runware/request";
+import { choiceLabel, choices, type ComposerValues, fpsOptions, numberOptions, QWEN_IMAGE, sizeOptions } from "@/lib/runware/request";
 
 /**
  * The composer's pick-one controls, shared by its toolbar and the preview card
@@ -26,6 +26,12 @@ export function defaultLabel<T>(field: FieldSchema, format: (v: T) => string, fa
 /** Whether a setting is picked from the toolbar: a switch or a list, but not the operation of a model that has the Edit / Extend switch. */
 export function isToolbarSetting(model: RunwareModel, key: string, field: FieldSchema) {
   return (field.type === "boolean" || choices(field).length > 0) && !(key === "operation" && canExtend(model));
+}
+
+export function settingAvailable(model: RunwareModel, values: ComposerValues, key: string) {
+  if (model.value !== QWEN_IMAGE) return true;
+  if (key === "promptExtendMode" || key === "thinking") return values.settings.promptExtend !== false;
+  return true;
 }
 
 /** Duration choices: the model's default first (unless a duration is required), then each length. */
@@ -128,5 +134,17 @@ export function applyControl(
   const key = control.slice("setting:".length);
   const field = model.input.settings?.properties?.[key];
   const setting = field?.type === "boolean" ? value === "true" : value || undefined;
-  return { ...values, settings: { ...values.settings, [key]: setting } };
+  const settings = { ...values.settings, [key]: setting };
+  if (model.value === QWEN_IMAGE) {
+    if (settings.promptExtend === false) {
+      delete settings.promptExtendMode;
+      delete settings.thinking;
+    }
+    if (key === "consistentEdit" && setting === true) settings.background = "opaque";
+    if (key === "background" && setting === "transparent") {
+      delete settings.consistentEdit;
+      return { ...values, settings, outputFormat: values.outputFormat === "WEBP" ? "WEBP" : "PNG" };
+    }
+  }
+  return { ...values, settings };
 }

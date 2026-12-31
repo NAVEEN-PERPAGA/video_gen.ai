@@ -7,6 +7,7 @@ import {
   controlValue,
   FOLLOW_MAIN,
   isToolbarSetting,
+  settingAvailable,
 } from "@/app/generate/composer-controls";
 import { Dropdown, type DropdownOption } from "@/app/generate/dropdown";
 import { AlertIcon, ChevronDownIcon, MediaIcon, PaperclipIcon, PlusIcon, SparklesIcon, XIcon } from "@/app/generate/icons";
@@ -92,7 +93,7 @@ export interface ComposerPreview {
  * user moves on) or failed. `since` is when it was sent, in ms.
  */
 export type CardRun =
-  | { state: "starting" | "generating"; since: number }
+  | { state: "starting" | "generating"; since: number; warning?: string | null }
   | { state: "done"; media: MediaType; urls: string[] }
   | { state: "failed"; error: string };
 
@@ -197,6 +198,7 @@ function cardOf({ model, values, mode, cost, compared, overridden }: PreviewRun)
   if (input.numberResults) add(model.type === "image" ? "Images" : "Videos", String(values.numberResults), "numberResults");
 
   for (const [key, field] of Object.entries(input.settings?.properties ?? {})) {
+    if (!settingAvailable(model, values, key)) continue;
     const value = values.settings[key] ?? field.default;
     const control = isToolbarSetting(model, key, field) ? (`setting:${key}` as const) : undefined;
     // A list setting left to the model still shows, so it can be picked here.
@@ -342,10 +344,10 @@ export function ComposerPreviewCards({
   return (
     <section
       aria-label="Selected models and settings"
-      // Shorter cards once there are several, so more of them fit in a row.
-      className={`flex flex-wrap items-center justify-center gap-3 ${
-        preview.cards.length > 1 ? "[--h:12rem] sm:[--h:15rem]" : "[--h:16rem] sm:[--h:20rem]"
-      }`}
+      // Center the models above the composer before, during and after generation.
+      className={`flex flex-wrap items-center justify-center gap-3
+        ${main ? "grow content-center" : ""}
+        ${canAdd ? "max-sm:[--add-row:3.75rem]" : ""}`}
     >
       {!main ? (
         <AgentCard />
@@ -388,14 +390,14 @@ export function ComposerPreviewCards({
   );
 }
 
-/** Where every card's look starts: dark, dashed, in its output's shape (as tall as --h at most, never wider than the row). */
+/** Shared appearance for the agent and model cards. */
 const cardBase =
   "relative flex flex-col overflow-hidden rounded-xl border border-dashed bg-gradient-to-br from-zinc-900 via-[#1d2238] to-indigo-950 text-zinc-100 shadow-sm transition-[width] duration-300";
 
 /** Agent mode: one square card saying the agent chooses. */
 function AgentCard() {
   return (
-    <div className={`${cardBase} border-indigo-400/40`} style={{ aspectRatio: 1, width: "min(100%, var(--h))" }}>
+    <div className={`${cardBase} aspect-square w-64 max-w-full border-indigo-400/40 sm:w-80`}>
       <div className="p-2.5">
         <span className="rounded-full bg-black/40 px-2 py-0.5 text-[11px] font-semibold backdrop-blur">Agent</span>
       </div>
@@ -461,11 +463,23 @@ function ModelCard({
   const compared = card.compared;
   const wide = ratio > 1.5;
 
+  // Share the row by aspect ratio. Settings need more room than a result label.
+  const minWidth = run ? `clamp(9rem, ${ratio * 9.5}rem, 15rem)` : `clamp(11rem, ${ratio * 15}rem, 18rem)`;
+  // On phones the Add model button needs its own row (h-12 plus gap-3).
+  const availableHeight = "max(12rem, var(--studio-h) - var(--dock-h) - var(--add-row, 0px))";
+  const cardStyle = {
+    aspectRatio: ratio,
+    // Scale all weights equally so even a lone portrait has a grow factor >= 1.
+    flex: `${ratio * 10} 1 0px`,
+    minWidth: `min(100%, ${minWidth})`,
+    maxWidth: `min(100%, calc(${availableHeight} * ${ratio}))`,
+  };
+
   if (run) {
     return (
       <div
         className={`${cardBase} ${run.run.state === "failed" ? "border-red-400/50" : "border-indigo-400/40"}`}
-        style={{ aspectRatio: ratio, width: `min(100%, calc(var(--h) * ${ratio}))` }}
+        style={cardStyle}
       >
         <RunView
           card={card}
@@ -480,10 +494,10 @@ function ModelCard({
   return (
     <div
       {...dropHandlers}
-      className={`${cardBase} ${dragging ? "border-indigo-300 ring-4 ring-indigo-500/25" : compared ? "border-white/15" : "border-indigo-400/40"}`}
-      style={{ aspectRatio: ratio, width: `min(100%, calc(var(--h) * ${ratio}))` }}
+      className={`${cardBase} @container ${dragging ? "border-indigo-300 ring-4 ring-indigo-500/25" : compared ? "border-white/15" : "border-indigo-400/40"}`}
+      style={cardStyle}
     >
-      <div className={`flex items-start justify-between gap-2 p-2.5 ${wide ? "max-[400px]:py-1.5" : ""}`}>
+      <div className={`flex items-start justify-between gap-2 p-2.5 ${wide ? "@max-[25rem]:py-1.5" : ""}`}>
         <span className="flex items-center gap-1">
           <span className="rounded-full bg-black/40 px-2 py-0.5 text-[11px] font-semibold tabular-nums backdrop-blur">
             {ratioLabel(ratio)}
@@ -510,7 +524,7 @@ function ModelCard({
         </span>
       </div>
 
-      <div className={`flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 px-3 text-center ${wide ? "max-[400px]:gap-0.5" : ""}`}>
+      <div className={`flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5 px-3 text-center ${wide ? "@max-[25rem]:gap-0.5" : ""}`}>
         {onMediaTypeChange && <MediaTypeSwitch type={card.model.type} onChange={onMediaTypeChange} />}
         {compared && <span className="text-[10px] font-semibold tracking-wide text-zinc-400 uppercase">Compare</span>}
         {modelMenu ? (
@@ -519,7 +533,7 @@ function ModelCard({
             value={card.model.id}
             options={modelMenu.options}
             onChange={modelMenu.onChange}
-            className={`flex max-w-full cursor-pointer items-center gap-1.5 rounded-xl px-2 py-1 transition outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-indigo-400/60 ${wide ? "min-[400px]:flex-col" : "flex-col"}`}
+            className={`flex max-w-full cursor-pointer items-center gap-1.5 rounded-xl px-2 py-1 transition outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-indigo-400/60 ${wide ? "@min-[25rem]:flex-col" : "flex-col"}`}
             menuClassName="w-72"
           >
             {() => (
@@ -546,9 +560,9 @@ function ModelCard({
       </div>
 
       {card.settings.length > 0 && (
-        // Wide previews on phones scroll settings in one row to leave room for the model.
-        <ul className={`flex max-h-[45%] flex-wrap content-end justify-center gap-1 overflow-hidden p-2.5 [mask-image:linear-gradient(to_bottom,transparent,black_0.75rem)] ${
-          wide ? "max-sm:flex-nowrap max-sm:justify-center-safe max-sm:overflow-x-auto max-sm:[scrollbar-width:none] max-sm:[&>li]:shrink-0 max-sm:[mask-image:none] max-sm:py-1.5" : ""
+        // Short landscape cards need a single scrollable row, even on desktop.
+        <ul className={`flex max-h-[45%] flex-wrap content-start justify-center gap-1 overflow-y-auto p-2.5 ${
+          wide ? "@max-[26rem]:flex-nowrap @max-[26rem]:justify-center-safe @max-[26rem]:overflow-x-auto @max-[26rem]:[scrollbar-width:none] @max-[26rem]:[&>li]:shrink-0 @max-[26rem]:py-1.5" : ""
         }`}>
           {card.settings.map((s) => (
             <li key={s.label} className="max-w-full min-w-0">
@@ -704,8 +718,9 @@ function RunView({
       </span>
       <span className="line-clamp-2 text-sm leading-tight font-semibold">{card.model.name}</span>
       <p className="text-[11px] text-zinc-400 tabular-nums">
-        {run.state === "starting" ? "Starting…" : "Generating…"} <Elapsed since={run.since} />
+        {run.state === "starting" ? "Starting…" : run.warning ? "Checking status…" : "Generating…"} <Elapsed since={run.since} />
       </p>
+      {run.warning && <p className="max-w-xs text-xs text-amber-300">{run.warning}</p>}
     </div>
   );
 }
@@ -744,7 +759,7 @@ function AddModelTile({
       value=""
       options={options}
       onChange={onAdd}
-      className="group/add flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-indigo-400/30 text-zinc-500 transition outline-none hover:border-indigo-400/70 hover:bg-indigo-500/5 hover:text-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-400/60 sm:h-[min(var(--h),20rem)] sm:w-40 sm:flex-col sm:border-2 dark:text-zinc-400 dark:hover:text-indigo-300"
+      className="group/add flex h-12 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-indigo-400/30 text-zinc-500 transition outline-none hover:border-indigo-400/70 hover:bg-indigo-500/5 hover:text-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-400/60 sm:h-auto sm:min-h-36 sm:w-40 sm:flex-col sm:self-stretch sm:border-2 dark:text-zinc-400 dark:hover:text-indigo-300"
       menuClassName="w-72"
     >
       {() => (

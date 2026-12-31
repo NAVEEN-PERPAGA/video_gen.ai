@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createProject } from "@/app/edit/actions";
 import {
+  checkImages,
   type ComposerSetup,
   deleteGeneration,
   type Generation,
@@ -83,6 +84,21 @@ export function Studio({
   /** A generation being opened in the video editor. */
   const [openingInEditor, setOpeningInEditor] = useState(false);
   const composerRef = useRef<ComposerHandle>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const workspaceRef = useRef<HTMLElement>(null);
+
+  // The fixed composer can grow with the prompt, attachments and settings.
+  useEffect(() => {
+    const dock = dockRef.current;
+    const section = workspaceRef.current;
+    if (!dock || !section) return;
+    const observer = new ResizeObserver(([entry]) => {
+      section.style.setProperty("--dock-h", `${entry.borderBoxSize[0].blockSize}px`);
+    });
+    observer.observe(dock);
+    return () => observer.disconnect();
+  }, []);
+
   /** What the composer is set to, for the preview card. Null until the composer reports it. */
   const [preview, setPreview] = useState<ComposerPreview | null>(null);
   /**
@@ -121,7 +137,10 @@ export function Studio({
       const urls = outputsOf(generation);
       if (generation.status === "processing") {
         settled = false;
-        cardRuns[run.modelId] = { state: "generating", since: batch.since };
+        cardRuns[run.modelId] = {
+          state: "generating", since: batch.since,
+          warning: generation.mediaType === "image" ? generation.error : null,
+        };
       } else if (urls.length > 0) {
         cardRuns[run.modelId] = { state: "done", media: generation.mediaType, urls };
       } else {
@@ -230,7 +249,7 @@ export function Studio({
   // The list endpoint reports stored statuses; polling each processing
   // generation is what asks the API to check Runware and record the result.
   const processingIds = generations
-    .filter((g) => g.status === "processing")
+    .filter((g) => g.status === "processing" && g.mediaType !== "image")
     .map((g) => g.id)
     .join(",");
   useEffect(() => {
@@ -246,10 +265,42 @@ export function Studio({
     return () => clearInterval(timer);
   }, [processingIds, workspaceId, upsert]);
 
+  // A single poll feeds the preview, sidebar and composer for each image.
+  // Reschedule even if the Server Action rejects, without overlapping checks.
+  const imageIds = generations
+    .filter((g) => g.mediaType === "image" && g.status === "processing")
+    .map((g) => g.id).join(",");
+  useEffect(() => {
+    if (!imageIds || workspaceId === null) return;
+    const ids = imageIds.split(",").map(Number);
+    let stopped = false;
+    const poll = async () => {
+      for (let i = 0; i < ids.length && !stopped; i += 4) {
+        const batch = ids.slice(i, i + 4);
+        const results = await checkImages(workspaceId, batch).catch(() => []);
+        if (stopped) return;
+        batch.forEach((id, index) => {
+          const state = results[index];
+          if (state?.generation) {
+            upsert(state.generation);
+            return;
+          }
+          const warning = `${state?.errors?.[0] ?? "Image status unavailable."} Retrying automatically.`;
+          setGenerations((list) => list.map((g) =>
+            g.id === id && g.status === "processing" ? { ...g, error: warning } : g,
+          ));
+        });
+      }
+      if (!stopped) timer = setTimeout(poll, POLL_INTERVAL_MS);
+    };
+    let timer = setTimeout(poll, POLL_INTERVAL_MS);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [imageIds, workspaceId, upsert]);
+
   // A new generation holds credits and a finished one is charged (or released):
   // either changes the newest id or the processing set, so refresh the header balance.
   // Loading older pages changes neither.
-  const creditKey = `${generations.reduce((max, g) => Math.max(max, g.id), 0)}|${processingIds}`;
+  const creditKey = `${generations.reduce((max, g) => Math.max(max, g.id), 0)}|${processingIds}|${imageIds}`;
   const lastCreditKey = useRef(creditKey);
   useEffect(() => {
     if (lastCreditKey.current === creditKey) return;
@@ -328,8 +379,12 @@ export function Studio({
   return (
     <>
       {workspaceId !== null && (
-        // At least the viewport below the header (h-11) and main's pt-4, so the page's article starts below the fold.
-        <section aria-labelledby="generations-heading" className="flex flex-col gap-4 sm:min-h-[calc(100dvh-3.75rem)]">
+        // Reserve the header (h-11), main's pt-4 and the full composer, including its fade.
+        <section
+          ref={workspaceRef}
+          aria-labelledby="generations-heading"
+          className="flex min-h-[var(--studio-h)] flex-col gap-4 pb-[var(--dock-h)] [--studio-h:calc(100dvh-3.75rem)] [--dock-h:12rem] sm:[--dock-h:14rem]"
+        >
           {/* h2: every page that shows the studio has its own h1. Screen-reader only. */}
           <h2 id="generations-heading" className="sr-only">
             Generations
@@ -424,9 +479,11 @@ export function Studio({
 
       <VideoComposer
         ref={composerRef}
+        dockRef={dockRef}
         workspaceId={workspaceId}
         signedIn={signedIn}
         onGeneration={upsert}
+        trackedGenerations={generations}
         preset={preset}
         setup={setup}
         onPreview={setPreview}
@@ -867,7 +924,7 @@ function GenerationViewer({
   }, [onPrev, onNext]);
 
   const actions = (
-    <div className={isImage ? "mt-auto flex flex-col gap-2" : "flex flex-wrap gap-2 max-lg:*:grow lg:flex-col lg:flex-nowrap"}>
+    <div className="flex flex-wrap gap-2 max-lg:*:grow lg:flex-col lg:flex-nowrap">
       {!isImage && url && g.status === "completed" && (
         <button
           type="button"
@@ -975,7 +1032,7 @@ function GenerationViewer({
             ) : g.status === "processing" ? (
               <div className="flex flex-col items-center gap-3 text-sm text-zinc-400">
                 <span className="size-8 animate-spin rounded-full border-2 border-indigo-400/30 border-t-indigo-400" />
-                Generating…
+                {g.mediaType === "image" && g.error ? g.error : "Generating…"}
               </div>
             ) : (
               <div className="flex max-w-md flex-col items-center gap-3 text-center text-sm text-red-300">
@@ -1032,16 +1089,7 @@ function GenerationViewer({
         </div>
 
         <aside key={g.id} className="flex max-h-[40%] shrink-0 flex-col gap-4 overflow-y-auto border-t border-white/10 p-5 text-sm lg:max-h-none lg:w-80 lg:border-t-0 lg:border-l">
-          {!isImage && actions}
-          {prompt && (
-            <div>
-              <div className="mb-1 flex items-center justify-between gap-2">
-                <h2 className="text-xs font-medium tracking-wide text-zinc-500 uppercase">Prompt</h2>
-                <CopyButton text={prompt} label="Copy prompt" />
-              </div>
-              <p className="leading-relaxed whitespace-pre-wrap wrap-anywhere text-zinc-100">{prompt}</p>
-            </div>
-          )}
+          {actions}
           {g.error && outputs.length > 0 && <p className="text-xs text-amber-300">{g.error}</p>}
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-xs">
             {modelName && (
@@ -1081,7 +1129,15 @@ function GenerationViewer({
               </>
             )}
           </dl>
-          {isImage && actions}
+          {prompt && (
+            <div>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <h2 className="text-xs font-medium tracking-wide text-zinc-500 uppercase">Prompt</h2>
+                <CopyButton text={prompt} label="Copy prompt" />
+              </div>
+              <p className="leading-relaxed whitespace-pre-wrap wrap-anywhere text-zinc-100">{prompt}</p>
+            </div>
+          )}
         </aside>
       </div>
     </dialog>

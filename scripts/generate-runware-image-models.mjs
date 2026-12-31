@@ -28,6 +28,11 @@ const OUT = "data/image/models/runware";
  */
 const CHECKED = "2026-09-30";
 const PRICING = {
+  "alibaba-qwen-image-3-5": {
+    perImage: { "1K": 0.012, "2K": 0.024 },
+    perInputImage: { price: 0.008, free: 0, kinds: ["referenceImages"] },
+    checked: "2026-12-31",
+  },
   "bfl-flux-2-klein-9b": {
     perImage: { "*": 0.00078 },
     approximate: true,
@@ -126,6 +131,13 @@ const GPT_IMAGE_2_6 = [
 ];
 
 const RULES = {
+  "alibaba-qwen-image-3-5": [
+    PAIR,
+    SIZE_WITHOUT_REFERENCE,
+    "Turn on prompt extension to use a rewrite mode or thinking.",
+    "Consistent edit needs at least one reference image.",
+    "A transparent background needs PNG or WEBP output and consistent edit turned off.",
+  ],
   "bfl-flux-2-klein-9b": [PAIR, "Use either acceleration or accelerator options, not both."],
   "bfl-flux-3-image": [
     PAIR,

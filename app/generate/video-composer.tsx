@@ -33,6 +33,7 @@ import {
   durationOptions,
   frameRateOptions,
   isToolbarSetting,
+  settingAvailable,
   resultOptions,
   settingOptions,
 } from "@/app/generate/composer-controls";
@@ -91,6 +92,7 @@ import {
   initialValues,
   isUploading,
   MAX_FILE_BYTES,
+  QWEN_IMAGE,
   type MediaKind,
   numberOptions,
   sizeOptions,
@@ -157,6 +159,25 @@ function mediaOfFile(file: File): MediaKind {
   return type === "image" || type === "video" || type === "audio" ? type : "document";
 }
 
+/** Check Qwen's per-reference limits before uploading or inlining a local file. */
+async function qwenReferenceProblem(file: File): Promise<string | undefined> {
+  if (file.size > MAX_FILE_BYTES) return "Qwen accepts up to 10 MB per reference image.";
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const { naturalWidth: w, naturalHeight: h } = image;
+    if (!w || !h) return "Could not read the reference image dimensions.";
+    if (w > 8000 || h > 8000) return "Qwen accepts reference images up to 8,000 pixels on each side.";
+    if (w > 10 * h || h > 10 * w) return "Use a reference image with an aspect ratio between 1:10 and 10:1.";
+  } catch {
+    return "Could not read the reference image. Try a PNG, JPEG or WebP file.";
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 /** Models that take a video input or video references, for pointing people to one. */
 const VIDEO_MODELS = videoModels.filter((m) => assetKinds(m).some((k) => k.media === "video"));
 /** Where "Switch model" goes when the current model can't use a video. */
@@ -189,7 +210,9 @@ async function readFiles(
     if (target && target.media !== media) {
       // The picker's "All files" lets anything through; don't read a video as an image.
       problems.push(`${file.name} is ${media === "image" || media === "audio" ? "an" : "a"} ${media} file, but ${target.label.toLowerCase()} takes ${target.media}s.`);
-    } else if (candidates.length === 0) {
+      continue;
+    }
+    if (candidates.length === 0) {
       problems.push(
         media === "audio"
           ? `${file.name}: audio files can't be uploaded yet — attach them by URL.`
@@ -197,9 +220,20 @@ async function readFiles(
             ? `${model.name} doesn't take videos. Switch to ${VIDEO_MODELS.map((m) => m.name).join(", ")} to use ${file.name}.`
             : `${file.name}: ${model.name} doesn't take ${media}s.`,
       );
-    } else if (!kind) {
+      continue;
+    }
+    if (!kind) {
       problems.push(`${file.name}: no room left (${candidates.map(assetLimit).join(", ")} max).`);
-    } else if (kind.media === "video" || (kind.media === "image" && canUpload)) {
+      continue;
+    }
+    if (model.value === QWEN_IMAGE && kind.key === "referenceImages") {
+      const problem = await qwenReferenceProblem(file);
+      if (problem) {
+        problems.push(`${file.name}: ${problem}`);
+        continue;
+      }
+    }
+    if (kind.media === "video" || (kind.media === "image" && canUpload)) {
       if (!canUpload) {
         problems.push(`${file.name}: sign in and pick a workspace to upload videos.`);
       } else if (!UPLOAD_TYPES[kind.media]!.includes(file.type)) {
@@ -361,7 +395,9 @@ function modeLabel(model: RunwareModel, v: ComposerValues) {
   if (isExtending(model, v)) return "Extend video";
   const kinds = assetKinds(model).filter((k) => v.assets[k.key]?.length);
   if (model.type === "image") {
+    if (v.settings.task === "upscale") return "Upscale image";
     if (kinds.some((k) => k.key === "maskImage")) return "Inpaint";
+    if (kinds.some((k) => k.media === "video")) return "Video to image";
     return kinds.length > 0 ? "Image to image" : "Text to image";
   }
   if (kinds.some((k) => k.key === "draftCache")) return "Finalise draft";
@@ -526,9 +562,11 @@ export function VideoComposer({
   workspaceId,
   signedIn,
   onGeneration,
+  trackedGenerations,
   preset,
   setup,
   ref,
+  dockRef,
   variant = "docked",
   agent: agentAllowed = true,
   next,
@@ -538,9 +576,11 @@ export function VideoComposer({
   workspaceId: number | null;
   signedIn: boolean;
   onGeneration?: (generation: Generation) => void;
+  trackedGenerations?: Generation[];
   preset?: ComposerPreset;
   setup?: ComposerSetup | null;
   ref?: RefObject<ComposerHandle | null>;
+  dockRef?: RefObject<HTMLDivElement | null>;
   variant?: "docked" | "inline";
   agent?: boolean;
   next?: string;
@@ -707,10 +747,13 @@ export function VideoComposer({
         ? "The agent is still working. Stop it to send another message."
         : errors[0];
 
-  // Follow a processing generation until the API reports it finished.
-  const processing = result?.generation?.status === "processing" ? result.generation : undefined;
+  // The studio already polls all image jobs, including comparison cards.
+  const studioTracksImage = result?.generation?.mediaType === "image" && !!trackedGenerations;
+  const trackedImage = studioTracksImage ? trackedGenerations.find((g) => g.id === result?.generation?.id) : undefined;
+  const latestResult = trackedImage ? { generation: trackedImage } : result;
+  const processing = latestResult?.generation?.status === "processing" ? latestResult.generation : undefined;
   useEffect(() => {
-    if (!processing) return;
+    if (!processing || studioTracksImage) return;
     const timer = setTimeout(async () => {
       const next = await getGeneration(processing.workspaceId, processing.id);
       if (next?.generation) onGeneration?.(next.generation);
@@ -718,7 +761,7 @@ export function VideoComposer({
       setResult((current) => (current?.generation?.id === processing.id ? next : current));
     }, POLL_INTERVAL_MS);
     return () => clearTimeout(timer);
-  }, [processing, onGeneration]);
+  }, [processing, onGeneration, studioTracksImage]);
 
   const update = (patch: Partial<ComposerValues>) => setValues((v) => ({ ...v, ...patch }));
   const setSetting = (key: string, value: boolean | string | number | undefined) =>
@@ -962,6 +1005,11 @@ export function VideoComposer({
     }
     const runModels = [model, ...compareRuns.map((r) => r.model)];
     onBatch?.(runModels.map((m) => ({ modelId: m.value })));
+    // A dropped connection can reject the Server Action after a paid job started.
+    const unconfirmed = (err: unknown): GenerateState => {
+      if (model.type !== "image") throw err;
+      return { errors: ["Could not confirm the image request. Check your generation history before retrying."] };
+    };
     /** Tells `onBatch` how each run went; `states` are by position, or one for a call turned away whole. */
     const reportBatch = (states: GenerateState[]) =>
       onBatch?.(
@@ -978,7 +1026,7 @@ export function VideoComposer({
         const states = await generateMany(
           workspaceId,
           runs.map((r) => ({ modelId: r.model.value, values: r.values })),
-        );
+        ).catch((err) => [unconfirmed(err)]);
         for (const state of states) if (state?.generation) onGeneration?.(state.generation);
         reportBatch(states);
         // Each answer is one run's, by position (unless the whole call was turned away).
@@ -1001,7 +1049,7 @@ export function VideoComposer({
       return;
     }
     startTransition(async () => {
-      const state = await generate(workspaceId, model.value, values);
+      const state = await generate(workspaceId, model.value, values).catch(unconfirmed);
       setResult(state);
       if (state?.generation) onGeneration?.(state.generation);
       else restorePrompt();
@@ -1011,7 +1059,7 @@ export function VideoComposer({
 
   const settingFields = Object.entries(input.settings?.properties ?? {});
   // Seedance's and HappyWan's operation is the Edit / Extend switch under the input video.
-  const toolbarSettings = settingFields.filter(([key, f]) => isToolbarSetting(model, key, f));
+  const toolbarSettings = settingFields.filter(([key, f]) => isToolbarSetting(model, key, f) && settingAvailable(model, values, key));
   const numericSettings = settingFields.filter(([, f]) => f.type === "number" || f.type === "integer");
   const hasAdvancedSettings = Boolean(
     input.seed || input.negativePrompt || input.steps || input.CFGScale || input.scheduler ||
@@ -1100,7 +1148,7 @@ export function VideoComposer({
   );
 
   return (
-    <div className={docked ? "pointer-events-none fixed right-0 bottom-0 left-[var(--sidebar-w,0px)] z-10 transition-[left] duration-200" : "w-full"}>
+    <div ref={dockRef} className={docked ? "pointer-events-none fixed right-0 bottom-0 left-[var(--sidebar-w,0px)] z-10 transition-[left] duration-200" : "w-full"}>
       {docked && <div className="h-4 bg-gradient-to-t from-background to-transparent sm:h-10" aria-hidden="true" />}
       <div className={docked ? `${styles.dock} bg-background px-3 pb-4 sm:px-4` : undefined}>
         <form
@@ -1127,9 +1175,9 @@ export function VideoComposer({
         >
           {dragging && <DropOverlay kinds={kinds} />}
           <div className="flex flex-col gap-2.5">
-            {/* A processing generation shows as a spinner card in the gallery instead. */}
-            {!agentMode && result && !processing && (
-              <ResultBanner result={result} onClose={() => setResult(undefined)} />
+            {/* Completed media stays in the preview cards and generation history. */}
+            {!agentMode && latestResult && !processing && (
+              <GenerationAlert result={latestResult} onClose={() => setResult(undefined)} />
             )}
 
             {agentMode && <AgentPanel agent={agent} />}
@@ -1241,7 +1289,7 @@ export function VideoComposer({
                             label={humanize(key)}
                             title={field.description}
                             checked={(values.settings[key] ?? field.default ?? false) as boolean}
-                            onChange={(checked) => setSetting(key, checked)}
+                            onChange={(checked) => setValues((v) => applyControl(model, v, `setting:${key}`, String(checked)))}
                           />
                         ) : (
                           <SelectPill
@@ -2854,64 +2902,22 @@ function StatusLine({
   );
 }
 
-function ResultBanner({ result, onClose }: { result: NonNullable<GenerateState>; onClose: () => void }) {
-  const generation = result.errors ? undefined : result.generation;
-  const failed = !generation || generation.status === "failed";
-  const isImage = generation?.mediaType === "image";
-  const urls = (isImage ? generation?.imageUrls : generation?.videoUrls) ?? [];
+function GenerationAlert({ result, onClose }: { result: NonNullable<GenerateState>; onClose: () => void }) {
+  const { generation, errors, needsCredits } = result;
+  const message = generation?.error || (generation?.status === "failed" ? "Generation failed" : undefined);
+  const messages = errors ?? (message ? [message] : []);
+  if (!messages.length && !needsCredits) return null;
+
   return (
-    <div
-      role={failed ? "alert" : "status"}
-      className={`relative rounded-2xl border p-3 pr-9 text-xs ${
-        failed
-          ? "border-red-500/20 bg-red-500/10 text-red-300"
-          : "border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
-      }`}
-    >
-      <button type="button" aria-label="Dismiss" onClick={onClose} className="absolute top-2.5 right-2.5 cursor-pointer rounded-md opacity-70 transition hover:bg-white/10 hover:opacity-100">
+    <div role="alert" className="flex items-start gap-2 px-2 py-1 text-xs text-red-300">
+      <AlertIcon className="size-4 shrink-0" />
+      <div className="min-w-0 flex-1 space-y-1">
+        {messages.map((message, index) => <p key={index}>{message}</p>)}
+        {needsCredits && <Link href="/pricing" className="inline-block font-medium text-white underline">Buy credits</Link>}
+      </div>
+      <button type="button" aria-label="Dismiss" onClick={onClose} className="shrink-0 cursor-pointer text-slate-400 hover:text-white">
         <XIcon className="size-4" />
       </button>
-      {!generation ? (
-        <div className="flex flex-col gap-2">
-          <ul className="list-inside list-disc space-y-0.5">
-            {result.errors?.map((e) => (
-              <li key={e}>{e}</li>
-            ))}
-          </ul>
-          {result.needsCredits && (
-            <Link
-              href="/pricing"
-              className="self-start rounded-md bg-indigo-600 px-3 py-1.5 font-medium text-white transition hover:bg-indigo-500"
-            >
-              Buy credits
-            </Link>
-          )}
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2">
-          <p className="flex items-center gap-1.5 font-medium">
-            {generation.status === "completed" ? <CheckIcon className="size-4" /> : <AlertIcon className="size-4" />}
-            {generation.status === "completed" ? (isImage ? "Image ready" : "Video ready") : "Generation failed"}
-            {generation.cost !== null && <span className="font-normal opacity-70">· ${generation.cost.toFixed(4)}</span>}
-          </p>
-          {/* Set when the task failed, or when only some of several results succeeded. */}
-          {generation.error && <p>{generation.error}</p>}
-          {urls.length > 0 && (
-            <div className="grid gap-2 sm:grid-cols-2">
-              {urls.map((url) =>
-                isImage ? (
-                  <a key={url} href={url} target="_blank" rel="noreferrer">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- generated image on Runware's CDN */}
-                    <img src={url} alt="" className="max-h-72 w-full rounded-lg bg-black object-contain" />
-                  </a>
-                ) : (
-                  <video key={url} src={url} controls playsInline className="max-h-72 w-full rounded-lg bg-black" />
-                ),
-              )}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

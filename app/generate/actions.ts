@@ -29,7 +29,7 @@ export interface Generation {
     project?: { id: number; name: string };
     source?: { generationId: number; index: number };
   } & Record<string, unknown>;
-  /** Why the task failed (or partly failed). */
+  /** Temporary warning while processing, otherwise the reason for failure. */
   error: string | null;
   /** Provider cost in USD, when reported. */
   cost: number | null;
@@ -98,11 +98,15 @@ export async function generate(
     const generation = await apiFetch<Generation>(`/workspaces/${workspaceId}/generations/${model.type}`, {
       method: "POST",
       body: JSON.stringify(body),
+      ...(model.type === "image" && { signal: AbortSignal.timeout(60_000) }),
     });
     return { generation };
   } catch (err) {
     // The 402's message already says what's needed; its details are just the numbers.
     if (err instanceof ApiError && err.status === 402) return { errors: [err.message], needsCredits: true };
+    if (model.type === "image" && !(err instanceof ApiError)) {
+      return { errors: ["Could not confirm the image request. Check your generation history before retrying."] };
+    }
     return { errors: errorMessages(err, "Could not start the generation.") };
   }
 }
@@ -173,11 +177,23 @@ export async function getComposerSetup(workspaceId: number): Promise<ComposerSet
 
 /** Polls a generation; the API checks Runware for the task's status as it answers. */
 export async function getGeneration(workspaceId: number, generationId: number): Promise<GenerateState> {
+  return fetchGeneration(workspaceId, generationId);
+}
+
+async function fetchGeneration(workspaceId: number, generationId: number, signal?: AbortSignal): Promise<GenerateState> {
   try {
-    return { generation: await apiFetch<Generation>(`/workspaces/${workspaceId}/generations/${generationId}`) };
+    return { generation: await apiFetch<Generation>(`/workspaces/${workspaceId}/generations/${generationId}`, { signal }) };
   } catch (err) {
     return { errors: errorMessages(err, "Could not check the generation.") };
   }
+}
+
+/** Poll the images in a comparison concurrently within one Server Action. */
+export async function checkImages(workspaceId: number, ids: number[]): Promise<GenerateState[]> {
+  if (!Number.isSafeInteger(workspaceId) || !Array.isArray(ids) || ids.length > MAX_RUNS || !ids.every(Number.isSafeInteger)) {
+    return [];
+  }
+  return Promise.all(ids.map((id) => fetchGeneration(workspaceId, id, AbortSignal.timeout(40_000))));
 }
 
 /**

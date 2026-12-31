@@ -8,6 +8,7 @@ export const metadata = companyMetadata(
   `${SITE_NAME} is a browser studio that puts the best AI video models side by side, with the price of every clip shown before you make it.`,
 );
 
+
 export default function AboutPage() {
   return (
     <CompanyPage

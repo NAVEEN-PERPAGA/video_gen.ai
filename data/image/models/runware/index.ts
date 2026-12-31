@@ -1,3 +1,4 @@
+import alibabaQwenImage35 from "./alibaba-qwen-image-3-5.json";
 import bflFlux2Klein9b from "./bfl-flux-2-klein-9b.json";
 import bflFlux31Image from "./bfl-flux-3-1-image.json";
 import bflFlux3Image from "./bfl-flux-3-image.json";
@@ -14,6 +15,7 @@ import openaiGptImage26Sunburst from "./openai-gpt-image-2-6-sunburst.json";
 import xaiGrokImagineImage20 from "./xai-grok-imagine-image-2-0.json";
 
 export const runwareImageModels = [
+  alibabaQwenImage35,
   bflFlux2Klein9b,
   bflFlux31Image,
   bflFlux3Image,
@@ -31,6 +33,7 @@ export const runwareImageModels = [
 ];
 
 export {
+  alibabaQwenImage35,
   bflFlux2Klein9b,
   bflFlux31Image,
   bflFlux3Image,

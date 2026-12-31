@@ -1,5 +1,5 @@
 import type { RunwareModel } from "./models";
-import { type ComposerValues, humanize } from "./request";
+import { type ComposerValues, humanize, QWEN_IMAGE } from "./request";
 
 /**
  * Live cost estimate from the `pricing` block in each model file (published
@@ -95,6 +95,14 @@ function tierForPixels(model: RunwareModel, rates: Record<string, number>, pixel
 /** The tier the chosen size is billed at, or null when it follows the input (or the model picks it). */
 function billedTier(model: RunwareModel, v: ComposerValues, rates: Record<string, number>): string | null {
   if ("*" in rates) return "*";
+  if (model.value === QWEN_IMAGE) {
+    if (v.size === "auto") return "2K";
+    // The schema gives priced examples on either side of the cutoff, but no exact threshold.
+    const pixels = v.customWidth * v.customHeight;
+    if (pixels <= 1536 * 1152) return "1K";
+    if (pixels >= 1536 * 1536) return "2K";
+    return null;
+  }
   if (v.size.startsWith("res:")) {
     const res = v.size.slice(4);
     if (res in rates) return res;
@@ -296,7 +304,9 @@ function estimateImageCost(
   const base: [number, number] = [Math.min(...tierRates), Math.max(...tierRates)];
   const price: [number, number] = [base[0] * factor, base[1] * factor];
   if (tier && tier !== "*") breakdown.push(`${tier} tier`);
-  else if (!tier) {
+  else if (!tier && model.value === QWEN_IMAGE) {
+    notes.push("Runware determines the price tier for this custom size. The estimate covers both 1K and 2K.");
+  } else if (!tier) {
     notes.push(
       v.size === "res:auto"
         ? "The model picks the size, so the price depends on it."

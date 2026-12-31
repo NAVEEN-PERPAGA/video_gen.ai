@@ -89,9 +89,9 @@ export const defaultModelIds: Record<MediaType, string> = {
   image: "google:nano-banana@2.1",
 };
 
-/** Whether a model upscales a video rather than generating one. */
+/** Only dedicated video upscalers skip comparison. Image generators can also offer an upscale task. */
 export function isUpscaler(model: RunwareModel) {
-  return model.capabilities.includes("upscale");
+  return upscaleModels.some((upscaler) => upscaler.value === model.value);
 }
 
 /** The upscaler the gallery's Upscale action opens. */
@@ -128,6 +128,7 @@ const hiddenPickerIds = new Set(["alibaba:happywan@0", "alibaba:happywan@prime"]
 // Date each model entered the app, independent of provider releases and price updates.
 // Add new IDs here when registering a model.
 const addedOn: Record<string, string> = {
+  "alibaba:qwen-image@3.5": "2026-12-31",
   "bytedance:seedance@2.6-flash": "2026-12-23",
   "meta:muse@image-2": "2026-12-21",
   "bytedance:seedance@2.6": "2026-12-21",

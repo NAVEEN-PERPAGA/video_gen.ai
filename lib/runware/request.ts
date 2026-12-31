@@ -121,6 +121,7 @@ const FILE_ACCEPT: Partial<Record<MediaKind, string>> = {
 
 /** Largest single file read inline into the request (documents, or images when signed out). */
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
+export const QWEN_IMAGE = "alibaba:qwen-image@3.5";
 /** Inline files ride in the server action body (limit set in next.config.ts). */
 const MAX_INLINE_CHARS = 45 * 1024 * 1024;
 
@@ -222,7 +223,11 @@ export function sizeOptions(model: RunwareModel): SizeOption[] {
   // "Auto" sends no size. Without width/height (an upscaler), that's just the resolution's default, already listed.
   const autoIsDefault = !input.width && input.resolution?.default !== undefined;
   if (!model.required.includes("width") && !autoIsDefault) {
-    options.push({ value: "auto", label: "Auto", group: "Resolution · follows input aspect" });
+    options.push({
+      value: "auto",
+      label: model.value === QWEN_IMAGE ? "2K · last reference" : "Auto",
+      group: "Resolution · follows input aspect",
+    });
   }
   for (const r of model.resolutions ?? []) {
     options.push({ value: `preset:${r.width}x${r.height}`, label: r.label, group: "Exact size" });
@@ -484,6 +489,12 @@ export function validateTask(model: RunwareModel, v: ComposerValues, task: Runwa
   const validate = validatorFor(model);
   validate(task);
   const messages = new Set(assetProblems(model, v));
+  // Runware's x-constraints cover total pixels and aspect ratio as well as the per-side bounds.
+  if (model.value === QWEN_IMAGE && typeof task.width === "number" && typeof task.height === "number") {
+    const { width, height } = task;
+    if (width * height < 262144 || width * height > 6553600) messages.add("Use 262,144 to 6,553,600 pixels in total.");
+    if (width > 8 * height || height > 8 * width) messages.add("Choose an aspect ratio between 1:8 and 8:1.");
+  }
   // Muse's x-constraints apply to the rounded output, beyond JSON Schema's per-side limits.
   if (model.value === "meta:muse@image-2" && typeof task.width === "number" && typeof task.height === "number") {
     const w = Math.ceil(task.width / 16) * 16;
